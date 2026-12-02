@@ -145,14 +145,58 @@ class Requisicao(models.Model):
         "encerrada": "Encerrada",
         "cancelada": "Cancelada",
     }
+    CHOICES_CID = {
+        "A00": "Cólera",
+        "A01": "Febre tifoide e paratifoide",
+        "A09": "Diarreia e gastroenterite de origem infecciosa",
+        "A15": "Tuberculose respiratória",
+        "A36": "Difteria",
+        "A37": "Coqueluche",
+        "A90": "Dengue",
+        "B01": "Varicela (catapora)",
+        "B05": "Sarampo",
+        "B16": "Hepatite B aguda",
+        "B19": "Hepatite viral não especificada",
+        "C50": "Neoplasia maligna da mama",
+        "E10": "Diabetes mellitus tipo 1",
+        "E11": "Diabetes mellitus tipo 2",
+        "E66": "Obesidade",
+        "I10": "Hipertensão essencial (primária)",
+        "I21": "Infarto agudo do miocárdio",
+        "J45": "Asma",
+        "K21": "Doença de refluxo gastroesofágico",
+        "N18": "Doença renal crônica",
+    }
+    CHOICES_PROCEDIMENTO = {
+        "0309050022": "Acupuntura com inserção de agulhas",
+        "0101040059": "Administração de vitamina A",
+        "0301100047": "Cateterismo vesical de alívio",
+        "0303080019": "Cauterização química de pequenas lesões",
+        "0401020177": "Cirurgia de unha (cantoplastia)",
+        "0301100063": "Cuidado de estomas",
+        "0301100276": "Curativo especial",
+        "0401010031": "Drenagem de abscesso",
+        "0211020036": "Eletrocardiograma",
+        "0201020033": "Coleta de citopatológico de colo uterino",
+        "0211060100": "Exame de fundo de olho (Fundoscopia)",
+        "0301040095": "Exame do pé diabético",
+        "0401010074": "Exérese / Biópsia / Punição de tumores superficiais de pele",
+        "0303090030": "Infiltração em cavidade sinovial",
+        "0401010112": "Remoção de corpo estranho subcutâneo",
+        "0407030018": "Anastomose bileo-digestiva",
+        "0407020039": "Apendicectomia",
+        "0211020010": "Cateterismo cardíaco",
+        "0407030026": "Colecistectomia",
+        "0406020124": "Embolectomia arterial",
+    }
 
     paciente = models.ForeignKey(
         Paciente, on_delete=models.CASCADE, related_name="requisicoes"
     )
-    cid = models.CharField(max_length=10)
+    cid = models.CharField(max_length=100)
     prioridade = models.CharField(max_length=10, choices=CHOICES_PRIORIDADE, default='eletiva')
     status = models.CharField(max_length=10, choices=CHOICES_STATUS, default='pendente')
-    procedimento = models.CharField(max_length=100)
+    procedimento = models.CharField(max_length=100, choices=CHOICES_PROCEDIMENTO)
     data_expedicao = models.DateField()
     data_recebimento = models.DateField(auto_now_add=True)
     data_marcada = models.DateField(blank=True, null=True)

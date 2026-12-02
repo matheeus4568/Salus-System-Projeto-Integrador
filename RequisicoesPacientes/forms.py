@@ -3,11 +3,15 @@ from django import forms
 from .models import Paciente, Requisicao
 import json
 
+from django_tomselect import TomSelectConfig, PluginDropdownHeader
+from django_tomselect.forms import TomSelectModelChoiceField, TomSelectChoiceField
+
 class PacienteForm(forms.ModelForm):
     deficiencias = forms.CharField(
         required=False,
         widget=forms.HiddenInput()
     )
+    
     class Meta:
         model = Paciente
         fields = [
@@ -99,19 +103,99 @@ class PacienteForm(forms.ModelForm):
     
 
 class BaseRequisicaoForm(forms.ModelForm):
+    paciente = TomSelectModelChoiceField(
+            config=TomSelectConfig(
+                attrs={
+                "render": {
+                    "item": "`<div>${escape(data.nome)} - ${escape(data.cpf)}</div>`"}
+                },
+                url="paciente-autocomplete",
+                value_field='id',
+                label_field='nome',
+                minimum_query_length=1,
+                placeholder="Digite o nome ou CPF do paciente",
+                plugin_dropdown_header=PluginDropdownHeader(
+                    title="",
+                    label_field_label="Nome",
+                    extra_columns={
+                        "cpf": "CPF",
+                    }
+                )
+            ),
+            label="Paciente",
+    )
+    
+    cid = TomSelectChoiceField(
+        config=TomSelectConfig(
+            attrs={
+            "render": {
+                "item": "`<div>${escape(data.value)} - ${escape(data.label)}</div>`"}
+            },
+            url="cid-autocomplete",
+            value_field='value',
+            label_field='label',
+            minimum_query_length=1,
+            placeholder="Digite o código CID",
+            plugin_dropdown_header=PluginDropdownHeader(
+                label_field_label="Doença",
+                extra_columns={
+                    "value": "Código",
+                }
+            )
+        ),
+        label="CID",
+    )
+    
+    procedimento = TomSelectChoiceField(
+        config=TomSelectConfig(
+            attrs={
+            "render": {
+                "item": "`<div>${escape(data.value)} - ${escape(data.label)}</div>`"}
+            },
+            url="procedimento-autocomplete",
+            value_field='value',
+            label_field='label',
+            minimum_query_length=1,
+            placeholder="Digite o procedimento",
+            plugin_dropdown_header=PluginDropdownHeader(
+                label_field_label="Procedimento",
+                extra_columns={
+                    "value": "Código",
+                }
+            )
+        ),
+        label="Procedimento",
+    )
+    
+    prioridade = TomSelectChoiceField(
+        config=TomSelectConfig(
+            placeholder="Selecione a prioridade",
+        ),
+        label="Prioridade",
+    )
+
     class Meta:
         model = Requisicao
+        
         fields = [
             'paciente', 'cid', 'prioridade', 'procedimento', 
             'data_expedicao', 'profissional_solicitante', 
             'unidade_solicitante', 'observacoes', 'documentos'
         ]
         
+        labels = {
+            'paciente': 'Paciente',
+            'cid': 'CID',
+            'prioridade': 'Prioridade',
+            'procedimento': 'Procedimento', 
+            'data_expedicao': 'Data de expedição',
+            'profissional_solicitante': 'Profissional solicitante',
+            'unidade_solicitante': 'Unidade solicitante',
+            'observacoes': 'Observações',
+            'documentos': 'Documento'
+        }
+        
         widgets = {
-            'paciente': forms.Select(attrs={'class': 'custom-select'}),
-            'cid': forms.TextInput(attrs={'placeholder': 'Ex: A00.0'}),
-            'prioridade': forms.Select(attrs={'class': 'custom-select'}),
-            'procedimento': forms.TextInput(attrs={'placeholder': 'Ex: Eletrocardiograma'}),
             'data_expedicao': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'profissional_solicitante': forms.TextInput(attrs={'placeholder': 'Nome do médico/profissional'}),
             'unidade_solicitante': forms.TextInput(attrs={'placeholder': 'Hospital / Clínica'}),
@@ -121,7 +205,6 @@ class BaseRequisicaoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['paciente'].queryset = Paciente.objects.all().order_by('nome')
 
 
 class RequisicaoCreateForm(BaseRequisicaoForm):
