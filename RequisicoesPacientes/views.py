@@ -186,3 +186,20 @@ def pacienteDeletar(request, pacienteId):
         return redirect('pacientes')
 
     return redirect('paciente', id=pacienteId)
+
+
+
+
+from django_tomselect.autocompletes import AutocompleteModelView, AutocompleteIterablesView
+
+class pacienteAutocomplete(AutocompleteModelView):
+    model = Paciente
+    search_lookups = ['nome__icontains', 'cpf__icontains']
+    value_fields = ['id', 'nome', 'cpf']
+    allow_anonymous = True
+
+class cidAutocompleteView(AutocompleteIterablesView):
+    iterable = Requisicao.CHOICES_CID
+
+class procedimentoAutocomplete(AutocompleteIterablesView):
+    iterable = Requisicao.CHOICES_PROCEDIMENTO

@@ -2,6 +2,8 @@
 {% load static %}
 {% block title %}Criação de Requisição{% endblock %}
 {% block extra_css %}
+<!-- TomSelect -->
+{{ form.media }}
 <link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
@@ -42,6 +44,7 @@
                 {% include 'components/icon.html' with icon_name="user" %}
                 <h3>Requisição</h3>
             </div>
+            
             <div class="field-group">
                 {% include 'components/field.html' with field=form.cid %}
                 {% include 'components/field.html' with field=form.prioridade %}

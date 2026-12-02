@@ -20,10 +20,17 @@
 
     border: 2px solid var(--mid-light-gray);
     border-radius: var(--border-radius-xl);
+    
+    transition: all 0.3s ease-in-out;
+}
+
+.field-container:hover {
+    background-color: var(--light-gray);
 }
 
 .field-container:focus-within {
     border-color: var(--blue);
+    background-color: var(--light-gray);
 }
 
 .field-container input,
@@ -104,6 +111,19 @@
     color: var(--mid-gray);
 }
 
+.field-container:has(select):focus-within::after {
+    font-family: 'cones-SALUS';
+    content: "\e93b";
+    font-size: 10px;
+
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-60%);
+
+    pointer-events: none;
+    color: var(--mid-gray);
+}
 
 .field-container textarea {
     resize: vertical;
@@ -132,4 +152,105 @@
 
 .field-error {
     color: var(--red);
+}
+
+
+/*TOM
+
+
+/* Remove a borda, fundo e sombra padrão do Tom Select */
+.field-container .ts-wrapper {
+    width: 100%;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-height: auto !important;
+}
+
+/* Faz o controle interno ocupar o espaço e herdar a fonte */
+.field-container .ts-wrapper .ts-control {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin-left: var(--spacing-xs); /* Alinha com os outros inputs */
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--text-main);
+    min-height: auto;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+/* Remove a seta (caret) padrão do Tom Select */
+.field-container .ts-wrapper .ts-control::after {
+    display: none !important;
+}
+
+/* Ajusta o input interno (onde o usuário digita) */
+.field-container .ts-wrapper .ts-control input {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--text-main);
+    padding: 0;
+    margin: 0;
+}
+
+/* Placeholder do Tom Select */
+.field-container .ts-wrapper .ts-control input::placeholder {
+    color: var(--mid-gray);
+}
+
+/* Dropdown (lista de opções) — opcional, para combinar com seu tema */
+.field-container .ts-wrapper .ts-dropdown {
+    border-color: var(--mid-light-gray);
+    font-family: inherit;
+    font-size: inherit;
+}
+
+
+/* Esconde a linha de cabeçalho do dropdown do Tom Select */
+.field-container .ts-dropdown .dropdown-header {
+    display: none !important;
+}
+
+.field-container .ts-wrapper + input,
+.field-container .ts-wrapper + select {
+    display: none !important;
+}
+
+/* 2. Ajusta o container do item selecionado dentro do controle */
+.field-container .ts-wrapper .ts-control .item {
+    /* Remove a quebra de linha e faz o texto ocupar o espaço */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+    line-height: normal;
+    background: transparent !important; /* Remove fundo de "tag" se houver */
+    border: none !important;
+}
+
+/* 3. Garante que o controle interno não quebre a altura */
+.field-container .ts-wrapper .ts-control {
+    flex-wrap: nowrap; /* Impede que o item e o input de busca quebrem linha */
+    overflow: hidden;
+}
+
+/* 4. Ajusta o input de busca para não empurrar o layout */
+.field-container .ts-wrapper .ts-control input {
+    width: 0;
+}
+
+.field-container .visually-hidden {
+    display: none;
+}
+
+.ts-wrapper:not(.rtl) .item {
+    padding-right: var(--spacing-xl) !important;
 }
