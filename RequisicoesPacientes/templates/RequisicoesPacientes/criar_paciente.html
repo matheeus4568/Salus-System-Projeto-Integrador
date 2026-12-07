@@ -27,7 +27,7 @@
 
         <hr>
 
-        <form action="{% url 'pacienteCriar' %}" method="POST" enctype="multipart/form-data" class="flex direction-column gap-md">
+        <form action="{% url 'RequisicoesPacientes:pacienteCriar' %}" method="POST" enctype="multipart/form-data" class="flex direction-column gap-md">
             {% csrf_token %}
             
             <div class="sub-title flex direction-row gap-sm">
@@ -88,7 +88,7 @@
 
             <div class="buttons-container flex direction-row gap-md">
                 {% include 'components/button.html' with button_size="big" button_hierarchy="primary" button_intent="neutral" properties='type="submit"' button_text='Criar paciente' %}
-                <a href="{% url 'pacientes' %}" class="button big secondary-neutral">
+                <a href="{% url 'RequisicoesPacientes:pacientes' %}" class="button big secondary-neutral">
                     Cancelar
                 </a>
             </div>

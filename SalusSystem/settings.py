@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'RequisicoesPacientes',
     'core',
+    'users',
 ]
 
 MIDDLEWARE = [
@@ -134,3 +135,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+
+LOGIN_URL = "users:login"
+
+LOGIN_REDIRECT_URL = "RequisicoesPacientes:requisicoes" 
+
+LOGOUT_REDIRECT_URL = "users:login"
