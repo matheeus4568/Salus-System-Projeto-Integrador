@@ -26,12 +26,12 @@
         <h2>Requisição</h2>
         <div class="flex direction-row gap-sm">
             {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-printer" button_text="Imprimir" %}
-            <a href="{% url 'requisicaoEditar' requisicao.id %}">
+            <a href="{% url 'RequisicoesPacientes:requisicaoEditar' requisicao.id %}">
                 {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" %}
             </a>
             <form 
                 method="POST" 
-                action="{% url 'requisicaoDeletar' requisicao.id %}"
+                action="{% url 'RequisicoesPacientes:requisicaoDeletar' requisicao.id %}"
                 onsubmit="return confirm('Tem certeza que deseja excluir esta requisição?');"
             >
                 {% csrf_token %}
