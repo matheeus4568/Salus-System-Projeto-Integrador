@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils import timezone
 
-from .constants import ESPECIFICIDADES_ICONS
+from .constants import *
 
 
 # Create your models here.
@@ -135,60 +135,6 @@ class Paciente(models.Model):
 
 
 class Requisicao(models.Model):
-    CHOICES_PRIORIDADE = {
-        "eletiva": "Eletiva",
-        "urgencia": "Urgência",
-    }
-    CHOICES_STATUS = {
-        "pendente": "Pendente",
-        "marcada": "Marcada",
-        "encerrada": "Encerrada",
-        "cancelada": "Cancelada",
-    }
-    CHOICES_CID = {
-        "A00": "Cólera",
-        "A01": "Febre tifoide e paratifoide",
-        "A09": "Diarreia e gastroenterite de origem infecciosa",
-        "A15": "Tuberculose respiratória",
-        "A36": "Difteria",
-        "A37": "Coqueluche",
-        "A90": "Dengue",
-        "B01": "Varicela (catapora)",
-        "B05": "Sarampo",
-        "B16": "Hepatite B aguda",
-        "B19": "Hepatite viral não especificada",
-        "C50": "Neoplasia maligna da mama",
-        "E10": "Diabetes mellitus tipo 1",
-        "E11": "Diabetes mellitus tipo 2",
-        "E66": "Obesidade",
-        "I10": "Hipertensão essencial (primária)",
-        "I21": "Infarto agudo do miocárdio",
-        "J45": "Asma",
-        "K21": "Doença de refluxo gastroesofágico",
-        "N18": "Doença renal crônica",
-    }
-    CHOICES_PROCEDIMENTO = {
-        "0309050022": "Acupuntura com inserção de agulhas",
-        "0101040059": "Administração de vitamina A",
-        "0301100047": "Cateterismo vesical de alívio",
-        "0303080019": "Cauterização química de pequenas lesões",
-        "0401020177": "Cirurgia de unha (cantoplastia)",
-        "0301100063": "Cuidado de estomas",
-        "0301100276": "Curativo especial",
-        "0401010031": "Drenagem de abscesso",
-        "0211020036": "Eletrocardiograma",
-        "0201020033": "Coleta de citopatológico de colo uterino",
-        "0211060100": "Exame de fundo de olho (Fundoscopia)",
-        "0301040095": "Exame do pé diabético",
-        "0401010074": "Exérese / Biópsia / Punição de tumores superficiais de pele",
-        "0303090030": "Infiltração em cavidade sinovial",
-        "0401010112": "Remoção de corpo estranho subcutâneo",
-        "0407030018": "Anastomose bileo-digestiva",
-        "0407020039": "Apendicectomia",
-        "0211020010": "Cateterismo cardíaco",
-        "0407030026": "Colecistectomia",
-        "0406020124": "Embolectomia arterial",
-    }
 
     paciente = models.ForeignKey(
         Paciente, on_delete=models.CASCADE, related_name="requisicoes"
@@ -202,8 +148,43 @@ class Requisicao(models.Model):
     data_marcada = models.DateField(blank=True, null=True)
     profissional_solicitante = models.CharField(max_length=100)
     unidade_solicitante = models.CharField(max_length=100)
-    observacoes = models.TextField(blank=True)
+    observacoes = models.TextField(blank=True, null=True)
     documentos = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
+    
+    @property
+    def profissional_solicitante_cns(self):
+        valor = self.profissional_solicitante or ""
+        if "|" in valor:
+            return valor.split("|", 1)[1]
+        return valor
+
+    @property
+    def profissional_solicitante_nome(self):
+        cns = self.profissional_solicitante_cns.strip()
+        dados = PROFISSIONAIS_AUTORIZADOS.get(cns)
+        return dados["nome"] if dados else cns
+
+    @property
+    def unidade_solicitante_cnes(self):
+        """Retorna apenas o CNES da unidade."""
+        valor = self.unidade_solicitante or ""
+        if "|" in valor:
+            return valor.split("|", 1)[0]
+        return valor
+
+    @property
+    def unidade_solicitante_nome(self):
+        cnes = self.unidade_solicitante_cnes
+        return UNIDADES_RN.get(cnes, cnes)
+
+    @property
+    def procedimento_nome(self):
+        """Retorna o nome do procedimento a partir do código."""
+        return CHOICES_PROCEDIMENTO.get(self.procedimento, self.procedimento)
+
+    @property
+    def procedimento_codigo(self):
+        return self.procedimento
 
     def __str__(self):
         return f"Requisição {self.id} - {self.paciente.nome}"

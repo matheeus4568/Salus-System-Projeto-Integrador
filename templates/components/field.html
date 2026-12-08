@@ -11,7 +11,7 @@
         </label>
 
         {% if field.field.widget.input_type == 'file' %}
-            <div class="file-upload-container">
+            <div class="file-upload-container {% if field.field.disabled or field.field.widget.attrs.disabled %}field-disabled{% endif %}">
                 
                 <div style="display: none;">
                     {{ field.as_widget }}
@@ -25,7 +25,7 @@
             </div>
 
         {% else %}
-            <div class="field-container">
+            <div class="field-container {% if field.field.disabled or field.field.widget.attrs.disabled %}field-disabled{% endif %}">
                 {{ field.as_widget }}
             </div>
         {% endif %}

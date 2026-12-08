@@ -1,10 +1,15 @@
 # meu_app/forms.py
 from django import forms
+
+from RequisicoesPacientes.constants import CHOICES_PRIORIDADE
 from .models import Paciente, Requisicao
 import json
+from django.utils import timezone
 
+from mvp_forms.widgets import TomSelect
 from django_tomselect import TomSelectConfig, PluginDropdownHeader
 from django_tomselect.forms import TomSelectModelChoiceField, TomSelectChoiceField
+
 
 class PacienteForm(forms.ModelForm):
     deficiencias = forms.CharField(
@@ -167,11 +172,44 @@ class BaseRequisicaoForm(forms.ModelForm):
         label="Procedimento",
     )
     
-    prioridade = TomSelectChoiceField(
-        config=TomSelectConfig(
-            placeholder="Selecione a prioridade",
-        ),
+    prioridade = forms.ChoiceField(
+        choices=CHOICES_PRIORIDADE.items(),
+        widget=TomSelect,
         label="Prioridade",
+    )
+
+    unidade_solicitante = TomSelectChoiceField(
+        config=TomSelectConfig(
+            attrs={
+                "render": {
+                    "item": "`<div>${escape(data.label)}</div>`"
+                }
+            },
+            url="unidade-autocomplete",
+            value_field='value',
+            label_field='label',
+            minimum_query_length=1,
+            placeholder="Digite o nome da unidade",
+            plugin_dropdown_header=PluginDropdownHeader(
+                label_field_label="Unidade",
+                extra_columns={
+                    "value": "CNES",
+                }
+            )
+        ),
+        label="Unidade solicitante",
+    )
+    
+    profissional_solicitante = TomSelectChoiceField(
+        config=TomSelectConfig(
+            url="profissional-autocomplete",
+            value_field='value',
+            label_field='label',
+            filter_by=("unidade_solicitante", "value__startswith"),
+            minimum_query_length=1,
+            placeholder="Selecione primeiro a unidade",
+        ),
+        label="Profissional solicitante",
     )
 
     class Meta:
@@ -197,11 +235,16 @@ class BaseRequisicaoForm(forms.ModelForm):
         
         widgets = {
             'data_expedicao': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-            'profissional_solicitante': forms.TextInput(attrs={'placeholder': 'Nome do médico/profissional'}),
-            'unidade_solicitante': forms.TextInput(attrs={'placeholder': 'Hospital / Clínica'}),
             'observacoes': forms.Textarea(attrs={'placeholder': 'Observações adicionais...', 'rows': 3}),
             'documentos': forms.FileInput(attrs={'class': 'custom-file-input'}),
         }
+        
+    def clean_profissional_solicitante(self):
+            valor = self.cleaned_data.get("profissional_solicitante")
+            if valor and "|" in valor:
+                _, cns = valor.split("|", 1)
+                return cns
+            return valor
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

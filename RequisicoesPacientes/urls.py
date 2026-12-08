@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from .views import cidAutocompleteView, pacienteDeletar, pacienteEditar, pacienteCriar, requisicaoLista, requisicaoDetalhes, pacienteLista, pacienteDetalhes, requisicaoDeletar, requisicaoCriar, requisicaoEditar, pacienteAutocomplete, procedimentoAutocomplete
+from .views import cidAutocompleteView, pacienteDeletar, pacienteEditar, pacienteCriar, requisicaoLista, requisicaoDetalhes, pacienteLista, pacienteDetalhes, requisicaoDeletar, requisicaoCriar, requisicaoEditar, pacienteAutocomplete, procedimentoAutocomplete, profissionalAutocomplete, unidadeAutocomplete
 
 urlpatterns = [
     path("requisicoes/", requisicaoLista, name="requisicoes"),
@@ -20,6 +20,8 @@ urlpatterns = [
     path('paciente-autocomplete/', pacienteAutocomplete.as_view(), name='paciente-autocomplete'),
     path('cid-autocomplete/', cidAutocompleteView.as_view(), name='cid-autocomplete'),
     path('procedimento-autocomplete/', procedimentoAutocomplete.as_view(), name='procedimento-autocomplete'),
+    path('unidade-autocomplete/', unidadeAutocomplete.as_view(), name='unidade-autocomplete'),
+    path('profissional-autocomplete/', profissionalAutocomplete.as_view(), name='profissional-autocomplete'),
 ]
 
 if settings.DEBUG:

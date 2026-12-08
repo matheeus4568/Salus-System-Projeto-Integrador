@@ -73,11 +73,16 @@
             {% include "components/info_display.html" with label="Marcada para" has_info=True info=requisicao.data_marcada icon="icon-folder-sparkle" %}
         </div>
         <div class="flex direction row gap-sm" >
-            {% include "components/info_display.html" with label="Profissional solicitante" has_info=True info=requisicao.profissional_solicitante icon="icon-medic" %}
-            {% include "components/info_display.html" with label="Unidade solicitante" has_info=True info=requisicao.unidade_solicitante icon="icon-secretary" %}
+            {% include "components/info_display.html" with label="Profissional solicitante" has_info=True info=requisicao.profissional_solicitante_nome icon="icon-medic" %}
+            {% include "components/info_display.html" with label="CNS" has_info=True info=requisicao.profissional_solicitante width="39%" %}
         </div>
         <div class="flex direction row gap-sm" >
-            {% include "components/info_display.html" with label="Procedimento" has_info=True info=requisicao.procedimento icon="icon-circle-triangle-square" %}
+            {% include "components/info_display.html" with label="Unidade solicitante" has_info=True info=requisicao.unidade_solicitante_nome icon="icon-secretary" %}
+            {% include "components/info_display.html" with label="CNES" has_info=True info=requisicao.unidade_solicitante width="39%" %}
+        </div>
+        <div class="flex direction row gap-sm" >
+            {% include "components/info_display.html" with label="Procedimento" has_info=True info=requisicao.procedimento_nome icon="icon-circle-triangle-square" %}
+            {% include "components/info_display.html" with label="SIGTAP" has_info=True info=requisicao.procedimento width="39%" %}
             {% if requisicao.documentos %}
                 {% include "components/info_display.html" with label="Papel da requisição" has_link=True link_url=requisicao.documentos.url link_text="Visualizar Documento" icon="icon-file" width="30%" %}
             {% else %}

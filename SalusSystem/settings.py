@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'RequisicoesPacientes',
     'core',
+    'mvp_forms',
     'django_tomselect',
 ]
 

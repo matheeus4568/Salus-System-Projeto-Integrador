@@ -28,10 +28,16 @@
     background-color: var(--light-gray);
 }
 
-.field-container:focus-within {
+.field-container:focus-within, .field-container button:focus {
     border-color: var(--blue);
     background-color: var(--light-gray);
+
+    border-color: var(--blue);
+
+    box-shadow: 0 0 10px 3px rgba(0, 123, 255, 0.25);
+    transition: box-shadow 0.2s ease-in-out, border-color 0.2s ease-in-out;
 }
+
 
 .field-container input,
 .field-container select,
@@ -89,6 +95,17 @@
 
 .field-container:has(input[type="date"]) input {
     padding-right: var(--spacing-md);
+    cursor: pointer;
+}
+
+.field-container:has(input[type="date"]) input:active {
+    padding-right: var(--spacing-md);
+    cursor: pointer;
+}
+
+.field-container:has(input[type="date"]) input:focus-within {
+    padding-right: var(--spacing-md);
+    cursor: text;
 }
 
 
@@ -243,7 +260,8 @@
 }
 
 /* 4. Ajusta o input de busca para não empurrar o layout */
-.field-container .ts-wrapper .ts-control input {
+.field-container .ts-wrapper .ts-control {
+    height: 40px;
     width: 0;
 }
 
@@ -253,4 +271,36 @@
 
 .ts-wrapper:not(.rtl) .item {
     padding-right: var(--spacing-xl) !important;
+}
+
+
+/* outros: */
+.field-container.field-disabled {
+    opacity: 0.65;
+    cursor: not-allowed !important;
+}
+
+.field-container.field-disabled * {
+    cursor: not-allowed !important;
+}
+
+/* Bloqueia interação apenas nos filhos, não no container */
+.field-container.field-disabled input,
+.field-container.field-disabled select,
+.field-container.field-disabled textarea,
+.field-container.field-disabled button,
+.field-container.field-disabled .ts-control {
+    pointer-events: none !important;
+}
+
+.field-container.field-disabled:hover,
+.field-container.field-disabled:focus-within {
+    background-color: var(--white);
+    border-color: var(--mid-light-gray);
+    box-shadow: none;
+}
+
+.field-container.field-disabled::after {
+    opacity: 0.65;
+    pointer-events: none !important;
 }

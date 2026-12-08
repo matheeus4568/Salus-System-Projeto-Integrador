@@ -2,6 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from .models import Secretaria, Paciente, Requisicao
 from .forms import PacienteForm, RequisicaoUpdateForm, RequisicaoCreateForm
+from .constants import *
 # Create your views here.
 
 
@@ -199,7 +200,21 @@ class pacienteAutocomplete(AutocompleteModelView):
     allow_anonymous = True
 
 class cidAutocompleteView(AutocompleteIterablesView):
-    iterable = Requisicao.CHOICES_CID
+    iterable = CHOICES_CID
 
 class procedimentoAutocomplete(AutocompleteIterablesView):
-    iterable = Requisicao.CHOICES_PROCEDIMENTO
+    iterable = CHOICES_PROCEDIMENTO
+    
+class unidadeAutocomplete(AutocompleteIterablesView):
+    iterable = UNIDADES_RN
+    allow_anonymous = True
+
+class profissionalAutocomplete(AutocompleteIterablesView):
+    allow_anonymous = True
+    iterable = [
+        (
+            f'{PROFISSIONAL_UNIDADE_MAP[cns]}|{cns}',  # value: "código_unidade|código_profissional"
+            f'{d["nome"]} — CNS {cns}'                  # label: exibido para o usuário
+        )
+        for cns, d in PROFISSIONAIS_AUTORIZADOS.items()
+    ]
