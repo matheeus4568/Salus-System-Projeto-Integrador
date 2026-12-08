@@ -59,8 +59,8 @@
                 <h3>Profissional/Unidade solicitante</h3>
             </div>
             <div class="field-group">
-                {% include 'components/field.html' with field=form.profissional_solicitante %}
                 {% include 'components/field.html' with field=form.unidade_solicitante %}
+                {% include 'components/field.html' with field=form.profissional_solicitante %}
             </div>
 
             <div class="buttons-container flex direction-row gap-md">
@@ -77,4 +77,5 @@
 
 {% block extra_js %}
 <script src="{% static 'js/components/field.js' %}"></script>
+<script src="{% static 'js/requisicao_form.js' %}"></script>
 {% endblock %}
