@@ -2,12 +2,13 @@
 {% load static %}
 {% block title %}Criação de Requisição{% endblock %}
 {% block extra_css %}
+<!-- TomSelect -->
+{{ form.media }}
 <link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/button.css' %}">
 <link rel="stylesheet" href="{% static 'RequisicoesPacientes/css/forms.css' %}">
-
 {% endblock %}
 
 {% block aside %}
@@ -42,6 +43,7 @@
                 {% include 'components/icon.html' with icon_name="user" %}
                 <h3>Requisição</h3>
             </div>
+            
             <div class="field-group">
                 {% include 'components/field.html' with field=form.cid %}
                 {% include 'components/field.html' with field=form.prioridade %}
@@ -56,8 +58,8 @@
                 <h3>Profissional/Unidade solicitante</h3>
             </div>
             <div class="field-group">
-                {% include 'components/field.html' with field=form.profissional_solicitante %}
                 {% include 'components/field.html' with field=form.unidade_solicitante %}
+                {% include 'components/field.html' with field=form.profissional_solicitante %}
             </div>
 
             <div class="buttons-container flex direction-row gap-md">
@@ -74,4 +76,5 @@
 
 {% block extra_js %}
 <script src="{% static 'js/components/field.js' %}"></script>
+<script src="{% static 'js/requisicao_form.js' %}"></script>
 {% endblock %}

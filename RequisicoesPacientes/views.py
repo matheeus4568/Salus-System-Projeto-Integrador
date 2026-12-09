@@ -12,6 +12,7 @@ from django.views.generic import (
 
 from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
 from .models import Paciente, Requisicao, Secretaria
+from .constants import *
 
 class HomeView(LoginRequiredMixin, ListView):
     modelR = Requisicao
@@ -235,3 +236,51 @@ class PacienteDeletarView(LoginRequiredMixin, DeleteView):
         response = super().form_valid(form)
         messages.success(self.request, "Paciente excluído com sucesso!")
         return response
+
+
+from django_tomselect.autocompletes import AutocompleteModelView, AutocompleteIterablesView
+
+class pacienteAutocomplete(AutocompleteModelView):
+    model = Paciente
+    search_lookups = ['nome__icontains', 'cpf__icontains']
+    value_fields = ['id', 'nome', 'cpf']
+    allow_anonymous = True
+
+class cidAutocompleteView(AutocompleteIterablesView):
+    iterable = CHOICES_CID
+
+class procedimentoAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_PROCEDIMENTO
+    
+class unidadeAutocomplete(AutocompleteIterablesView):
+    iterable = UNIDADES_RN
+    allow_anonymous = True
+
+class profissionalAutocomplete(AutocompleteIterablesView):
+    allow_anonymous = True
+    iterable = [
+        (
+            f'{PROFISSIONAL_UNIDADE_MAP[cns]}|{cns}',
+            f'{d["nome"]} — CNS {cns}'
+        )
+        for cns, d in PROFISSIONAIS_AUTORIZADOS.items()
+    ]
+
+class estadoAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_ESTADOS
+
+class municipioAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_MUNICIPIOS
+    allow_anonymous = True
+
+class bairroAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_BAIRROS
+    allow_anonymous = True
+    
+class alergiaAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_ALERGIAS
+    allow_anonymous = True
+
+class deficienciaAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_DEFICIENCIAS
+    allow_anonymous = True

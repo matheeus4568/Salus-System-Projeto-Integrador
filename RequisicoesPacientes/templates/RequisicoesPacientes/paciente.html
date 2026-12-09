@@ -53,19 +53,19 @@
 
         <div class="flex direction row gap-sm">
             {% include "components/info_display.html" with label="Nome da mãe" has_info=True info=paciente.nomeMae  icon="icon-pregnancy" %}
-            {% include "components/info_display.html" with label="Municipio de nascimento" has_info=True info=paciente.municipioNascimento icon="icon-secretary" %}
+            {% include "components/info_display.html" with label="Municipio de nascimento" has_info=True info=paciente.municipioNascimento_nome icon="icon-secretary" %}
             {% include "components/info_display.html" with label="Data de nascimento" has_info=True info=paciente.dataNascimento|date:"d/m/Y" icon="icon-calendar" %}
         </div>
 
         <div class="flex direction row gap-sm">
             {% include "components/info_display.html" with label="Email" has_info=True info=paciente.email  icon="icon-mail" %}
-            {% include "components/info_display.html" with label="Telefone" has_info=True info=paciente.telefone icon="icon-cellphone" %}
+            {% include "components/info_display.html" with label="Celular" has_info=True info=paciente.celular icon="icon-cellphone" %}
         </div>
 
         <div class="flex direction row gap-sm">
-            {% include "components/info_display.html" with label="Cidade" has_info=True info=paciente.end_municipio icon="icon-house" %}
+            {% include "components/info_display.html" with label="Cidade" has_info=True info=paciente.end_municipio_nome icon="icon-house" %}
             {% include "components/info_display.html" with label="Rua" has_info=True info=paciente.end_rua %}
-            {% include "components/info_display.html" with label="Bairro" has_info=True info=paciente.end_bairro %}
+            {% include "components/info_display.html" with label="Bairro" has_info=True info=paciente.end_bairro_nome %}
             {% include "components/info_display.html" with label="Número" has_info=True info=paciente.end_numero width="30%" %}
         </div>
 
