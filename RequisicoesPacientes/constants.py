@@ -1,5 +1,6 @@
-#PACIENTES
+#constants.py
 
+#PACIENTES
 
 ESPECIFICIDADES_ICONS = {
     "idoso": "icon-sixty-plus",
@@ -10,6 +11,66 @@ ESPECIFICIDADES_ICONS = {
     "oncologico": "icon-ribbon",
     "pcd": "icon-wheelchair-user",
 }
+
+CHOICES_SEXO = {
+    "masculino": "Masculino",
+    "feminino": "Feminino",
+    "outro": "Outro",
+}
+
+CHOICES_RAÇA_COR = {
+    "branca": "Branca",
+    "preta": "Preta",
+    "parda": "Parda",
+    "amarela": "Amarela",
+    "indigena": "Indígena",
+}
+
+
+CHOICES_ESTADOS = {
+    "RN": "Rio Grande do Norte",
+    "PB": "Paraíba",
+    "PE": "Pernambuco",
+}
+
+# O município começa com o código do estado (ou uma sigla que você usar)
+CHOICES_MUNICIPIOS = {
+    "RN_2408102": "Natal",
+    "RN_2408103": "Parnamirim",
+    "RN_2408105": "Macaíba",
+    "PB_2507507": "João Pessoa",
+}
+
+# O bairro começa com o código do município
+CHOICES_BAIRROS = {
+    "RN_2408102_centro": "Centro",
+    "RN_2408102_ponta_negra": "Ponta Negra",
+    "RN_2408103_centro": "Centro",
+}
+
+CHOICES_ALERGIAS = {
+    "poeira": "Poeira / Ácaros",
+    "pelo_animal": "Pelo de animais",
+    "pollen": "Pólen",
+    "latex": "Látex",
+    "penicilina": "Penicilina",
+    "dipirona": "Dipirona",
+    "frutos_mar": "Frutos do mar",
+    "leite": "Leite",
+    "ovo": "Ovo",
+    "amendoim": "Amendoim",
+}
+
+CHOICES_DEFICIENCIAS = {
+    "visual": "Visual",
+    "auditiva": "Auditiva",
+    "fisica": "Física",
+    "intelectual": "Intelectual",
+    "psicossocial": "Psicossocial",
+    "autismo": "Transtorno do Espectro Autista (TEA)",
+    "multipla": "Múltipla",
+}
+
 
 #REQUISIÇÕES
 

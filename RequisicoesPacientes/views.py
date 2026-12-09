@@ -213,8 +213,27 @@ class profissionalAutocomplete(AutocompleteIterablesView):
     allow_anonymous = True
     iterable = [
         (
-            f'{PROFISSIONAL_UNIDADE_MAP[cns]}|{cns}',  # value: "código_unidade|código_profissional"
-            f'{d["nome"]} — CNS {cns}'                  # label: exibido para o usuário
+            f'{PROFISSIONAL_UNIDADE_MAP[cns]}|{cns}',
+            f'{d["nome"]} — CNS {cns}'
         )
         for cns, d in PROFISSIONAIS_AUTORIZADOS.items()
     ]
+
+class estadoAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_ESTADOS
+
+class municipioAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_MUNICIPIOS
+    allow_anonymous = True
+
+class bairroAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_BAIRROS
+    allow_anonymous = True
+    
+class alergiaAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_ALERGIAS
+    allow_anonymous = True
+
+class deficienciaAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_DEFICIENCIAS
+    allow_anonymous = True

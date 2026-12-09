@@ -25,13 +25,13 @@ class Paciente(models.Model):
     )
     nome = models.CharField(max_length=100)
     racaCor = models.CharField(max_length=50)
-    sexo = models.CharField(max_length=10)
+    sexo = models.CharField(max_length=10, choices=CHOICES_SEXO)
     dataNascimento = models.DateField()
-    telefone = models.CharField(max_length=20)
+    celular = models.CharField(max_length=15)
     nomeMae = models.CharField(max_length=100)
     municipioNascimento = models.CharField(max_length=100)
     cpf = models.CharField(max_length=14, unique=True)
-    rg = models.CharField(max_length=12)
+    rg = models.CharField(max_length=13)
     cartaoSus = models.CharField(max_length=20, unique=True)
     comprovanteResidencia = models.FileField(upload_to="comprovantes_residencia/")
     observacoes = models.TextField(blank=True)
@@ -44,7 +44,7 @@ class Paciente(models.Model):
     end_municipio = models.CharField(max_length=50, blank=True, null=True)
     end_bairro = models.CharField(max_length=50, blank=True, null=True)
     end_rua = models.CharField(max_length=100, blank=True, null=True)
-    end_numero = models.CharField(max_length=10, blank=True, null=True)
+    end_numero = models.PositiveIntegerField(blank=True, null=True)
     
     @property
     def idade(self):
@@ -58,6 +58,29 @@ class Paciente(models.Model):
             )
         )
         return idade
+    
+    @property
+    def municipioNascimento_nome(self):
+        return CHOICES_MUNICIPIOS.get(self.municipioNascimento, self.municipioNascimento)
+    
+    @property
+    def end_municipio_nome(self):
+        # Se não encontrar, tenta encontrar pelo sufixo (caso o banco tenha salvo "2408102")
+        for chave, nome in CHOICES_MUNICIPIOS.items():
+            if chave.endswith(f"_{self.end_municipio}"):
+                return nome
+                
+        # Se não encontrar de nenhuma forma, retorna o valor original
+        return self.end_municipio
+
+    @property
+    def end_bairro_nome(self):
+        for chave, nome in CHOICES_BAIRROS.items():
+            if chave.endswith(f"_{self.end_bairro}"):
+                return nome
+                
+        # Se não encontrar de nenhuma forma, retorna o valor original
+        return self.end_bairro
 
     @property
     def especificidades_icones(self):
@@ -150,13 +173,6 @@ class Requisicao(models.Model):
     unidade_solicitante = models.CharField(max_length=100)
     observacoes = models.TextField(blank=True, null=True)
     documentos = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
-    
-    @property
-    def profissional_solicitante_cns(self):
-        valor = self.profissional_solicitante or ""
-        if "|" in valor:
-            return valor.split("|", 1)[1]
-        return valor
 
     @property
     def profissional_solicitante_nome(self):
@@ -165,26 +181,13 @@ class Requisicao(models.Model):
         return dados["nome"] if dados else cns
 
     @property
-    def unidade_solicitante_cnes(self):
-        """Retorna apenas o CNES da unidade."""
-        valor = self.unidade_solicitante or ""
-        if "|" in valor:
-            return valor.split("|", 1)[0]
-        return valor
-
-    @property
     def unidade_solicitante_nome(self):
         cnes = self.unidade_solicitante_cnes
         return UNIDADES_RN.get(cnes, cnes)
 
     @property
     def procedimento_nome(self):
-        """Retorna o nome do procedimento a partir do código."""
         return CHOICES_PROCEDIMENTO.get(self.procedimento, self.procedimento)
-
-    @property
-    def procedimento_codigo(self):
-        return self.procedimento
 
     def __str__(self):
         return f"Requisição {self.id} - {self.paciente.nome}"
