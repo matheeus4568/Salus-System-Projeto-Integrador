@@ -39,7 +39,7 @@ class PacienteForm(forms.ModelForm):
     
     municipioNascimento = TomSelectChoiceField(
         config=TomSelectConfig(
-            url="municipio-autocomplete",
+            url="RequisicoesPacientes:municipio-autocomplete",
             value_field='value',
             label_field='label',
             minimum_query_length=1,
@@ -50,7 +50,7 @@ class PacienteForm(forms.ModelForm):
     
     end_estado = TomSelectChoiceField(
         config=TomSelectConfig(
-            url="estado-autocomplete",
+            url="RequisicoesPacientes:estado-autocomplete",
             value_field='value',
             label_field='label',
             minimum_query_length=1,
@@ -61,7 +61,7 @@ class PacienteForm(forms.ModelForm):
 
     end_municipio = TomSelectChoiceField(
         config=TomSelectConfig(
-            url="municipio-autocomplete",
+            url="RequisicoesPacientes:municipio-autocomplete",
             value_field='value',
             label_field='label',
             minimum_query_length=1,
@@ -73,7 +73,7 @@ class PacienteForm(forms.ModelForm):
 
     end_bairro = TomSelectChoiceField(
         config=TomSelectConfig(
-            url="bairro-autocomplete",
+            url="RequisicoesPacientes:bairro-autocomplete",
             value_field='value',
             label_field='label',
             filter_by=("end_municipio", "value__startswith"),
@@ -84,7 +84,7 @@ class PacienteForm(forms.ModelForm):
     
     alergias = TagsField(
         config=TomSelectConfig(
-            url="alergia-autocomplete",
+            url="RequisicoesPacientes:alergia-autocomplete",
             value_field='value',
             label_field='label',
             placeholder="Selecione ou digite uma alergia...",
@@ -96,7 +96,7 @@ class PacienteForm(forms.ModelForm):
 
     deficiencias = TagsField(
         config=TomSelectConfig(
-            url="deficiencia-autocomplete",
+            url="RequisicoesPacientes:deficiencia-autocomplete",
             value_field='value',
             label_field='label',
             placeholder="Selecione ou digite uma deficiência...",
@@ -253,7 +253,7 @@ class BaseRequisicaoForm(forms.ModelForm):
                 "render": {
                     "item": "`<div>${escape(data.nome)} - ${escape(data.cpf)}</div>`"}
                 },
-                url="paciente-autocomplete",
+                url="RequisicoesPacientes:paciente-autocomplete",
                 value_field='id',
                 label_field='nome',
                 minimum_query_length=1,
@@ -275,7 +275,7 @@ class BaseRequisicaoForm(forms.ModelForm):
             "render": {
                 "item": "`<div>${escape(data.value)} - ${escape(data.label)}</div>`"}
             },
-            url="cid-autocomplete",
+            url="RequisicoesPacientes:cid-autocomplete",
             value_field='value',
             label_field='label',
             minimum_query_length=1,
@@ -296,7 +296,7 @@ class BaseRequisicaoForm(forms.ModelForm):
             "render": {
                 "item": "`<div>${escape(data.value)} - ${escape(data.label)}</div>`"}
             },
-            url="procedimento-autocomplete",
+            url="RequisicoesPacientes:procedimento-autocomplete",
             value_field='value',
             label_field='label',
             minimum_query_length=1,
@@ -324,7 +324,7 @@ class BaseRequisicaoForm(forms.ModelForm):
                     "item": "`<div>${escape(data.label)}</div>`"
                 }
             },
-            url="unidade-autocomplete",
+            url="RequisicoesPacientes:unidade-autocomplete",
             value_field='value',
             label_field='label',
             minimum_query_length=1,
@@ -341,7 +341,7 @@ class BaseRequisicaoForm(forms.ModelForm):
     
     profissional_solicitante = TomSelectChoiceField(
         config=TomSelectConfig(
-            url="profissional-autocomplete",
+            url="RequisicoesPacientes:profissional-autocomplete",
             value_field='value',
             label_field='label',
             filter_by=("unidade_solicitante", "value__startswith"),
