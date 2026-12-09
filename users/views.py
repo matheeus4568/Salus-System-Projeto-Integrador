@@ -24,11 +24,11 @@ class UserLogoutView(LogoutView):
 class UserCadastroView(CreateView):
     form_class = UserCreationForm
     template_name = 'users/cadastro.html'
-    success_url = reverse_lazy('requisicoes')
+    success_url = reverse_lazy('RequisicoesPacientes:requisicoes')
  
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect('requisicoes')
+            return redirect('RequisicoesPacientes:requisicoes')
         return super().dispatch(request, *args, **kwargs)
  
     def form_valid(self, form):
