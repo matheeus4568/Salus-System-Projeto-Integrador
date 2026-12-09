@@ -171,107 +171,124 @@
     color: var(--red);
 }
 
+/* =========================================
+   TOM SELECT - ESTILO UNIFICADO
+   ========================================= */
 
-/*TOM
-
-
-/* Remove a borda, fundo e sombra padrão do Tom Select */
+/* 1. O container do Tom Select ocupa 100% e não tem borda própria */
 .field-container .ts-wrapper {
     width: 100%;
     border: none !important;
     background: transparent !important;
     box-shadow: none !important;
     padding: 0 !important;
-    min-height: auto !important;
 }
 
-/* Faz o controle interno ocupar o espaço e herdar a fonte */
+/* 2. O container externo (field-container) cresce conforme o conteúdo */
+.field-container:has(.ts-wrapper) {
+    height: auto;
+    min-height: 44px;
+    padding: 4px var(--spacing-sm);
+    align-items: center;
+}
+
+/* 3. O controle interno (onde ficam as tags e o input de busca) */
 .field-container .ts-wrapper .ts-control {
     border: none !important;
     background: transparent !important;
     box-shadow: none !important;
     padding: 0 !important;
-    margin-left: var(--spacing-xs); /* Alinha com os outros inputs */
+    margin-left: var(--spacing-xs);
+    margin-right: var(--spacing-xl);
     font-family: inherit;
     font-size: inherit;
     color: var(--text-main);
-    min-height: auto;
-    height: 100%;
+    
+    /* Configuração para múltiplos itens */
     display: flex;
+    flex-wrap: wrap; /* Permite que as tags quebrem linha */
+    gap: 6px; /* Espaçamento entre as tags */
+    
+    /* Remove alturas fixas que estavam causando o bug */
+    height: auto !important;
+    min-height: auto !important;
+    width: 100% !important;
+    overflow: visible !important; /* Permite que o conteúdo cresça */
+}
+
+/* 4. As tags (itens selecionados) */
+
+/*   
+.field-container .ts-wrapper .ts-control .item {
+    display: inline-flex;
     align-items: center;
+    max-width: 100%;
+    padding: 4px 10px !important;
+    margin: 0 !important;
+    line-height: 1.4;
+    background-color: var(--light-blue) !important;
+    border: 1px solid var(--mid-light-gray) !important;
+    border-radius: var(--border-radius-md) !important;
+    color: var(--black);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+*/
+
+
+html:root .ts-wrapper.multi .ts-control > .item{
+    color: var(--black);
 }
 
-/* Remove a seta (caret) padrão do Tom Select */
-.field-container .ts-wrapper .ts-control::after {
-    display: none !important;
+/* 5. O botão de remover (x) dentro da tag */
+.field-container .ts-wrapper .ts-control .item .remove {
+    margin-left: 8px;
+    color: var(--mid-gray);
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1.1em;
+    line-height: 1;
 }
 
-/* Ajusta o input interno (onde o usuário digita) */
+.field-container .ts-wrapper .ts-control .item .remove:hover {
+    color: var(--red);
+}
+
+/* 6. O input de busca (onde o usuário digita) */
 .field-container .ts-wrapper .ts-control input {
     font-family: inherit;
     font-size: inherit;
     color: var(--text-main);
     padding: 0;
     margin: 0;
+    min-width: 80px; /* Largura mínima para o usuário clicar */
+    flex-grow: 1; /* Ocupa o espaço restante */
+    height: 24px; /* Altura para alinhar com as tags */
 }
 
-/* Placeholder do Tom Select */
-.field-container .ts-wrapper .ts-control input::placeholder {
-    color: var(--mid-gray);
+/* 7. Remove a seta padrão do Tom Select */
+.field-container .ts-wrapper .ts-control::after {
+    display: none !important;
 }
 
-/* Dropdown (lista de opções) — opcional, para combinar com seu tema */
-.field-container .ts-wrapper .ts-dropdown {
-    border-color: var(--mid-light-gray);
-    font-family: inherit;
-    font-size: inherit;
-}
-
-
-/* Esconde a linha de cabeçalho do dropdown do Tom Select */
+/* 8. Esconde o cabeçalho do dropdown */
 .field-container .ts-dropdown .dropdown-header {
     display: none !important;
 }
 
+/* 9. Esconde o input original que o Tom Select substitui */
 .field-container .ts-wrapper + input,
 .field-container .ts-wrapper + select {
     display: none !important;
 }
 
-/* 2. Ajusta o container do item selecionado dentro do controle */
-.field-container .ts-wrapper .ts-control .item {
-    /* Remove a quebra de linha e faz o texto ocupar o espaço */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: inline-block;
-    max-width: 100%;
-    padding: 0;
-    margin: 0;
-    line-height: normal;
-    background: transparent !important; /* Remove fundo de "tag" se houver */
-    border: none !important;
-}
-
-/* 3. Garante que o controle interno não quebre a altura */
-.field-container .ts-wrapper .ts-control {
-    flex-wrap: nowrap; /* Impede que o item e o input de busca quebrem linha */
-    overflow: hidden;
-}
-
-/* 4. Ajusta o input de busca para não empurrar o layout */
-.field-container .ts-wrapper .ts-control {
-    height: 40px;
-    width: 0;
-}
-
-.field-container .visually-hidden {
-    display: none;
-}
-
+/* 10. Corrige o espaçamento excessivo da última tag */
 .ts-wrapper:not(.rtl) .item {
-    padding-right: var(--spacing-xl) !important;
+    padding-right: 10px !important;
 }
+
 
 
 /* outros: */

@@ -2,7 +2,9 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from .views import cidAutocompleteView, pacienteDeletar, pacienteEditar, pacienteCriar, requisicaoLista, requisicaoDetalhes, pacienteLista, pacienteDetalhes, requisicaoDeletar, requisicaoCriar, requisicaoEditar, pacienteAutocomplete, procedimentoAutocomplete, profissionalAutocomplete, unidadeAutocomplete
+
+from RequisicoesPacientes.constants import CHOICES_BAIRROS, CHOICES_ESTADOS
+from .views import deficienciaAutocomplete, alergiaAutocomplete, bairroAutocomplete, cidAutocompleteView, estadoAutocomplete, municipioAutocomplete, pacienteDeletar, pacienteEditar, pacienteCriar, requisicaoLista, requisicaoDetalhes, pacienteLista, pacienteDetalhes, requisicaoDeletar, requisicaoCriar, requisicaoEditar, pacienteAutocomplete, procedimentoAutocomplete, profissionalAutocomplete, unidadeAutocomplete
 
 urlpatterns = [
     path("requisicoes/", requisicaoLista, name="requisicoes"),
@@ -22,6 +24,12 @@ urlpatterns = [
     path('procedimento-autocomplete/', procedimentoAutocomplete.as_view(), name='procedimento-autocomplete'),
     path('unidade-autocomplete/', unidadeAutocomplete.as_view(), name='unidade-autocomplete'),
     path('profissional-autocomplete/', profissionalAutocomplete.as_view(), name='profissional-autocomplete'),
+    path('municipio-autocomplete/', municipioAutocomplete.as_view(), name='municipio-autocomplete'),
+    path('estado-autocomplete/', estadoAutocomplete.as_view(), name='estado-autocomplete'),
+    path('bairro-autocomplete/', bairroAutocomplete.as_view(), name='bairro-autocomplete'),
+    path('alergia-autocomplete/', alergiaAutocomplete.as_view(), name='alergia-autocomplete'),
+    path('deficiencia-autocomplete/', deficienciaAutocomplete.as_view(), name='deficiencia-autocomplete'),
+    
 ]
 
 if settings.DEBUG:
