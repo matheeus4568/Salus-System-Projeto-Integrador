@@ -23,16 +23,16 @@ urlpatterns = [
     path("paciente/<int:pacienteId>/deletar/", views.PacienteDeletarView.as_view(), name="pacienteDeletar"),
     
     #TomSelect URLs
-    path('paciente-autocomplete/', views.pacienteAutocomplete.as_view(), name='paciente-autocomplete'),
-    path('cid-autocomplete/', views.cidAutocompleteView.as_view(), name='cid-autocomplete'),
-    path('procedimento-autocomplete/', views.procedimentoAutocomplete.as_view(), name='procedimento-autocomplete'),
-    path('unidade-autocomplete/', views.unidadeAutocomplete.as_view(), name='unidade-autocomplete'),
-    path('profissional-autocomplete/', views.profissionalAutocomplete.as_view(), name='profissional-autocomplete'),
-    path('municipio-autocomplete/', views.municipioAutocomplete.as_view(), name='municipio-autocomplete'),
-    path('estado-autocomplete/', views.estadoAutocomplete.as_view(), name='estado-autocomplete'),
-    path('bairro-autocomplete/', views.bairroAutocomplete.as_view(), name='bairro-autocomplete'),
-    path('alergia-autocomplete/', views.alergiaAutocomplete.as_view(), name='alergia-autocomplete'),
-    path('deficiencia-autocomplete/', views.deficienciaAutocomplete.as_view(), name='deficiencia-autocomplete'),
+    path('paciente-autocomplete/', views.PacienteAutocomplete.as_view(), name='paciente-autocomplete'),
+    path('cid-autocomplete/', views.CidAutocompleteView.as_view(), name='cid-autocomplete'),
+    path('procedimento-autocomplete/', views.ProcedimentoAutocomplete.as_view(), name='procedimento-autocomplete'),
+    path('unidade-autocomplete/', views.UnidadeAutocomplete.as_view(), name='unidade-autocomplete'),
+    path('profissional-autocomplete/', views.ProfissionalAutocomplete.as_view(), name='profissional-autocomplete'),
+    path('municipio-autocomplete/', views.MunicipioAutocomplete.as_view(), name='municipio-autocomplete'),
+    path('estado-autocomplete/', views.EstadoAutocomplete.as_view(), name='estado-autocomplete'),
+    path('bairro-autocomplete/', views.BairroAutocomplete.as_view(), name='bairro-autocomplete'),
+    path('alergia-autocomplete/', views.AlergiaAutocomplete.as_view(), name='alergia-autocomplete'),
+    path('deficiencia-autocomplete/', views.DeficienciaAutocomplete.as_view(), name='deficiencia-autocomplete'),
     
 ]
 

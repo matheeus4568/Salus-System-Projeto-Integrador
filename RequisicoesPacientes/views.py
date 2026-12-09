@@ -240,23 +240,23 @@ class PacienteDeletarView(LoginRequiredMixin, DeleteView):
 
 from django_tomselect.autocompletes import AutocompleteModelView, AutocompleteIterablesView
 
-class pacienteAutocomplete(AutocompleteModelView):
+class PacienteAutocomplete(AutocompleteModelView):
     model = Paciente
     search_lookups = ['nome__icontains', 'cpf__icontains']
     value_fields = ['id', 'nome', 'cpf']
     allow_anonymous = True
 
-class cidAutocompleteView(AutocompleteIterablesView):
+class CidAutocompleteView(AutocompleteIterablesView):
     iterable = CHOICES_CID
 
-class procedimentoAutocomplete(AutocompleteIterablesView):
+class ProcedimentoAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_PROCEDIMENTO
     
-class unidadeAutocomplete(AutocompleteIterablesView):
+class UnidadeAutocomplete(AutocompleteIterablesView):
     iterable = UNIDADES_RN
     allow_anonymous = True
 
-class profissionalAutocomplete(AutocompleteIterablesView):
+class ProfissionalAutocomplete(AutocompleteIterablesView):
     allow_anonymous = True
     iterable = [
         (
@@ -266,21 +266,21 @@ class profissionalAutocomplete(AutocompleteIterablesView):
         for cns, d in PROFISSIONAIS_AUTORIZADOS.items()
     ]
 
-class estadoAutocomplete(AutocompleteIterablesView):
+class EstadoAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_ESTADOS
 
-class municipioAutocomplete(AutocompleteIterablesView):
+class MunicipioAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_MUNICIPIOS
     allow_anonymous = True
 
-class bairroAutocomplete(AutocompleteIterablesView):
+class BairroAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_BAIRROS
     allow_anonymous = True
-    
-class alergiaAutocomplete(AutocompleteIterablesView):
+
+class AlergiaAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_ALERGIAS
     allow_anonymous = True
 
-class deficienciaAutocomplete(AutocompleteIterablesView):
+class DeficienciaAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_DEFICIENCIAS
     allow_anonymous = True
