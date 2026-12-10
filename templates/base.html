@@ -28,7 +28,9 @@
     </header>
 
     <main>
-        {% include 'components/breadcrumbs.html' %}
+        {% block breadcrumbs %}
+            {% include 'components/breadcrumbs.html' %}
+        {% endblock %}
         {% block main %}
 
         {% endblock %}

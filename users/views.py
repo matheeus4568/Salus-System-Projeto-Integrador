@@ -1,10 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
+
+from .forms import CustomUserCreationForm
  
  
 class UserLoginView(LoginView):
@@ -22,7 +23,7 @@ class UserLogoutView(LogoutView):
  
  
 class UserCadastroView(CreateView):
-    form_class = UserCreationForm
+    form_class = CustomUserCreationForm
     template_name = 'users/cadastro.html'
     success_url = reverse_lazy('RequisicoesPacientes:requisicoes')
  

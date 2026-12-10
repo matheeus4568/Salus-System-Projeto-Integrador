@@ -1,5 +1,5 @@
 
-<div class="field-wrapper">
+<div class="field-wrapper" {% if style %}style="{{ style }}"{% endif %}>
     {% if field.field.widget.input_type == 'checkbox' %}
         <div class="checkbox-wrapper" style="display: flex; align-items: center; gap: 8px; padding: 8px 0;">
             {{ field.as_widget }}

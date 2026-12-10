@@ -73,3 +73,23 @@ class CadastroUsuarioTests(TestCase):
         for campo in ['nome_completo', 'sexo', 'cpf']:
             self.assertIn(campo, form.errors)
         self.assertFalse(CustomUser.objects.exists())
+
+
+class LoginTests(TestCase):
+    def setUp(self):
+        self.user = CustomUser.objects.create_user(
+            username='joao', password='SenhaForte#2026',
+            email='joao@exemplo.com', cpf='111.222.333-44', nome_completo='João',
+        )
+
+    def test_pagina_de_login_estilizada(self):
+        response = self.client.get(reverse('users:login'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'users/css/login.css')
+        self.assertContains(response, 'class="login-form"')
+
+    def test_login_valido_redireciona(self):
+        response = self.client.post(reverse('users:login'),
+                                    {'username': 'joao', 'password': 'SenhaForte#2026'})
+        self.assertRedirects(response, reverse('RequisicoesPacientes:requisicoes'),
+                             fetch_redirect_response=False)
