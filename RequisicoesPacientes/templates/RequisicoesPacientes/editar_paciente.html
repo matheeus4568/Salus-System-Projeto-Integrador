@@ -2,11 +2,14 @@
 {% load static %}
 {% block title %}Edição de Paciente{% endblock %}
 {% block extra_css %}
+<!-- TomSelect -->
+{{ form.media }}
 <link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/button.css' %}">
 <link rel="stylesheet" href="{% static 'RequisicoesPacientes/css/forms.css' %}">
+
 
 {% endblock %}
 
@@ -35,11 +38,11 @@
             </div>
             <div class="field-group">
                 {% include 'components/field.html' with field=form.nome %}
-                {% include 'components/field.html' with field=form.dataNascimento %}
+                {% include 'components/field.html' with field=form.data_nascimento %}
                 {% include 'components/field.html' with field=form.sexo %}
-                {% include 'components/field.html' with field=form.racaCor %}
-                {% include 'components/field.html' with field=form.municipioNascimento %}
-                {% include 'components/field.html' with field=form.nomeMae %}
+                {% include 'components/field.html' with field=form.raca_cor %}
+                {% include 'components/field.html' with field=form.municipio_nascimento %}
+                {% include 'components/field.html' with field=form.nome_mae %}
                 {% include 'components/field.html' with field=form.observacoes %}
             </div>
 
@@ -61,6 +64,7 @@
             </div>
             <div class="field-group">
                 {% include 'components/field.html' with field=form.celular  %}
+                {% include 'components/field.html' with field=form.email  %}
             </div>
 
             <div class="sub-title flex direction-row gap-sm">
@@ -79,10 +83,22 @@
                 <h3>Informações clínicas</h3>
             </div>
             <div class="field-group">
-                {% include 'components/field.html' with field=form.cpf  %}
-                {% include 'components/field.html' with field=form.rg  %}
-                {% include 'components/field.html' with field=form.cartaoSus  %}
-                {% include 'components/field.html' with field=form.comprovanteResidencia  %}
+                <div class="input-and-file">
+                    {% include 'components/field.html' with field=form.cpf  %}
+                    {% include 'components/field.html' with field=form.doc_cpf no_label=True %}
+                </div>
+                
+                <div class="input-and-file">
+                    {% include 'components/field.html' with field=form.rg  %}
+                    {% include 'components/field.html' with field=form.doc_rg no_label=True %}
+                </div>
+
+                <div class="input-and-file">
+                    {% include 'components/field.html' with field=form.cartao_sus  %}
+                    {% include 'components/field.html' with field=form.doc_cartao_sus no_label=True %}
+                </div>
+                
+                {% include 'components/field.html' with field=form.comprovante_residencia  %}
             </div>
 
             <div class="buttons-container flex direction-row gap-md">
@@ -99,4 +115,50 @@
 
 {% block extra_js %}
 <script src="{% static 'js/components/field.js' %}"></script>
+<script src="{% static 'js/components/tags_field.js' %}"></script>
+<script src="{% static 'js/paciente_form.js' %}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Pega os dados iniciais preparados pelo Django (ID e Label)
+        const initialData = {{ form.get_initial_tomselect_data|safe }};
+        
+        function setTomSelectValue(fieldId, data) {
+            const el = document.getElementById(fieldId);
+            if (!el || !el.tomselect) return;
+
+            const ts = el.tomselect;
+            
+            // Se data for um objeto {value, label}, adicionamos a opção manualmente
+            // para garantir que o label correto apareça, mesmo que o AJAX não tenha carregado ainda.
+            if (data && typeof data === 'object' && data.value && data.label) {
+                // Adiciona a opção com o label correto (se não existir)
+                if (!ts.options[data.value]) {
+                    ts.addOption({ value: data.value, label: data.label });
+                }
+                // Seleciona o valor
+                ts.setValue(data.value, true);
+            } 
+            // Se for uma lista (para múltiplos, como alergias)
+            else if (Array.isArray(data)) {
+                data.forEach(item => {
+                    if (item.value && item.label && !ts.options[item.value]) {
+                        ts.addOption({ value: item.value, label: item.label });
+                    }
+                });
+                ts.setValue(data.map(i => i.value || i), true);
+            }
+            // Fallback para string simples
+            else if (data) {
+                ts.setValue(data, true);
+            }
+        }
+
+        // Aplica após um pequeno delay para garantir que o Tom Select inicializou
+        setTimeout(() => {
+            for (const [fieldId, data] of Object.entries(initialData)) {
+                setTomSelectValue(fieldId, data);
+            }
+        }, 500);
+    });
+</script>
 {% endblock %}

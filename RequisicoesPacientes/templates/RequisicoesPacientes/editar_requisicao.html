@@ -2,6 +2,8 @@
 {% load static %}
 {% block title %}Edição de Requisição{% endblock %}
 {% block extra_css %}
+<!-- TomSelect -->
+{{ form.media }}
 <link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
@@ -57,8 +59,8 @@
                 <h3>Profissional/Unidade solicitante</h3>
             </div>
             <div class="field-group">
-                {% include 'components/field.html' with field=form.profissional_solicitante %}
                 {% include 'components/field.html' with field=form.unidade_solicitante %}
+                {% include 'components/field.html' with field=form.profissional_solicitante %}
             </div>
 
             <div class="buttons-container flex direction-row gap-md">
@@ -75,4 +77,64 @@
 
 {% block extra_js %}
 <script src="{% static 'js/components/field.js' %}"></script>
+<script src="{% static 'js/requisicao_form.js' %}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const initialData = {{ form.get_initial_tomselect_data|safe }};
+        
+        function setTomSelectValue(fieldId, data) {
+            const el = document.getElementById(fieldId);
+            if (!el || !el.tomselect) return;
+
+            const ts = el.tomselect;
+            
+            // Precisamos do input original que o TomSelect escondeu
+            const originalInput = ts.input; 
+
+            if (data && typeof data === 'object' && data.value) {
+                // 1. Adiciona a opção corretamente
+                if (!ts.options[data.value]) {
+                    ts.addOption(data); 
+                }
+                
+                // 2. Seleciona o valor via TomSelect
+                ts.setValue(data.value, true);
+                
+                // 3. FORÇA a injeção do HTML personalizado no input de exibição
+                // Isso sobrescreve a renderização padrão do TomSelect que estava bugando
+                if (originalInput) {
+                    let htmlContent = '';
+                    
+                    // Replicamos a lógica que você definiu no `attrs.render.item`
+                    if (fieldId === 'id_paciente') {
+                        htmlContent = `<div>${data.nome} - ${data.cpf}</div>`;
+                    } else if (fieldId === 'id_cid' || fieldId === 'id_procedimento') {
+                        htmlContent = `<div>${data.value} - ${data.label}</div>`;
+                    } else {
+                        htmlContent = `<div>${data.label}</div>`;
+                    }
+                    
+                    // Substitui o conteúdo interno do display do TomSelect
+                    // Nota: O TomSelect usa uma div com classe `.ts-control` ou o próprio input para exibir o item
+                    const displayItem = el.nextElementSibling?.querySelector('.item') || el.parentElement.querySelector('.item');
+                    
+                    if (displayItem) {
+                        displayItem.innerHTML = htmlContent;
+                    } else {
+                        // Fallback: Se for um input normal, injetamos o HTML formatado no valor visual
+                        if (originalInput.nodeName === 'INPUT') {
+                           originalInput.value = htmlContent.replace(/<[^>]*>?/gm, ''); // Remove tags se for input puro
+                        }
+                    }
+                }
+            }
+        }
+
+        setTimeout(() => {
+            for (const [fieldId, data] of Object.entries(initialData)) {
+                setTomSelectValue(fieldId, data);
+            }
+        }, 500); // Aumentei um pouco o tempo para garantir que o TomSelect terminou de renderizar o input original
+    });
+</script>
 {% endblock %}

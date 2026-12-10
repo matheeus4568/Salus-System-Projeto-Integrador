@@ -166,6 +166,30 @@
     margin-left: 0;
 }
 
+/* Container do upload precisa ser referência para posicionamento */
+.file-upload-container {
+    position: relative;
+    display: flex;
+    flex-direction: column; /* Botão e nome lado a lado */
+    gap: var(--spacing-sm);
+}
+
+/* Wrapper do input original */
+.file-input-wrapper {
+    position: absolute;
+    bottom: 0;           /* Cola no fundo do container */
+    width: 0.1px;          /* Largura mínima para focar */
+    height: 0.1px;
+    overflow: visible;   /* Permite que a mensagem nativa apareça */
+}
+
+/* Input original (invisível, mas focável) */
+.file-input-wrapper input[type="file"] {
+    opacity: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+}
 
 .field-error {
     color: var(--red);
@@ -184,15 +208,7 @@
     padding: 0 !important;
 }
 
-/* 2. O container externo (field-container) cresce conforme o conteúdo */
-.field-container:has(.ts-wrapper) {
-    height: auto;
-    min-height: 44px;
-    padding: 4px var(--spacing-sm);
-    align-items: center;
-}
-
-/* 3. O controle interno (onde ficam as tags e o input de busca) */
+/* 2. O controle interno (padrão para TODOS os Tom Selects) */
 .field-container .ts-wrapper .ts-control {
     border: none !important;
     background: transparent !important;
@@ -203,46 +219,44 @@
     font-family: inherit;
     font-size: inherit;
     color: var(--text-main);
-    
-    /* Configuração para múltiplos itens */
     display: flex;
-    flex-wrap: wrap; /* Permite que as tags quebrem linha */
-    gap: 6px; /* Espaçamento entre as tags */
-    
-    /* Remove alturas fixas que estavam causando o bug */
-    height: auto !important;
-    min-height: auto !important;
-    width: 100% !important;
-    overflow: visible !important; /* Permite que o conteúdo cresça */
-}
-
-/* 4. As tags (itens selecionados) */
-
-/*   
-.field-container .ts-wrapper .ts-control .item {
-    display: inline-flex;
     align-items: center;
-    max-width: 100%;
-    padding: 4px 10px !important;
-    margin: 0 !important;
-    line-height: 1.4;
-    background-color: var(--light-blue) !important;
-    border: 1px solid var(--mid-light-gray) !important;
-    border-radius: var(--border-radius-md) !important;
-    color: var(--black);
-    font-size: var(--fs-sm);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    height: 100%; /* Mantém a altura fixa do container pai */
+    overflow: hidden; /* Impede que o conteúdo vaze */
+    flex-wrap: nowrap; /* Impede quebra de linha no select simples */
 }
-*/
 
+/* 3. O container externo (field-container) - Altura padrão para selects simples */
+.field-container:has(.ts-wrapper) {
+    height: 44px; /* Mantém a altura fixa para selects simples */
+    padding: 0 var(--spacing-sm);
+    align-items: center;
+}
 
+/* 4. REGRAS ESPECÍFICAS PARA MÚLTIPLA SELEÇÃO (onde o Tom Select adiciona .multi) */
+.field-container .ts-wrapper.multi .ts-control {
+    height: auto !important;
+    min-height: 40px;
+    flex-wrap: wrap; /* Permite quebra de linha */
+    gap: 6px; /* Espaçamento entre as tags */
+    padding: 4px 0 !important;
+    overflow: visible !important;
+}
+
+/* 5. O container externo cresce apenas para múltiplos */
+.field-container:has(.ts-wrapper.multi) {
+    height: auto !important;
+    min-height: 44px;
+    padding: 4px var(--spacing-sm);
+    align-items: center;
+}
+
+/* 6. As tags (itens selecionados) */
 html:root .ts-wrapper.multi .ts-control > .item{
     color: var(--black);
 }
 
-/* 5. O botão de remover (x) dentro da tag */
+/* 7. O botão de remover (x) dentro da tag */
 .field-container .ts-wrapper .ts-control .item .remove {
     margin-left: 8px;
     color: var(--mid-gray);
@@ -256,39 +270,37 @@ html:root .ts-wrapper.multi .ts-control > .item{
     color: var(--red);
 }
 
-/* 6. O input de busca (onde o usuário digita) */
+/* 8. O input de busca (onde o usuário digita) */
 .field-container .ts-wrapper .ts-control input {
     font-family: inherit;
     font-size: inherit;
     color: var(--text-main);
     padding: 0;
     margin: 0;
-    min-width: 80px; /* Largura mínima para o usuário clicar */
-    flex-grow: 1; /* Ocupa o espaço restante */
-    height: 24px; /* Altura para alinhar com as tags */
+    min-width: 80px;
+    flex-grow: 1;
 }
 
-/* 7. Remove a seta padrão do Tom Select */
+/* 9. Remove a seta padrão do Tom Select */
 .field-container .ts-wrapper .ts-control::after {
     display: none !important;
 }
 
-/* 8. Esconde o cabeçalho do dropdown */
+/* 10. Esconde o cabeçalho do dropdown */
 .field-container .ts-dropdown .dropdown-header {
     display: none !important;
 }
 
-/* 9. Esconde o input original que o Tom Select substitui */
+/* 11. Esconde o input original que o Tom Select substitui */
 .field-container .ts-wrapper + input,
 .field-container .ts-wrapper + select {
     display: none !important;
 }
 
-/* 10. Corrige o espaçamento excessivo da última tag */
+/* 12. Corrige o espaçamento excessivo da última tag */
 .ts-wrapper:not(.rtl) .item {
     padding-right: 10px !important;
 }
-
 
 
 /* outros: */
@@ -320,4 +332,24 @@ html:root .ts-wrapper.multi .ts-control > .item{
 .field-container.field-disabled::after {
     opacity: 0.65;
     pointer-events: none !important;
+}
+
+.required-asterisk {
+    color: var(--red);
+    font-weight: bold;
+    margin-left: 2px;
+}
+
+.optional-tag {
+    color: var(--mid-gray);
+    font-size: 0.8em;
+    font-weight: normal;
+    margin-left: 4px;
+}
+
+.field-error {
+    color: var(--red);
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85em;
 }

@@ -25,16 +25,20 @@ class Paciente(models.Model):
         Secretaria, on_delete=models.CASCADE, related_name="pacientes"
     )
     nome = models.CharField(max_length=100)
-    racaCor = models.CharField(max_length=50)
+    raca_cor = models.CharField(max_length=50)
     sexo = models.CharField(max_length=10, choices=CHOICES_SEXO)
-    dataNascimento = models.DateField()
+    data_nascimento = models.DateField()
     celular = models.CharField(max_length=15)
-    nomeMae = models.CharField(max_length=100)
-    municipioNascimento = models.CharField(max_length=100)
+    email = models.EmailField(blank=True, null=True)
+    nome_mae = models.CharField(max_length=100)
+    municipio_nascimento = models.CharField(max_length=100)
     cpf = models.CharField(max_length=14, unique=True)
+    doc_cpf = models.FileField(upload_to="documentos_paciente/cpf/")
     rg = models.CharField(max_length=13)
-    cartaoSus = models.CharField(max_length=20, unique=True)
-    comprovanteResidencia = models.FileField(upload_to="comprovantes_residencia/")
+    doc_rg = models.FileField(upload_to="documentos_paciente/rg/")
+    cartao_sus = models.CharField(max_length=20, unique=True)
+    doc_cartao_sus = models.FileField(upload_to="documentos_paciente/sus/")
+    comprovante_residencia = models.FileField(upload_to="comprovantes_residencia/")
     observacoes = models.TextField(blank=True)
     gestante = models.BooleanField(default=False)
     alergias = models.TextField(blank=True)
@@ -52,18 +56,18 @@ class Paciente(models.Model):
         hoje = timezone.localdate()
         idade = (
             hoje.year
-            - self.dataNascimento.year
+            - self.data_nascimento.year
             - (
                 (hoje.month, hoje.day)
-                < (self.dataNascimento.month, self.dataNascimento.day)
+                < (self.data_nascimento.month, self.data_nascimento.day)
             )
         )
         return idade
     
     @property
-    def municipioNascimento_nome(self):
-        return CHOICES_MUNICIPIOS.get(self.municipioNascimento, self.municipioNascimento)
-    
+    def municipio_nascimento_nome(self):
+        return CHOICES_MUNICIPIOS.get(self.municipio_nascimento, self.municipio_nascimento)
+
     @property
     def end_municipio_nome(self):
         # Se não encontrar, tenta encontrar pelo sufixo (caso o banco tenha salvo "2408102")
@@ -113,10 +117,10 @@ class Paciente(models.Model):
 
         idade = (
             hoje.year
-            - self.dataNascimento.year
+            - self.data_nascimento.year
             - (
                 (hoje.month, hoje.day)
-                < (self.dataNascimento.month, self.dataNascimento.day)
+                < (self.data_nascimento.month, self.data_nascimento.day)
             )
         )
 
@@ -177,13 +181,13 @@ class Requisicao(models.Model):
 
     @property
     def profissional_solicitante_nome(self):
-        cns = self.profissional_solicitante_cns.strip()
+        cns = self.profissional_solicitante.strip()
         dados = PROFISSIONAIS_AUTORIZADOS.get(cns)
         return dados["nome"] if dados else cns
 
     @property
     def unidade_solicitante_nome(self):
-        cnes = self.unidade_solicitante_cnes
+        cnes = self.unidade_solicitante
         return UNIDADES_RN.get(cnes, cnes)
 
     @property
