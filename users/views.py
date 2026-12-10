@@ -9,7 +9,7 @@ from django.views.generic import CreateView
  
 class UserLoginView(LoginView):
     template_name = 'users/login.html'
-    redirect_authenticated_user = True  # quem já está logado não vê a tela de login
+    redirect_authenticated_user = True  
  
     def form_invalid(self, form):
         messages.error(self.request, 'Usuário ou senha inválidos.')
@@ -18,7 +18,7 @@ class UserLoginView(LoginView):
  
 class UserLogoutView(LogoutView):
     # No Django 5+ o logout só aceita POST (use um <form method="post">).
-    next_page = reverse_lazy('login')
+    next_page = reverse_lazy('users:login')
  
  
 class UserCadastroView(CreateView):

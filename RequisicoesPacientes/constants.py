@@ -1,5 +1,13 @@
 #constants.py
 
+#FUNCIONARIOS
+
+CHOICES_FUNCAO = {
+    "admin": "Administrador",
+    "funcionario": "Funcionário",
+    "gestor": "Gestor",
+}
+
 #PACIENTES
 
 ESPECIFICIDADES_ICONS = {

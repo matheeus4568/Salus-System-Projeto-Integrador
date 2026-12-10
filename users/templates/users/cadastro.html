@@ -1,9 +1,178 @@
-<h1>Criar conta</h1>
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Novo Funcionário{% endblock %}
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Cadastrar</button>
-</form>
+{% block extra_css %}
+<!-- TomSelect (selects de sexo, função e secretaria) -->
+{{ form.media }}
+<link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/header.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/button.css' %}">
+<link rel="stylesheet" href="{% static 'RequisicoesPacientes/css/forms.css' %}">
 
-<p>Já tem conta? <a href="{% url 'users:login' %}">Entrar</a></p>
+<style>
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+    /* Foto */
+    .foto-section { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+    .foto-preview { width: 100px; height: 100px; border-radius: 50%; background-color: #a0a0a0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .foto-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Senhas */
+    .password-container { position: relative; }
+    .toggle-password { position: absolute; right: 15px; bottom: 12px; cursor: pointer; background: none; border: none; z-index: 10; }
+    .password-help { font-size: 0.75rem; color: #666; margin-top: 0.5rem; line-height: 1.4; }
+
+    .form-actions { display: flex; justify-content: center; gap: 1rem; }
+
+    @media (max-width: 700px) { .form-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block aside %}
+{% include "components/navbar.html" %}
+{% endblock %}
+
+{% block header %}
+{% include "components/header.html" with page_title="Novo Funcionário" title_icon="person-img.svg" %}
+{% endblock %}
+
+{% block main %}
+<div class="form-wrapper">
+    <div class="container direction-column">
+        <h2>Novo funcionário</h2>
+        <hr>
+
+        <form method="post" enctype="multipart/form-data" class="flex direction-column gap-md">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <span class="field-error txt-sm">{{ form.non_field_errors.0 }}</span>
+            {% endif %}
+
+            <!-- Dados pessoais -->
+            <div class="sub-title flex direction-row gap-sm">
+                {% include 'components/icon.html' with icon_name="user" %}
+                <h3>Dados pessoais</h3>
+            </div>
+            <div class="form-row">
+                <div class="flex direction-column gap-md">
+                    {% include 'components/field.html' with field=form.nome_completo %}
+                    {% include 'components/field.html' with field=form.sexo %}
+                    {% include 'components/field.html' with field=form.data_nascimento %}
+                </div>
+                <div class="foto-section">
+                    <span class="field-label txt-md">{{ form.foto_perfil.label }}</span>
+                    <div class="foto-preview" id="preview-container">
+                        <svg width="60" height="60" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="#888"/>
+                        </svg>
+                    </div>
+                    <div style="display: none;">{{ form.foto_perfil }}</div>
+                    {% include 'components/button.html' with button_icon="icon-file" button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Selecionar arquivo" properties='type="button" id="btn-foto-perfil"' %}
+                    {% if form.foto_perfil.errors %}
+                        <span class="field-error txt-sm">{{ form.foto_perfil.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Secretaria -->
+            <div class="sub-title flex direction-row gap-sm">
+                {% include 'components/icon.html' with icon_name="user" %}
+                <h3>Secretaria</h3>
+            </div>
+            <div class="form-row">
+                {% include 'components/field.html' with field=form.funcao %}
+                {% include 'components/field.html' with field=form.secretaria %}
+            </div>
+
+            <!-- Contato -->
+            <div class="sub-title flex direction-row gap-sm">
+                {% include 'components/icon.html' with icon_name="user" %}
+                <h3>Contato e acesso</h3>
+            </div>
+            <div class="form-row">
+                {% include 'components/field.html' with field=form.email %}
+                {% include 'components/field.html' with field=form.celular %}
+                {% include 'components/field.html' with field=form.cpf %}
+                {% include 'components/field.html' with field=form.username %}
+            </div>
+
+            <!-- Senha -->
+            <div class="sub-title flex direction-row gap-sm">
+                {% include 'components/icon.html' with icon_name="user" %}
+                <h3>Senha</h3>
+            </div>
+            <div class="form-row">
+                <div>
+                    <div class="password-container">
+                        {% include 'components/field.html' with field=form.password1 %}
+                        <button type="button" class="toggle-password" data-target="{{ form.password1.id_for_label }}" aria-label="Mostrar senha">
+                            <span class="icon-show">{% include 'components/icon.html' with icon='icon-closed-eye' %}</span>
+                            <span class="icon-hide" style="display: none;">{% include 'components/icon.html' with icon='icon-open-eye' %}</span>
+                        </button>
+                    </div>
+                    <div class="password-help">
+                        Deve conter:<br>
+                        • No mínimo 8 caracteres;<br>
+                        • Não pode ser só números;<br>
+                        • Não pode ser parecida com seus dados pessoais.
+                    </div>
+                </div>
+                <div>
+                    <div class="password-container">
+                        {% include 'components/field.html' with field=form.password2 %}
+                        <button type="button" class="toggle-password" data-target="{{ form.password2.id_for_label }}" aria-label="Mostrar senha">
+                            <span class="icon-show">{% include 'components/icon.html' with icon='icon-closed-eye' %}</span>
+                            <span class="icon-hide" style="display: none;">{% include 'components/icon.html' with icon='icon-open-eye' %}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+            <div class="form-actions">
+                {% include 'components/button.html' with button_size="big" button_hierarchy="primary" button_intent="neutral" properties='type="submit"' button_text='Criar funcionário' %}
+                <a href="{% url 'users:login' %}" style="text-decoration: none;">
+                    {% include 'components/button.html' with button_size="big" button_hierarchy="secondary" button_intent="neutral" properties='type="button"' button_text='Cancelar' %}
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Foto de perfil: botão abre o seletor e mostra o preview
+        const fotoInput = document.getElementById('{{ form.foto_perfil.id_for_label }}');
+        const fotoBtn = document.getElementById('btn-foto-perfil');
+        if (fotoInput && fotoBtn) {
+            fotoBtn.addEventListener('click', () => fotoInput.click());
+            fotoInput.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('preview-container').innerHTML =
+                        `<img src="${event.target.result}" alt="Pré-visualização da foto">`;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Mostrar/ocultar senha
+        document.querySelectorAll('.toggle-password').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const input = document.getElementById(button.dataset.target);
+                const mostrar = input.type === 'password';
+                input.type = mostrar ? 'text' : 'password';
+                button.querySelector('.icon-show').style.display = mostrar ? 'none' : 'inline-block';
+                button.querySelector('.icon-hide').style.display = mostrar ? 'inline-block' : 'none';
+            });
+        });
+    });
+</script>
+{% endblock %}
