@@ -48,13 +48,13 @@
             {% include "components/info_display.html" with label="Nome" has_info=True info=paciente.nome icon="icon-person" %}
             {% include "components/info_display.html" with label="Sexo" has_info=True info=paciente.sexo width="23%" %}
             {% include "components/info_display.html" with label="Idade" has_info=True info=paciente.idade width="15%" %}
-            {% include "components/info_display.html" with label="Raça/cor" has_info=True info=paciente.racaCor width="25%" %}
+            {% include "components/info_display.html" with label="Raça/cor" has_info=True info=paciente.raca_cor width="25%" %}
         </div>
 
         <div class="flex direction row gap-sm">
-            {% include "components/info_display.html" with label="Nome da mãe" has_info=True info=paciente.nomeMae  icon="icon-pregnancy" %}
-            {% include "components/info_display.html" with label="Municipio de nascimento" has_info=True info=paciente.municipioNascimento_nome icon="icon-secretary" %}
-            {% include "components/info_display.html" with label="Data de nascimento" has_info=True info=paciente.dataNascimento|date:"d/m/Y" icon="icon-calendar" %}
+            {% include "components/info_display.html" with label="Nome da mãe" has_info=True info=paciente.nome_mae  icon="icon-pregnancy" %}
+            {% include "components/info_display.html" with label="Municipio de nascimento" has_info=True info=paciente.municipio_nascimento_nome icon="icon-secretary" %}
+            {% include "components/info_display.html" with label="Data de nascimento" has_info=True info=paciente.data_nascimento|date:"d/m/Y" icon="icon-calendar" %}
         </div>
 
         <div class="flex direction row gap-sm">
@@ -78,11 +78,26 @@
         </div>
 
         <div class="flex direction row gap-sm">
-            {% include "components/info_display.html" with label="CPF" has_info=True info=paciente.cpf icon="icon-card" %}
-            {% include "components/info_display.html" with label="RG" has_info=True info=paciente.rg icon="icon-card" %}
-            {% include "components/info_display.html" with label="Cartão SUS" has_info=True info=paciente.cartaoSus icon="icon-card" %}
-            {% if paciente.comprovanteResidencia %}
-                {% include "components/info_display.html" with label="Comprovante de Residência" has_link=True link_url=paciente.comprovanteResidencia.url icon="icon-file" %}
+            {% if paciente.doc_cpf %}
+                {% include "components/info_display.html" with label="CPF" has_info=True info=paciente.cpf has_link=True link_url=paciente.doc_cpf.url icon="icon-card" %}
+            {% else %}
+                {% include "components/info_display.html" with label="CPF" has_info=True info=paciente.cpf icon="icon-card" %}
+            {% endif %}
+
+            {% if paciente.doc_rg %}
+                {% include "components/info_display.html" with label="RG" has_info=True info=paciente.rg has_link=True link_url=paciente.doc_rg.url icon="icon-card" %}
+            {% else %}
+                {% include "components/info_display.html" with label="RG" has_info=True info=paciente.rg icon="icon-card" %}
+            {% endif %}
+
+            {% if paciente.doc_cartao_sus %}
+                {% include "components/info_display.html" with label="Cartão SUS" has_info=True info=paciente.cartao_sus has_link=True link_url=paciente.doc_cartao_sus.url icon="icon-card" %}
+            {% else %}
+                {% include "components/info_display.html" with label="Cartão SUS" has_info=True info=paciente.cartao_sus icon="icon-card" %}
+            {% endif %}
+
+            {% if paciente.comprovante_residencia %}
+                {% include "components/info_display.html" with label="Comprovante de Residência" has_link=True link_url=paciente.comprovante_residencia.url icon="icon-file" %}
             {% else %}
                 {% include "components/info_display.html" with label="Comprovante de Residência" has_link=True icon="icon-file" %}
             {% endif %}

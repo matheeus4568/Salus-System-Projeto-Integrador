@@ -12,8 +12,8 @@ class admin_secretaria(admin.ModelAdmin):
 @admin.register(Paciente)
 class admin_paciente(admin.ModelAdmin):
     model = Paciente
-    list_display = ('id', 'nome', 'cpf', 'cartaoSus', 'celular')
-    list_filter = ('gestante', 'racaCor', 'sexo')
+    list_display = ('id', 'nome', 'cpf', 'cartao_sus', 'celular')
+    list_filter = ('gestante', 'raca_cor', 'sexo')
     
 @admin.register(Requisicao)
 class admin_requisicao(admin.ModelAdmin):

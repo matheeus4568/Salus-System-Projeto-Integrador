@@ -100,20 +100,20 @@ class RequisicaoEditarView(LoginRequiredMixin, UpdateView):
     pk_url_kwarg = "requisicaoId"
 
     def get_success_url(self):
-        return reverse("requisicao", kwargs={"requisicaoId": self.object.pk})
+        return reverse("RequisicoesPacientes:requisicao", kwargs={"requisicaoId": self.object.pk})
 
 
 class RequisicaoCriarView(LoginRequiredMixin, CreateView):
     model = Requisicao
     form_class = RequisicaoCreateForm
     template_name = "RequisicoesPacientes/criar_requisicao.html"
-    success_url = reverse_lazy("requisicoes")
+    success_url = reverse_lazy("RequisicoesPacientes:requisicoes")
 
 
 class RequisicaoDeletarView(LoginRequiredMixin, DeleteView):
     model = Requisicao
     pk_url_kwarg = "requisicaoId"
-    success_url = reverse_lazy("requisicoes")
+    success_url = reverse_lazy("RequisicoesPacientes:requisicoes")
 
     def get(self, request, *args, **kwargs):
         # Igual à versão original: GET não exclui, só volta para os detalhes
@@ -205,7 +205,7 @@ class PacienteCriarView(LoginRequiredMixin, CreateView):
     model = Paciente
     form_class = PacienteForm
     template_name = "RequisicoesPacientes/criar_paciente.html"
-    success_url = reverse_lazy("pacientes")
+    success_url = reverse_lazy("RequisicoesPacientes:pacientes")
 
     def form_valid(self, form):
         form.instance.secretaria = Secretaria.objects.first()
@@ -220,13 +220,13 @@ class PacienteEditarView(LoginRequiredMixin, UpdateView):
     pk_url_kwarg = "pacienteId"
 
     def get_success_url(self):
-        return reverse("paciente", kwargs={"pacienteId": self.object.pk})
+        return reverse("RequisicoesPacientes:paciente", kwargs={"pacienteId": self.object.pk})
 
 
 class PacienteDeletarView(LoginRequiredMixin, DeleteView):
     model = Paciente
     pk_url_kwarg = "pacienteId"
-    success_url = reverse_lazy("pacientes")
+    success_url = reverse_lazy("RequisicoesPacientes:pacientes")
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()

@@ -3,27 +3,39 @@
     {% if field.field.widget.input_type == 'checkbox' %}
         <div class="checkbox-wrapper" style="display: flex; align-items: center; gap: 8px; padding: 8px 0;">
             {{ field.as_widget }}
-            <label for="{{ field.id_for_label }}" class="txt-md">{{ field.label }}</label>
+            <label for="{{ field.id_for_label }}" class="txt-md">{{ field.label|safe }}</label>
         </div>
     {% else %}
+        {% if no_label %}
+        {% else %}
         <label class="field-label txt-md" for="{{ field.id_for_label }}">
-            {{ field.label }}
+            {{ field.label|safe }}
         </label>
+        {% endif %}
 
         {% if field.field.widget.input_type == 'file' %}
             <div class="file-upload-container {% if field.field.disabled or field.field.widget.attrs.disabled %}field-disabled{% endif %}">
                 
-                <div style="display: none;">
+                <!-- Botão customizado com classe btn-upload -->
+                <button type="button" class="button small secondary-neutral btn-upload">
+                    {% if field.value %}
+                        {% include 'components/icon.html' with icon="icon-big-check" color="var(--dark-blue)" %}
+                    {% else %}
+                        {% include 'components/icon.html' with icon="icon-file" color="var(--dark-blue)" %}
+                    {% endif %}
+                    <p class="txt-md">{% if field.value %}Arquivo selecionado{% else %}Selecionar arquivo{% endif %}</p>
+                </button>
+
+                <!-- Input original escondido -->
+                <div class="file-input-wrapper">
                     {{ field.as_widget }}
                 </div>
                 
-                {% include 'components/button.html' with button_icon="icon-file" button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Selecionar arquivo" properties='type="button" id="btn-upload"' %}
-                
-                <span class="file-name txt-sm" id="file-name-display">
+                <!-- Nome do arquivo -->
+                <span class="file-name txt-sm file-name-display">
                     {% if field.value %}{{ field.value.name }}{% else %}Nenhum arquivo selecionado{% endif %}
                 </span>
             </div>
-
         {% else %}
             <div class="field-container {% if field.field.disabled or field.field.widget.attrs.disabled %}field-disabled{% endif %}">
                 {{ field.as_widget }}

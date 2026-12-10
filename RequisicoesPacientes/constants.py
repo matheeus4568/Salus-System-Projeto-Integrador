@@ -26,26 +26,130 @@ CHOICES_RAÇA_COR = {
     "indigena": "Indígena",
 }
 
-
 CHOICES_ESTADOS = {
-    "RN": "Rio Grande do Norte",
-    "PB": "Paraíba",
-    "PE": "Pernambuco",
+    "AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas",
+    "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal", "ES": "Espírito Santo",
+    "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul",
+    "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba", "PR": "Paraná",
+    "PE": "Pernambuco", "PI": "Piauí", "RJ": "Rio de Janeiro", "RN": "Rio Grande do Norte",
+    "RS": "Rio Grande do Sul", "RO": "Rondônia", "RR": "Roraima", "SC": "Santa Catarina",
+    "SP": "São Paulo", "SE": "Sergipe", "TO": "Tocantins"
 }
 
-# O município começa com o código do estado (ou uma sigla que você usar)
+# O município começa com o código do estado (ex: "RN_2408102")
 CHOICES_MUNICIPIOS = {
+    # Rio Grande do Norte (Foco principal)
     "RN_2408102": "Natal",
     "RN_2408103": "Parnamirim",
     "RN_2408105": "Macaíba",
+    "RN_2408104": "São Gonçalo do Amarante",
+    "RN_2408106": "Ceará-Mirim",
+    "RN_2408107": "Extremoz",
+    "RN_2408108": "Mossoró",
+    "RN_2408109": "Caicó",
+    "RN_2408110": "Currais Novos",
+    "RN_2408111": "Pau dos Ferros",
+    "RN_2408112": "Assu",
+    "RN_2408113": "Apodi",
+    "RN_2408114": "Santa Cruz",
+    "RN_2408115": "Nova Cruz",
+    "RN_2408116": "João Câmara",
+    "RN_2408117": "Touros",
+    "RN_2408118": "São José de Mipibu",
+    "RN_2408119": "Nísia Floresta",
+    "RN_2408120": "Goianinha",
+    "RN_2408121": "Canguaretama",
+    "RN_2408122": "Areia Branca",
+    "RN_2408123": "Baraúna",
+    "RN_2408124": "Caraúbas",
+    # Paraíba (Exemplos)
     "PB_2507507": "João Pessoa",
+    "PB_2504009": "Campina Grande",
+    "PB_2503209": "Cabedelo",
+    # Pernambuco (Exemplos)
+    "PE_2611606": "Recife",
+    "PE_2610707": "Olinda",
+    "PE_2607901": "Jaboatão dos Guararapes",
+    # Ceará (Exemplos)
+    "CE_2304400": "Fortaleza",
+    "CE_2303709": "Caucaia",
+    # Bahia (Exemplos)
+    "BA_2927408": "Salvador",
+    "BA_2910800": "Feira de Santana",
+    # São Paulo (Exemplos)
+    "SP_3550308": "São Paulo",
+    "SP_3509502": "Campinas",
+    "SP_3548708": "Santos",
+    # Rio de Janeiro (Exemplos)
+    "RJ_3304557": "Rio de Janeiro",
+    "RJ_3303302": "Niterói",
+    # Minas Gerais (Exemplos)
+    "MG_3106200": "Belo Horizonte",
+    "MG_3170206": "Uberlândia",
+    # Distrito Federal
+    "DF_5300108": "Brasília",
 }
 
 # O bairro começa com o código do município
 CHOICES_BAIRROS = {
+    # Bairros de Natal (RN_2408102)
     "RN_2408102_centro": "Centro",
     "RN_2408102_ponta_negra": "Ponta Negra",
+    "RN_2408102_alecrim": "Alecrim",
+    "RN_2408102_tirol": "Tirol",
+    "RN_2408102_capim_macieira": "Capim Macio",
+    "RN_2408102_lagoa_nova": "Lagoa Nova",
+    "RN_2408102_cidade_alta": "Cidade Alta",
+    "RN_2408102_ribeira": "Ribeira",
+    "RN_2408102_petropolis": "Petrópolis",
+    "RN_2408102_areia_preta": "Areia Preta",
+    "RN_2408102_via_costiera": "Via Costeira",
+    "RN_2408102_neopolis": "Neópolis",
+    "RN_2408102_candelaria": "Candelária",
+    "RN_2408102_nossa_senhora_de_nazare": "Nossa Senhora de Nazaré",
+    "RN_2408102_felipe_camarao": "Felipe Camarão",
+    "RN_2408102_guarapes": "Guarapes",
+    "RN_2408102_pitimbu": "Pitimbu",
+    "RN_2408102_praia_do_meio": "Praia do Meio",
+
+    # Bairros de Parnamirim (RN_2408103)
     "RN_2408103_centro": "Centro",
+    "RN_2408103_nova_parnamirim": "Nova Parnamirim",
+    "RN_2408103_parque_das_rosas": "Parque das Rosas",
+    "RN_2408103_bela_vista": "Bela Vista",
+    "RN_2408103_boa_esperanca": "Boa Esperança",
+    "RN_2408103_monte_castelo": "Monte Castelo",
+    "RN_2408103_pium": "Pium",
+    "RN_2408103_pirangi": "Pirangi",
+
+    # Bairros de Mossoró (RN_2408108)
+    "RN_2408108_centro": "Centro",
+    "RN_2408108_alto_de_sao_manoel": "Alto de São Manoel",
+    "RN_2408108_nova_betania": "Nova Betânia",
+    "RN_2408108_abolição": "Abolição",
+    "RN_2408108_dix_sept_rosado": "Dix-Sept Rosado",
+    "RN_2408108_barrocas": "Barrocas",
+    "RN_2408108_belo_horizonte": "Belo Horizonte",
+
+    # Bairros de Macaíba (RN_2408105)
+    "RN_2408105_centro": "Centro",
+    "RN_2408105_auta_de_souza": "Auta de Souza",
+    "RN_2408105_alvorada": "Alvorada",
+
+    # Bairros de João Pessoa (PB_2507507)
+    "PB_2507507_centro": "Centro",
+    "PB_2507507_tambau": "Tambau",
+    "PB_2507507_manaira": "Manaíra",
+    "PB_2507507_cabo_branco": "Cabo Branco",
+    "PB_2507507_bessa": "Bessa",
+    "PB_2507507_jardim_oceania": "Jardim Oceania",
+
+    # Bairros de Recife (PE_2611606)
+    "PE_2611606_boa_viagem": "Boa Viagem",
+    "PE_2611606_centro": "Centro (Recife Antigo)",
+    "PE_2611606_casa_forte": "Casa Forte",
+    "PE_2611606_graças": "Graças",
+    "PE_2611606_torre": "Torre",
 }
 
 CHOICES_ALERGIAS = {
