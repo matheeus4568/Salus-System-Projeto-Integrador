@@ -103,6 +103,8 @@ button {
     --darker-red: #8B0F0F;
     --green: #43A903;
 
+    --yellow: #c99c13;
+
     --light-blue: #C2E7FF;
     --blue: #269AEC;
     --dark-blue: #00345E;
@@ -121,6 +123,12 @@ button {
     --eletiva-bg: #CAE8EF;
     --emergência-fg: #961919;
     --emergência-bg: #F4CACA;
+
+
+    --success: var(--green);
+    --error: var(--red);
+    --warning: var(--yellow);
+    --info: var(--blue);
 
     /* Espaçamentos */
 

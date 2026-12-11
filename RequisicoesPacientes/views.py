@@ -14,6 +14,8 @@ from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
 from .models import Paciente, Requisicao, Secretaria
 from .constants import *
 
+from core.mixins import SuccessMessageMixin
+
 class HomeView(LoginRequiredMixin, ListView):
     modelR = Requisicao
     modelP = Paciente
@@ -92,27 +94,30 @@ class RequisicaoDetalhesView(LoginRequiredMixin, DetailView):
     pk_url_kwarg = "requisicaoId"
 
 
-class RequisicaoEditarView(LoginRequiredMixin, UpdateView):
+class RequisicaoEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = Requisicao
     form_class = RequisicaoUpdateForm
     template_name = "RequisicoesPacientes/editar_requisicao.html"
     context_object_name = "requisicao"
     pk_url_kwarg = "requisicaoId"
+    success_message = "Requisição atualizada com êxito."
 
     def get_success_url(self):
         return reverse("RequisicoesPacientes:requisicao", kwargs={"requisicaoId": self.object.pk})
 
 
-class RequisicaoCriarView(LoginRequiredMixin, CreateView):
+class RequisicaoCriarView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     model = Requisicao
     form_class = RequisicaoCreateForm
     template_name = "RequisicoesPacientes/criar_requisicao.html"
     success_url = reverse_lazy("RequisicoesPacientes:requisicoes")
+    success_message = "Requisição criada com êxito."
 
 
-class RequisicaoDeletarView(LoginRequiredMixin, DeleteView):
+class RequisicaoDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
     model = Requisicao
     pk_url_kwarg = "requisicaoId"
+    success_message = "Requisição excluída com êxito."
     success_url = reverse_lazy("RequisicoesPacientes:requisicoes")
 
     def get(self, request, *args, **kwargs):
@@ -120,11 +125,6 @@ class RequisicaoDeletarView(LoginRequiredMixin, DeleteView):
         # (e devolve 404 se a requisição não existir).
         self.object = self.get_object()
         return redirect("requisicao", requisicaoId=self.object.pk)
-
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        messages.success(self.request, "Requisição excluída com sucesso!")
-        return response
 
 
 # =====================================================================
@@ -201,41 +201,39 @@ class PacienteDetalhesView(LoginRequiredMixin, DetailView):
         return context
 
 
-class PacienteCriarView(LoginRequiredMixin, CreateView):
+class PacienteCriarView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     model = Paciente
     form_class = PacienteForm
     template_name = "RequisicoesPacientes/criar_paciente.html"
     success_url = reverse_lazy("RequisicoesPacientes:pacientes")
+    success_message = "Paciente criado com êxito."
 
     def form_valid(self, form):
         form.instance.secretaria = Secretaria.objects.first()
         return super().form_valid(form)
 
 
-class PacienteEditarView(LoginRequiredMixin, UpdateView):
+class PacienteEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = Paciente
     form_class = PacienteForm
     template_name = "RequisicoesPacientes/editar_paciente.html"
     context_object_name = "paciente"
     pk_url_kwarg = "pacienteId"
+    success_message = "Paciente atualizado com êxito."
 
     def get_success_url(self):
         return reverse("RequisicoesPacientes:paciente", kwargs={"pacienteId": self.object.pk})
 
 
-class PacienteDeletarView(LoginRequiredMixin, DeleteView):
+class PacienteDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
     model = Paciente
     pk_url_kwarg = "pacienteId"
     success_url = reverse_lazy("RequisicoesPacientes:pacientes")
+    success_message = "Paciente excluído com êxito."
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
         return redirect("paciente", pacienteId=self.object.pk)
-
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        messages.success(self.request, "Paciente excluído com sucesso!")
-        return response
 
 
 from django_tomselect.autocompletes import AutocompleteModelView, AutocompleteIterablesView

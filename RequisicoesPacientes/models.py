@@ -55,18 +55,16 @@ class Paciente(models.Model):
     def idade(self):
         hoje = timezone.localdate()
         idade = (
-            hoje.year
-            - self.data_nascimento.year
-            - (
-                (hoje.month, hoje.day)
-                < (self.data_nascimento.month, self.data_nascimento.day)
-            )
+            hoje.year - self.data_nascimento.year - ((hoje.month, hoje.day) < (self.data_nascimento.month, self.data_nascimento.day))
         )
         return idade
     
     @property
     def municipio_nascimento_nome(self):
-        return CHOICES_MUNICIPIOS.get(self.municipio_nascimento, self.municipio_nascimento)
+        for chave, nome in CHOICES_MUNICIPIOS.items():
+            if chave.endswith(f"_{self.municipio_nascimento}"):
+                return nome
+        return self.municipio_nascimento
 
     @property
     def end_municipio_nome(self):
@@ -177,7 +175,7 @@ class Requisicao(models.Model):
     profissional_solicitante = models.CharField(max_length=100)
     unidade_solicitante = models.CharField(max_length=100)
     observacoes = models.TextField(blank=True, null=True)
-    documentos = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
+    documento = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
 
     @property
     def profissional_solicitante_nome(self):
@@ -195,4 +193,4 @@ class Requisicao(models.Model):
         return CHOICES_PROCEDIMENTO.get(self.procedimento, self.procedimento)
 
     def __str__(self):
-        return f"Requisição {self.id} - {self.paciente.nome}"
+        return f"{self.paciente.nome}"

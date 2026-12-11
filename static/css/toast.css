@@ -1,0 +1,66 @@
+/* Container fixo no canto superior direito */
+.toast-container {
+    position: fixed !important;
+    bottom: 10px !important;
+    right: 30% !important;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Estilo base do toast */
+.toast {
+    position: relative;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    gap: var(--spacing-sm);
+    min-width: 280px;
+    max-width: 400px;
+    padding: var(--spacing-sm) var(--spacing-md);
+
+    border-radius: var(--border-radius-lg);
+    background-color: var(--black);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--fw-regular);
+    color: var(--white);
+    animation: toastSlideIn 0.3s ease-out;
+}
+
+.toast-success .toast-icon { color: var(--success); }
+.toast-error   .toast-icon { color: var(--error); }
+.toast-warning .toast-icon { color: var(--warning); }
+.toast-info    .toast-icon { color: var(--info); }
+
+/* Botão de fechar */
+.toast-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--white);
+    padding: 0;
+    line-height: 1;
+}
+.toast-close:hover { color: var(--mid-gray); }
+
+/* Animação de entrada */
+@keyframes toastSlideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* Animação de saída (aplicada via JS) */
+.toast.fade-out {
+    animation: toastSlideOut 0.3s ease-in forwards;
+}
+@keyframes toastSlideOut {
+    from { transform: translateX(0);    opacity: 1; }
+    to   { transform: translateX(100%); opacity: 0; }
+}

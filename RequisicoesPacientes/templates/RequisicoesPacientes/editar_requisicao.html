@@ -49,8 +49,9 @@
                 {% include 'components/field.html' with field=form.prioridade %}
                 {% include 'components/field.html' with field=form.procedimento %}
                 {% include 'components/field.html' with field=form.status %}
+                {% include 'components/field.html' with field=form.data_marcada %}
                 {% include 'components/field.html' with field=form.data_expedicao %}
-                {% include 'components/field.html' with field=form.documentos %}
+                {% include 'components/field.html' with field=form.documento %}
                 {% include 'components/field.html' with field=form.observacoes %}
             </div>
 
@@ -77,7 +78,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/components/field.js' %}"></script>
-<script src="{% static 'js/requisicao_form.js' %}"></script>
+<script src="{% static 'RequisicoesPacientes/js/requisicao_form.js' %}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const initialData = {{ form.get_initial_tomselect_data|safe }};
@@ -134,7 +135,7 @@
             for (const [fieldId, data] of Object.entries(initialData)) {
                 setTomSelectValue(fieldId, data);
             }
-        }, 500); // Aumentei um pouco o tempo para garantir que o TomSelect terminou de renderizar o input original
+        }, 100); // Aumentei um pouco o tempo para garantir que o TomSelect terminou de renderizar o input original
     });
 </script>
 {% endblock %}

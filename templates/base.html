@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{% static 'css/layout.css' %}">
     <link rel="stylesheet" href="{% static 'css/icon_moon.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/breadcrumbs.css' %}">
+    <link rel="stylesheet" href="{% static 'css/toast.css' %}">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
     {% block extra_css %}{% endblock %}
     <title>{% block title %}{{ title|default:"Untitled Page" }}{% endblock %}</title>
@@ -33,6 +34,29 @@
 
         {% endblock %}
     </main>
+    
+    <!-- MESSAGE TOAST -->
+    <div id="toast-container" class="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast toast-{{ message.tags }}">
+                    <span class="toast-icon">
+                        {% if message.tags == 'success' %}
+                            {% include 'components/icon.html' with icon="icon-big-check" color="var(--success)" %}
+                        {% elif message.tags == 'error' %}
+                            {% include 'components/icon.html' with icon="icon-big-x" color="var(--error)" %}
+                        {% else %}
+                            {% include 'components/icon.html' with icon="icon-information" %}
+                        {% endif %}
+                    </span>
+                    <span class="toast-message">{{ message }}</span>
+                    <button class="toast-close" onclick="this.parentElement.remove()">
+                        {% include 'components/icon.html' with icon="icon-x" color="var(--white)" %}
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
 
     {% block extra_js %}{% endblock %}
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -52,5 +76,8 @@
             });
         }
     </script>
+
+    <!-- MESSAGE TOAST js -->
+    <script src="{% static 'js/toast.js' %}"></script>
 </body>
 </html>

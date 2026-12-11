@@ -49,7 +49,7 @@
                 {% include 'components/field.html' with field=form.prioridade %}
                 {% include 'components/field.html' with field=form.procedimento %}
                 {% include 'components/field.html' with field=form.data_expedicao %}
-                {% include 'components/field.html' with field=form.documentos %}
+                {% include 'components/field.html' with field=form.documento %}
                 {% include 'components/field.html' with field=form.observacoes %}
             </div>
 
@@ -76,5 +76,5 @@
 
 {% block extra_js %}
 <script src="{% static 'js/components/field.js' %}"></script>
-<script src="{% static 'js/requisicao_form.js' %}"></script>
+<script src="{% static 'RequisicoesPacientes/js/requisicao_form.js' %}"></script>
 {% endblock %}
