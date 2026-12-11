@@ -258,6 +258,7 @@ hr {
 .txt-link {
     color: var(--dark-blue);
     text-decoration: underline;
+    cursor: pointer;
 }
 
 .txt-link:hover {
@@ -356,6 +357,10 @@ hr {
 
 .justfy-content-center{
     justify-content: center;
+}
+
+.justify-content-end{
+    justify-content: end;
 }
 
 .align-items-center{

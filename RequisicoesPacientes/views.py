@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -126,6 +126,14 @@ class RequisicaoDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView)
         self.object = self.get_object()
         return redirect("requisicao", requisicaoId=self.object.pk)
 
+def requisicao_historico(request, requisicaoId):
+    requisicao = get_object_or_404(Requisicao, id=requisicaoId)
+    historico = requisicao.history.all().order_by('-history_date')
+    return render(request, 'RequisicoesPacientes/historico.html', {
+        'objeto': requisicao,
+        'historico': historico,
+    })
+
 
 # =====================================================================
 # PACIENTES
@@ -234,6 +242,15 @@ class PacienteDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
         return redirect("paciente", pacienteId=self.object.pk)
+
+
+def paciente_historico(request, pacienteId):
+    paciente = get_object_or_404(Paciente, id=pacienteId)
+    historico = paciente.history.all().order_by('-history_date')
+    return render(request, 'RequisicoesPacientes/historico.html', {
+        'objeto': paciente,
+        'historico': historico,
+    })
 
 
 from django_tomselect.autocompletes import AutocompleteModelView, AutocompleteIterablesView
