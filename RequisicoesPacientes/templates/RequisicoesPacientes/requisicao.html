@@ -83,10 +83,10 @@
         <div class="flex direction row gap-sm" >
             {% include "components/info_display.html" with label="Procedimento" has_info=True info=requisicao.procedimento_nome icon="icon-circle-triangle-square" %}
             {% include "components/info_display.html" with label="SIGTAP" has_info=True info=requisicao.procedimento width="39%" %}
-            {% if requisicao.documentos %}
-                {% include "components/info_display.html" with label="Papel da requisição" has_link=True link_url=requisicao.documentos.url link_text="Visualizar Documento" icon="icon-file" width="30%" %}
+            {% if requisicao.documento %}
+                {% include "components/info_display.html" with label="Folha da requisição" has_link=True link_url=requisicao.documento.url link_text="Visualizar Documento" icon="icon-file" width="50%" %}
             {% else %}
-                {% include "components/info_display.html" with label="Papel da requisição" has_link=True icon="icon-file" width="30%" %}
+                {% include "components/info_display.html" with label="Folha da requisição" has_link=True icon="icon-file" width="50%" %}
             {% endif %}
         </div>
         {% include "components/info_display.html" with label="Observações" has_info=True info=requisicao.observacoes icon="icon-magnifying-glass" %}

@@ -10,6 +10,7 @@ from django.utils import timezone
 from mvp_forms.widgets import TomSelect
 from django_tomselect import TomSelectConfig, PluginDropdownHeader
 from django_tomselect.forms import TomSelectModelChoiceField, TomSelectChoiceField, TomSelectMultipleChoiceField
+from core.mixins import IndicadorMixin
 
 class TagsField(TomSelectMultipleChoiceField):
     def clean(self, value):
@@ -19,27 +20,6 @@ class TagsField(TomSelectMultipleChoiceField):
             )
         return list(value or [])
     
-class IndicadorMixin:
-    """
-    Adiciona indicadores visuais de obrigatório/opcional nos labels.
-    Modo: 'required' (mostra *), 'optional' (mostra opcional), 'none' (nada).
-    """
-    indicador_modo = 'required'  # padrão global
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        modo = getattr(self, 'indicador_modo', 'required')
-
-        if modo == 'none':
-            return
-
-        for field_name, field in self.fields.items():
-            if field.required:
-                if modo == 'required':
-                    field.label = f'{field.label} <span class="required-asterisk">*</span>'
-            else:
-                if modo == 'optional':
-                    field.label = f'{field.label} <span class="optional-tag">(opcional)</span>'
 
 
 class PacienteForm(IndicadorMixin, forms.ModelForm):
@@ -452,7 +432,7 @@ class BaseRequisicaoForm(IndicadorMixin, forms.ModelForm):
         fields = [
             'paciente', 'cid', 'prioridade', 'procedimento', 
             'data_expedicao', 'profissional_solicitante', 
-            'unidade_solicitante', 'observacoes', 'documentos'
+            'unidade_solicitante', 'observacoes', 'documento'
         ]
         
         labels = {
@@ -464,13 +444,16 @@ class BaseRequisicaoForm(IndicadorMixin, forms.ModelForm):
             'profissional_solicitante': 'Profissional solicitante',
             'unidade_solicitante': 'Unidade solicitante',
             'observacoes': 'Observações',
-            'documentos': 'Documento'
+            'documento': 'Folha da requisição'
         }
         
         widgets = {
             'data_expedicao': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'observacoes': forms.Textarea(attrs={'placeholder': 'Digite as observações...', 'rows': 3}),
-            'documentos': forms.FileInput(attrs={'class': 'custom-file-input'}),
+            'documento': forms.FileInput(attrs={
+                'class': 'custom-file-input'
+                ,'accept': '.pdf,.jpg,.jpeg,.png'
+                }),
         }
         
     def clean_profissional_solicitante(self):
@@ -496,6 +479,14 @@ class BaseRequisicaoForm(IndicadorMixin, forms.ModelForm):
             # A unidade salva o CNES direto, então não precisa de ajuste
             if self.instance.unidade_solicitante:
                 self.initial['unidade_solicitante'] = self.instance.unidade_solicitante
+            
+        file_fields = ['documento']
+        for field_name in file_fields:
+            if field_name in self.fields:
+                self.fields[field_name].validators.extend([
+                    validate_file_size,
+                    validate_file_extension
+                ])
         
     def get_initial_tomselect_data(self):
         data = {}
@@ -556,16 +547,30 @@ class RequisicaoUpdateForm(BaseRequisicaoForm):
         label="Status",
     )
     
+    # Adicione o campo data_marcada aqui
+    data_marcada = forms.DateField(
+        required=False,  # A obrigatoriedade é condicional (feita no clean)
+        widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+        label="Marcada para",
+    )
+    
     class Meta(BaseRequisicaoForm.Meta):
-        fields = BaseRequisicaoForm.Meta.fields + ['status'] 
+        fields = BaseRequisicaoForm.Meta.fields + ['status', 'data_marcada']
         labels = BaseRequisicaoForm.Meta.labels.copy()
-        labels.update({'status': 'Status'})
+        labels.update({
+            'status': 'Status',
+            'data_marcada': 'Data de marcação',
+        })
+        widgets = BaseRequisicaoForm.Meta.widgets.copy()
+        widgets.update({
+            'data_marcada': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+        })
 
     def clean_data_marcada(self):
         data_marcada = self.cleaned_data.get('data_marcada')
         status = self.cleaned_data.get('status')
         
-        if status == 'marcada' and not data_marcada:
+        if status == 'Marcada' and not data_marcada:
             raise forms.ValidationError("A data de marcação é obrigatória quando o status é 'Marcada'.")
             
         return data_marcada

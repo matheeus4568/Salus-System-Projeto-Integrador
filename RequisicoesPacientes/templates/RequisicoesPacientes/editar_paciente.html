@@ -97,7 +97,7 @@
                     {% include 'components/field.html' with field=form.cartao_sus  %}
                     {% include 'components/field.html' with field=form.doc_cartao_sus no_label=True %}
                 </div>
-                
+
                 {% include 'components/field.html' with field=form.comprovante_residencia  %}
             </div>
 
@@ -116,7 +116,7 @@
 {% block extra_js %}
 <script src="{% static 'js/components/field.js' %}"></script>
 <script src="{% static 'js/components/tags_field.js' %}"></script>
-<script src="{% static 'js/paciente_form.js' %}"></script>
+<script src="{% static 'RequisicoesPacientes/js/paciente_form.js' %}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         // Pega os dados iniciais preparados pelo Django (ID e Label)
@@ -158,7 +158,7 @@
             for (const [fieldId, data] of Object.entries(initialData)) {
                 setTomSelectValue(fieldId, data);
             }
-        }, 500);
+        }, 100);
     });
 </script>
 {% endblock %}

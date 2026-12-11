@@ -13,17 +13,17 @@ ESPECIFICIDADES_ICONS = {
 }
 
 CHOICES_SEXO = {
-    "masculino": "Masculino",
-    "feminino": "Feminino",
-    "outro": "Outro",
+    "Masculino": "Masculino",
+    "Feminino": "Feminino",
+    "Outro": "Outro",
 }
 
 CHOICES_RAÇA_COR = {
-    "branca": "Branca",
-    "preta": "Preta",
-    "parda": "Parda",
-    "amarela": "Amarela",
-    "indigena": "Indígena",
+    "Branca": "Branca",
+    "Preta": "Preta",
+    "Parda": "Parda",
+    "Amarela": "Amarela",
+    "Indigena": "Indígena",
 }
 
 CHOICES_ESTADOS = {
@@ -153,26 +153,26 @@ CHOICES_BAIRROS = {
 }
 
 CHOICES_ALERGIAS = {
-    "poeira": "Poeira / Ácaros",
-    "pelo_animal": "Pelo de animais",
-    "pollen": "Pólen",
-    "latex": "Látex",
-    "penicilina": "Penicilina",
-    "dipirona": "Dipirona",
-    "frutos_mar": "Frutos do mar",
-    "leite": "Leite",
-    "ovo": "Ovo",
-    "amendoim": "Amendoim",
+    "Poeira": "Poeira / Ácaros",
+    "Pelo de animal": "Pelo de animais",
+    "Pollen": "Pólen",
+    "Latex": "Látex",
+    "Penicilina": "Penicilina",
+    "Dipirona": "Dipirona",
+    "Frutos do mar": "Frutos do mar",
+    "Leite": "Leite",
+    "Ovo": "Ovo",
+    "Amendoim": "Amendoim",
 }
 
 CHOICES_DEFICIENCIAS = {
-    "visual": "Visual",
-    "auditiva": "Auditiva",
-    "fisica": "Física",
-    "intelectual": "Intelectual",
-    "psicossocial": "Psicossocial",
-    "autismo": "Transtorno do Espectro Autista (TEA)",
-    "multipla": "Múltipla",
+    "Visual": "Visual",
+    "Auditiva": "Auditiva",
+    "Fisica": "Física",
+    "Intelectual": "Intelectual",
+    "Psicossocial": "Psicossocial",
+    "Autismo": "Transtorno do Espectro Autista (TEA)",
+    "Multipla": "Múltipla",
 }
 
 
@@ -180,14 +180,14 @@ CHOICES_DEFICIENCIAS = {
 
 
 CHOICES_PRIORIDADE = {
-    "eletiva": "Eletiva",
-    "urgencia": "Urgência",
+    "Eletiva": "Eletiva",
+    "Urgencia": "Urgência",
 }
 CHOICES_STATUS = {
-    "pendente": "Pendente",
-    "marcada": "Marcada",
-    "encerrada": "Encerrada",
-    "cancelada": "Cancelada",
+    "Pendente": "Pendente",
+    "Marcada": "Marcada",
+    "Encerrada": "Encerrada",
+    "Cancelada": "Cancelada",
 }
 
 CHOICES_CID = {

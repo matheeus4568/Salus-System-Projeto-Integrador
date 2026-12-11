@@ -21,3 +21,8 @@ def validate_data_não_futura(value):
         from django.utils import timezone
         if value > timezone.localdate():
             raise forms.ValidationError("A data não pode ser no futuro.")
+
+def validate_data_não_passada(value):
+        from django.utils import timezone
+        if value < timezone.localdate():
+            raise forms.ValidationError("A data não pode ser no passado.")
