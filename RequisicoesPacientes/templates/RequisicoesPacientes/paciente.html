@@ -26,7 +26,6 @@
     <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex: 1;">
         <h2>Paciente</h2>
         <div class="flex direction-row gap-sm">
-            {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-printer" button_text="Imprimir" %}
             <a href="{% url 'RequisicoesPacientes:pacienteEditar' paciente.id %}">
                 {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" %}
             </a>
@@ -106,6 +105,14 @@
         
         {% include "components/info_display.html" with label="Observações" has_info=True info=paciente.observacoes icon="icon-magnifying-glass" %}
     </div>
+
+    <div class="flex direction-row gap-sm justify-content-end align-items-center">
+        <a data-historico-url="{% url 'RequisicoesPacientes:paciente-historico' paciente.id %}">
+            {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-open-eye" button_text="Histórico de alterações" %}
+        </a>
+    </div>
+
+
 </div>
 
 <div class="container">

@@ -1,0 +1,36 @@
+<div class="historico-lista">
+    <h3>Histórico de alterações</h3>
+    {% if historico %}
+        <table class="tabela-historico">
+            <thead>
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Usuário</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in historico %}
+                    <tr>
+                        <td>{{ entry.history_date|date:"d/m/Y H:i:s" }}</td>
+                        <td>
+                            {% if entry.history_user %}
+                                {{ entry.history_user.get_full_name|default:entry.history_user.username }}
+                            {% else %}
+                                Sistema
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if entry.history_type == '+' %}Criar
+                            {% elif entry.history_type == '~' %}Editar
+                            {% elif entry.history_type == '-' %}Excluir
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Nenhum histórico registrado.</p>
+    {% endif %}
+</div>

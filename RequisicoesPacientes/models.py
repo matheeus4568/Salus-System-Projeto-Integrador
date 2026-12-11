@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import AbstractUser
+from simple_history.models import HistoricalRecords
 
 from .constants import *
 
@@ -50,6 +51,8 @@ class Paciente(models.Model):
     end_bairro = models.CharField(max_length=50, blank=True, null=True)
     end_rua = models.CharField(max_length=100, blank=True, null=True)
     end_numero = models.PositiveIntegerField(blank=True, null=True)
+    
+    history = HistoricalRecords()
     
     @property
     def idade(self):
@@ -176,6 +179,8 @@ class Requisicao(models.Model):
     unidade_solicitante = models.CharField(max_length=100)
     observacoes = models.TextField(blank=True, null=True)
     documento = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
+    
+    history = HistoricalRecords()
 
     @property
     def profissional_solicitante_nome(self):

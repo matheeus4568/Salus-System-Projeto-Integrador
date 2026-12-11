@@ -1,0 +1,56 @@
+.modal-historico {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.modal-historico-conteudo {
+    background: var(--white);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-xl);
+
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.historico-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.modal-fechar {
+    position: absolute;;
+    top: var(--spacing-xl);
+    right: var(--spacing-xl);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.modal-fechar:hover { color: var(--mid-gray); }
+
+.tabela-historico {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.tabela-historico th {
+    background-color: var(--light-gray);
+    padding: var(--spacing-sm);
+    text-align: left;
+    font-weight: var(--fw-semibold);
+    color: var(--dark-gray);
+}
+.tabela-historico td {
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid var(--light-gray);
+}
