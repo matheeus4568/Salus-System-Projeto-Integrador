@@ -52,6 +52,7 @@ class Paciente(models.Model):
     end_rua = models.CharField(max_length=100, blank=True, null=True)
     end_numero = models.PositiveIntegerField(blank=True, null=True)
     
+    is_active = models.BooleanField(default=True)
     history = HistoricalRecords()
     
     @property
@@ -159,6 +160,13 @@ class Paciente(models.Model):
     def save(self, *args, **kwargs):
         self.atualizar_especificidades()
         super().save(*args, **kwargs)
+        
+    def delete(self, *args, **kwargs):
+        """Soft delete: apenas marca como inativo."""
+        self.is_active = False
+        self.save(update_fields=['is_active'])
+        # Propaga o soft delete para as requisições
+        self.requisicoes.update(is_active=False)
 
     def __str__(self):
         return self.nome
@@ -181,6 +189,7 @@ class Requisicao(models.Model):
     observacoes = models.TextField(blank=True, null=True)
     documento = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
     
+    is_active = models.BooleanField(default=True)
     history = HistoricalRecords()
 
     @property
@@ -200,6 +209,11 @@ class Requisicao(models.Model):
     @property
     def procedimento_nome(self):
         return CHOICES_PROCEDIMENTO.get(self.procedimento, self.procedimento)
+
+    def delete(self, *args, **kwargs):
+        """Soft delete: apenas marca como inativo."""
+        self.is_active = False
+        self.save(update_fields=['is_active'])
 
     def __str__(self):
         return f"{self.paciente.nome}"

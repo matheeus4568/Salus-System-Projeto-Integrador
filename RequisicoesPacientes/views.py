@@ -95,8 +95,8 @@ class RequisicaoListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     filtro_form_class = FiltroRequisicaoForm
 
     def get_queryset(self):
-        return super().get_queryset().select_related("paciente")
-
+        return super().get_queryset().filter(is_active=True).select_related("paciente")
+    
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         # Os cards mostram os totais gerais, independentes dos filtros
@@ -132,6 +132,9 @@ class RequisicaoDetalhesView(LoginRequiredMixin, DetailView):
     template_name = "RequisicoesPacientes/requisicao.html"
     context_object_name = "requisicao"
     pk_url_kwarg = "requisicaoId"
+    
+    def get_queryset(self):
+        return Requisicao.objects.filter(is_active=True)
 
 
 class RequisicaoEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
@@ -141,6 +144,9 @@ class RequisicaoEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     context_object_name = "requisicao"
     pk_url_kwarg = "requisicaoId"
     success_message = "Requisição atualizada com êxito."
+    
+    def get_queryset(self):
+        return Requisicao.objects.filter(is_active=True)
 
     def get_success_url(self):
         return reverse("RequisicoesPacientes:requisicao", kwargs={"requisicaoId": self.object.pk})
@@ -183,6 +189,9 @@ class PacienteListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     template_name = "RequisicoesPacientes/pacientes.html"
     context_object_name = "pacientes"
     filtro_form_class = FiltroPacienteForm
+    
+    def get_queryset(self):
+        return super().get_queryset().filter(is_active=True)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -216,10 +225,13 @@ class PacienteDetalhesView(LoginRequiredMixin, DetailView):
     template_name = "RequisicoesPacientes/paciente.html"
     context_object_name = "paciente"
     pk_url_kwarg = "pacienteId"
+    
+    def get_queryset(self):
+        return Paciente.objects.filter(is_active=True)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        requisicoes = self.object.requisicoes.all()
+        requisicoes = self.object.requisicoes.filter(is_active=True)
 
         context.update(
             {
@@ -266,6 +278,9 @@ class PacienteEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     context_object_name = "paciente"
     pk_url_kwarg = "pacienteId"
     success_message = "Paciente atualizado com êxito."
+    
+    def get_queryset(self):
+        return Paciente.objects.filter(is_active=True)
 
     def get_success_url(self):
         return reverse("RequisicoesPacientes:paciente", kwargs={"pacienteId": self.object.pk})
