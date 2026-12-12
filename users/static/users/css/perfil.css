@@ -1,0 +1,17 @@
+.perfil-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.perfil-actions a {
+    text-decoration: none;
+}
+
+.perfil-header {
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-display-label {
+    white-space: nowrap;
+}

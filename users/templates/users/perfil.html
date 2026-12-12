@@ -7,11 +7,8 @@
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/button.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/info_display.css' %}">
-<style>
-    .perfil-actions { display: flex; justify-content: flex-end; }
-    .perfil-actions a { text-decoration: none; }
-    .info-display-label { white-space: nowrap; }
-</style>
+<link rel="stylesheet" href="{% static 'users/css/perfil.css' %}">
+
 {% endblock %}
 
 {% block aside %}
@@ -26,9 +23,8 @@
 
 {% block main %}
 <div class="container direction-column">
-    <div class="flex direction-row" style="justify-content: space-between; align-items: center;">
+    <div class="flex direction-row perfil-header">
         <h2>Perfil</h2>
-        {# TODO: apontar para a tela de edição de perfil quando ela existir #}
         {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" properties='type="button"' %}
     </div>
     <hr>
@@ -62,7 +58,6 @@
     </div>
 
     <div class="perfil-actions">
-        {# TODO: apontar para a tela de alteração de senha quando ela existir #}
         {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-padlock-key" button_text="Alterar senha" properties='type="button"' %}
     </div>
 </div>
