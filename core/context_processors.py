@@ -6,7 +6,7 @@ def navbar_links(request):
             {"label": "Requisições",  "url_name": "RequisicoesPacientes:requisicoes", "icon": "icon-folders", "active_icon": "icon-folders-solid"},
             {"label": "Pacientes",   "url_name": "RequisicoesPacientes:pacientes", "icon": "icon-people", "active_icon": "icon-people-solid"},
             {"label": "Secretarias", "url_name": "teste", "icon": "icon-secretary", "active_icon": "icon-secretary-solid"},
-            {"label": "Perfil", "url_name": "teste", "icon": "icon-profile", "active_icon": "icon-profile-solid"},
+            {"label": "Perfil", "url_name": "users:perfil", "icon": "icon-profile", "active_icon": "icon-profile-solid"},
         ]
     }
 

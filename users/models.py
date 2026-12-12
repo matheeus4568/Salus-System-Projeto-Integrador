@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from RequisicoesPacientes.constants import CHOICES_SEXO, CHOICES_FUNCAO
@@ -16,3 +18,12 @@ class CustomUser(AbstractUser):
     celular = models.CharField(max_length=20, blank=True, verbose_name="Celular")
     cpf = models.CharField(max_length=14, unique=True, verbose_name="CPF")
     foto_perfil = models.ImageField(upload_to='profile_pics/', null=True, blank=True, verbose_name="Foto de perfil")
+    documento = models.FileField(upload_to='documentos/', null=True, blank=True, verbose_name="Documento")
+
+    @property
+    def idade(self):
+        if not self.data_nascimento:
+            return None
+        hoje = date.today()
+        nasc = self.data_nascimento
+        return hoje.year - nasc.year - ((hoje.month, hoje.day) < (nasc.month, nasc.day))

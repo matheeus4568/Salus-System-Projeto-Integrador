@@ -18,6 +18,6 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         ('Dados do funcionário', {
             'fields': ('nome_completo', 'cpf', 'sexo', 'data_nascimento', 'celular',
-                       'funcao', 'secretaria', 'foto_perfil'),
+                       'funcao', 'secretaria', 'foto_perfil', 'documento'),
         }),
     )

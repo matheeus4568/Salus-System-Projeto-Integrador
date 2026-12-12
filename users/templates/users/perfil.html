@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Perfil{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/header.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/button.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/info_display.css' %}">
+<style>
+    .perfil-actions { display: flex; justify-content: flex-end; }
+    .perfil-actions a { text-decoration: none; }
+    .info-display-label { white-space: nowrap; }
+</style>
+{% endblock %}
+
+{% block aside %}
+{% include "components/navbar.html" %}
+{% endblock %}
+
+{% block header %}
+{% include "components/header.html" with page_title="Perfil" title_icon="profile-img.svg" %}
+{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block main %}
+<div class="container direction-column">
+    <div class="flex direction-row" style="justify-content: space-between; align-items: center;">
+        <h2>Perfil</h2>
+        {# TODO: apontar para a tela de edição de perfil quando ela existir #}
+        {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" properties='type="button"' %}
+    </div>
+    <hr>
+
+    <h3 class="sub-title">Meus dados</h3>
+    <div class="container-border">
+        <div class="flex direction-row gap-sm">
+            {% if usuario.foto_perfil %}
+                {% include "components/info_display.html" with label="Nome" has_info=True info=usuario.nome_completo picture=True picture_url=usuario.foto_perfil.url width="52%" %}
+            {% else %}
+                {% include "components/info_display.html" with label="Nome" has_info=True info=usuario.nome_completo picture=True width="52%" %}
+            {% endif %}
+            {% include "components/info_display.html" with label="Data de nascimento" has_info=True info=usuario.data_nascimento|date:"d/m/Y" icon="icon-calendar" width="20%" %}
+            {% include "components/info_display.html" with label="Sexo" has_info=True info=usuario.get_sexo_display width="14%" %}
+            {% include "components/info_display.html" with label="Idade" has_info=True info=usuario.idade width="14%" %}
+        </div>
+
+        <div class="flex direction-row gap-sm">
+            {% include "components/info_display.html" with label="Email" has_info=True info=usuario.email icon="icon-mail" width="34%" %}
+            {% include "components/info_display.html" with label="Celular" has_info=True info=usuario.celular icon="icon-cellphone" width="36%" %}
+            {% include "components/info_display.html" with label="Função" has_info=True info=usuario.get_funcao_display width="30%" %}
+        </div>
+
+        <div class="flex direction-row gap-sm">
+            {% if usuario.documento %}
+                {% include "components/info_display.html" with label="CPF" has_info=True info=usuario.cpf icon="icon-card" has_link=True link_url=usuario.documento.url link_text="Documento" %}
+            {% else %}
+                {% include "components/info_display.html" with label="CPF" has_info=True info=usuario.cpf icon="icon-card" has_link=True %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="perfil-actions">
+        {# TODO: apontar para a tela de alteração de senha quando ela existir #}
+        {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-padlock-key" button_text="Alterar senha" properties='type="button"' %}
+    </div>
+</div>
+{% endblock %}

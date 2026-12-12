@@ -8,6 +8,7 @@
 <!-- url_secretary: url da pagina da secretaria -->
 <!-- url_profile: url da pagina do perfil -->
 
+{% url 'users:perfil' as perfil_url %}
 <div class="header">
 
     <div class="header-icon-title">
@@ -21,15 +22,15 @@
             {% include 'components/icon.html' with icon='icon-secretary' %}
             <div class="">
             <p class="txt-sm mid-gray">Secretaria de</p>
-            <p class="txt-sm">{{ secratary_name|default:"Untitled" }}</p>
+            <p class="txt-sm">{% firstof secratary_name request.user.secretaria.nome "—" %}</p>
             </div>
         </a>
 
-        <a class="header-menu-item" href="{{ url_profile }}">
-            <img class="header-profile-picture" src="{% static 'images/placeholders/image.png' %}" alt="Foto do perfil">
+        <a class="header-menu-item" href="{{ url_profile|default:perfil_url }}">
+            <img class="header-profile-picture" src="{% if request.user.foto_perfil %}{{ request.user.foto_perfil.url }}{% else %}{% static 'images/placeholders/image.png' %}{% endif %}" alt="Foto do perfil">
             <div class="">
-            <p class="txt-sm mid-gray">{{ user_role|default:"Funcionário" }}</p>
-            <p class="txt-sm">{{ user_name|default:"Untitled" }}</p>
+            <p class="txt-sm mid-gray">{% if user_role %}{{ user_role }}{% elif request.user.is_authenticated %}{{ request.user.get_funcao_display }}{% else %}Funcionário{% endif %}</p>
+            <p class="txt-sm">{% firstof user_name request.user.nome_completo request.user.username "Untitled" %}</p>
             </div>
         </a>
 

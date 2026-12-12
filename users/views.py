@@ -1,9 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView
+from django.views.generic import CreateView, TemplateView
 
 from .forms import CustomUserCreationForm
  
@@ -37,4 +38,13 @@ class UserCadastroView(CreateView):
         login(self.request, self.object)  # já entra logado após o cadastro
         messages.success(self.request, 'Conta criada com sucesso!')
         return response
- 
+
+
+class PerfilView(LoginRequiredMixin, TemplateView):
+    """Mostra os dados do usuário logado."""
+    template_name = 'users/perfil.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['usuario'] = self.request.user
+        return context
