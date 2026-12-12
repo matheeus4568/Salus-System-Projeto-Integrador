@@ -219,5 +219,14 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+<<<<<<< HEAD
 # arquivos/documentos do DB
 media/
+=======
+
+# files que são guardados no db
+/comprovantes_residencia
+/documentos_requisicao
+/media/comprovantes_residencia
+/media/documentos_requisicao
+>>>>>>> develop

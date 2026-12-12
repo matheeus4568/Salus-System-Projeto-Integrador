@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Login{% endblock %}
+{% block extra_css %}
+{{ form.media }}
+<link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/header.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/tags_field.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/button.css' %}">
+<link rel="stylesheet" href="{% static 'RequisicoesPacientes/css/forms.css' %}">
+<link rel="stylesheet" href="{% static 'users/css/login.css' %}">
+
+{% endblock %}
+
+{% block aside %}
+{% endblock %}
+{% block breadcrumbs %}
+{% endblock %}
+
+
+{% block main %}
+<div id="login">
+    <div class="container login-container">
+        <img src="{% static 'images/icons/logo-full.svg' %}" alt="Logo Salus System" class="logo">
+
+        <h1 style="align-self: flex-start;">Login</h1>
+        <hr style="width: 100%; margin-bottom: 1rem; background-color: var(--mid-light-gray);">
+
+        {% if form.non_field_errors %}
+            <div class="field-error txt-sm" style="margin-bottom: 1rem;">
+                {{ form.non_field_errors.0 }}
+            </div>
+        {% endif %}
+
+        <form method="post" class="login-form">
+            {% csrf_token %}
+
+            {% include 'components/field.html' with field=form.username style="width: 100%;" %}
+            {% include 'components/field.html' with field=form.password style="width: 100%;" %}
+
+            <input type="hidden" name="next" value="{{ next }}">
+                {% include 'components/button.html' with button_size="big" button_hierarchy="primary" button_intent="neutral" properties='type="submit"' button_text='Entrar' %}
+
+        </form>
+
+        <p>esqueceu sua senha? <a href="#">Clique aqui</a></p>
+    </div>
+
+</div>
+    {% endblock %}

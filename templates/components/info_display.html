@@ -2,7 +2,8 @@
 <!-- VARIÁVEIS DO INFO DISPLAY -->
 <!-- icon: Ícone a ser exibido -->
 <!-- picture: Se true, exibe uma imagem de perfil ao invés do ícone -->
-<!-- profile_url: URL da imagem de perfil -->
+<!-- profile_url: caminho da imagem dentro de static/images/ -->
+<!-- picture_url: URL completa da imagem (ex.: user.foto_perfil.url); tem prioridade sobre profile_url -->
 <!-- label: Label do campo -->
 <!-- has_info: Se true, exibe a informação -->
 <!-- info: Informação a ser exibida -->
@@ -17,7 +18,7 @@
     {% if icon %}
         {% include 'components/icon.html' with icon=icon %}
     {% elif picture %}
-        <img class="info-display-picture" src="{% static 'images/' %}{{ profile_url|default:'placeholders/image.png' }}" alt="Foto de {{ label }}">
+        <img class="info-display-picture" src="{% if picture_url %}{{ picture_url }}{% else %}{% static 'images/' %}{{ profile_url|default:'placeholders/image.png' }}{% endif %}" alt="Foto de {{ label }}">
     {% endif %}
 
     <div class="info-display-box">
