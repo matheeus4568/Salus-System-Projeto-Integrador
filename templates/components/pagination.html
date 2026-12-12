@@ -1,14 +1,26 @@
 <!-- VARIÁVEIS DA PAGINAÇÃO -->
 <!-- page_obj: objeto de paginação do Django -->
+<!-- Os links usam {% querystring %} para manter os filtros ao trocar de página -->
 
 {% if page_obj.has_other_pages %}
 <nav aria-label="Navegação de página" class="pagination-container">
     <ul class="pagination-list">
         
+        <!-- Botão PRIMEIRA -->
+        <li>
+            {% if page_obj.has_previous %}
+                <a href="{% querystring page=1 %}" aria-label="Primeira página">
+                    {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-two-chevron-left" %}
+                </a>
+            {% else %}
+                {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-two-chevron-left" disabled=True %}
+            {% endif %}
+        </li>
+
         <!-- Botão ANTERIOR -->
         {% if page_obj.has_previous %}
             <li>
-                <a href="?page={{ page_obj.previous_page_number }}" aria-label="Anterior">
+                <a href="{% querystring page=page_obj.previous_page_number %}" aria-label="Anterior">
                     {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-chevron-left" %}
                 </a>
             </li>
@@ -26,7 +38,7 @@
                     {% if page_obj.number == num %}
                         {% include 'components/button.html' with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text=num disabled=True %}
                     {% else %}
-                        <a href="?page={{ num }}">
+                        <a href="{% querystring page=num %}">
                             {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text=num %}
                         </a>
                     {% endif %}
@@ -37,7 +49,7 @@
                     {% if page_obj.number == num %}
                         {% include 'components/button.html' with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text=num disabled=True %}
                     {% else %}
-                        <a href="?page={{ num }}">
+                        <a href="{% querystring page=num %}">
                             {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text=num %}
                         </a>
                     {% endif %}
@@ -45,7 +57,7 @@
 
             {% elif num == page_obj.paginator.num_pages %}
                 <li>
-                    <a href="?page={{ num }}">
+                    <a href="{% querystring page=num %}">
                         {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text=num %}
                     </a>
                 </li>
@@ -60,7 +72,7 @@
 
         {% if page_obj.has_next %}
             <li>
-                <a href="?page={{ page_obj.next_page_number }}" aria-label="Próxima">
+                <a href="{% querystring page=page_obj.next_page_number %}" aria-label="Próxima">
                     {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-chevron-right" %}
                 </a>
             </li>
@@ -69,6 +81,17 @@
                 {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-chevron-right" disabled=True %}
             </li>
         {% endif %}
+
+        <!-- Botão ÚLTIMA -->
+        <li>
+            {% if page_obj.has_next %}
+                <a href="{% querystring page=page_obj.paginator.num_pages %}" aria-label="Última página">
+                    {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-two-chevron-right" %}
+                </a>
+            {% else %}
+                {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-two-chevron-right" disabled=True %}
+            {% endif %}
+        </li>
 
     </ul>
 </nav>

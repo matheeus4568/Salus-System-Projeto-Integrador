@@ -1,7 +1,8 @@
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import AbstractUser
 
-from .constants import ESPECIFICIDADES_ICONS
+from .constants import *
 
 
 # Create your models here.
@@ -25,26 +26,26 @@ class Paciente(models.Model):
     )
     nome = models.CharField(max_length=100)
     racaCor = models.CharField(max_length=50)
-    sexo = models.CharField(max_length=10)
+    sexo = models.CharField(max_length=10, choices=CHOICES_SEXO)
     dataNascimento = models.DateField()
-    telefone = models.CharField(max_length=20)
+    celular = models.CharField(max_length=15)
     nomeMae = models.CharField(max_length=100)
     municipioNascimento = models.CharField(max_length=100)
     cpf = models.CharField(max_length=14, unique=True)
-    rg = models.CharField(max_length=12)
+    rg = models.CharField(max_length=13)
     cartaoSus = models.CharField(max_length=20, unique=True)
     comprovanteResidencia = models.FileField(upload_to="comprovantes_residencia/")
     observacoes = models.TextField(blank=True)
     gestante = models.BooleanField(default=False)
     alergias = models.TextField(blank=True)
     oncologico = models.BooleanField(default=False)
-    deficiencias = models.JSONField(blank=True, null=True)
+    deficiencias = models.JSONField(default=list, blank=True)
     especificidades = models.JSONField(blank=True, null=True)
     end_estado = models.CharField(max_length=50, blank=True, null=True)
     end_municipio = models.CharField(max_length=50, blank=True, null=True)
     end_bairro = models.CharField(max_length=50, blank=True, null=True)
     end_rua = models.CharField(max_length=100, blank=True, null=True)
-    end_numero = models.CharField(max_length=10, blank=True, null=True)
+    end_numero = models.PositiveIntegerField(blank=True, null=True)
     
     @property
     def idade(self):
@@ -58,6 +59,29 @@ class Paciente(models.Model):
             )
         )
         return idade
+    
+    @property
+    def municipioNascimento_nome(self):
+        return CHOICES_MUNICIPIOS.get(self.municipioNascimento, self.municipioNascimento)
+    
+    @property
+    def end_municipio_nome(self):
+        # Se não encontrar, tenta encontrar pelo sufixo (caso o banco tenha salvo "2408102")
+        for chave, nome in CHOICES_MUNICIPIOS.items():
+            if chave.endswith(f"_{self.end_municipio}"):
+                return nome
+                
+        # Se não encontrar de nenhuma forma, retorna o valor original
+        return self.end_municipio
+
+    @property
+    def end_bairro_nome(self):
+        for chave, nome in CHOICES_BAIRROS.items():
+            if chave.endswith(f"_{self.end_bairro}"):
+                return nome
+                
+        # Se não encontrar de nenhuma forma, retorna o valor original
+        return self.end_bairro
 
     @property
     def especificidades_icones(self):
@@ -80,6 +104,7 @@ class Paciente(models.Model):
             "alergico",
             "oncologico",
             "deficiente",
+            "pcd",
         ]
 
         # Preserva apenas as especificidades manuais
@@ -135,31 +160,36 @@ class Paciente(models.Model):
 
 
 class Requisicao(models.Model):
-    CHOICES_PRIORIDADE = {
-        "eletiva": "Eletiva",
-        "urgencia": "Urgência",
-    }
-    CHOICES_STATUS = {
-        "pendente": "Pendente",
-        "marcada": "Marcada",
-        "encerrada": "Encerrada",
-        "cancelada": "Cancelada",
-    }
 
     paciente = models.ForeignKey(
         Paciente, on_delete=models.CASCADE, related_name="requisicoes"
     )
-    cid = models.CharField(max_length=10)
-    prioridade = models.CharField(max_length=10, choices=CHOICES_PRIORIDADE)
-    status = models.CharField(max_length=10, choices=CHOICES_STATUS)
-    procedimento = models.CharField(max_length=100)
+    cid = models.CharField(max_length=100)
+    prioridade = models.CharField(max_length=10, choices=CHOICES_PRIORIDADE, default='eletiva')
+    status = models.CharField(max_length=10, choices=CHOICES_STATUS, default='pendente')
+    procedimento = models.CharField(max_length=100, choices=CHOICES_PROCEDIMENTO)
     data_expedicao = models.DateField()
     data_recebimento = models.DateField(auto_now_add=True)
     data_marcada = models.DateField(blank=True, null=True)
     profissional_solicitante = models.CharField(max_length=100)
     unidade_solicitante = models.CharField(max_length=100)
-    observacoes = models.TextField(blank=True)
+    observacoes = models.TextField(blank=True, null=True)
     documentos = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
+
+    @property
+    def profissional_solicitante_nome(self):
+        cns = self.profissional_solicitante_cns.strip()
+        dados = PROFISSIONAIS_AUTORIZADOS.get(cns)
+        return dados["nome"] if dados else cns
+
+    @property
+    def unidade_solicitante_nome(self):
+        cnes = self.unidade_solicitante_cnes
+        return UNIDADES_RN.get(cnes, cnes)
+
+    @property
+    def procedimento_nome(self):
+        return CHOICES_PROCEDIMENTO.get(self.procedimento, self.procedimento)
 
     def __str__(self):
         return f"Requisição {self.id} - {self.paciente.nome}"

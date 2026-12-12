@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{% static 'css/layout.css' %}">
     <link rel="stylesheet" href="{% static 'css/icon_moon.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/breadcrumbs.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
     {% block extra_css %}{% endblock %}
     <title>{% block title %}{{ title|default:"Untitled Page" }}{% endblock %}</title>
 </head>
@@ -16,7 +17,7 @@
 <body>
     <aside>
         {% block aside %}
-
+            {% include "components/navbar.html" with perfil=True %}
         {% endblock %}
     </aside>
 
@@ -27,12 +28,31 @@
     </header>
 
     <main>
-        {% include 'components/breadcrumbs.html' %}
+        {% block breadcrumbs %}
+            {% include 'components/breadcrumbs.html' %}
+        {% endblock %}
         {% block main %}
 
         {% endblock %}
     </main>
 
     {% block extra_js %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- jQuery Mask -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+
+    <script>
+        function aplicarMascaras() {
+            $('[data-mask]').each(function() {
+                var mask = $(this).data('mask');
+                if (mask) {
+                    $(this).unmask(); 
+                    $(this).mask(mask);
+                }
+            });
+        }
+    </script>
 </body>
 </html>

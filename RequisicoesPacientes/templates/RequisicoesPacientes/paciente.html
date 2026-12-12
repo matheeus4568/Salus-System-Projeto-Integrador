@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% load text_filters %}
-{% block title %}Requisições{% endblock %}
+{% block title %}Paciente{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
@@ -14,11 +14,11 @@
 {% endblock %}
 
 {% block aside %}
-{% include "components/navbar.html" with perfil=True %}
+{% include "components/header.html" with page_title="Pacientes" title_icon="person-img.svg" %}
 {% endblock %}
 
 {% block header %}
-{% include "components/header.html" with page_title="Detalhes requisição" secratary_name="Secretaria de Teste" user_role="Administrador" user_name="Matheus Rodrigues Oliveira" %}
+{% include "components/header.html" with page_title="Detalhes requisição" secratary_name="Secretaria de Teste" user_role="Administrador" user_name="Matheus Rodrigues Oliveira" title_icon="person-img.svg" %}
 {% endblock %}
 
 {% block main %}
@@ -27,10 +27,12 @@
         <h2>Paciente</h2>
         <div class="flex direction-row gap-sm">
             {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-printer" button_text="Imprimir" %}
-            {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" %}
+            <a href="{% url 'RequisicoesPacientes:pacienteEditar' paciente.id %}">
+                {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" %}
+            </a>
             <form 
                 method="POST" 
-                action="{% url 'pacienteDeletar' paciente.id %}"
+                action="{% url 'RequisicoesPacientes:pacienteDeletar' paciente.id %}"
                 onsubmit="return confirm('Tem certeza que deseja excluir este paciente?');"
             >
                 {% csrf_token %}
@@ -51,20 +53,20 @@
 
         <div class="flex direction row gap-sm">
             {% include "components/info_display.html" with label="Nome da mãe" has_info=True info=paciente.nomeMae  icon="icon-pregnancy" %}
-            {% include "components/info_display.html" with label="Municipio de nascimento" has_info=True info=paciente.municipioNascimento width="25%" icon="icon-secretary" %}
-            {% include "components/info_display.html" with label="Data de nascimento" has_info=True info=paciente.dataNascimento|date:"d/m/Y" width="25%" icon="icon-calendar" %}
+            {% include "components/info_display.html" with label="Municipio de nascimento" has_info=True info=paciente.municipioNascimento_nome icon="icon-secretary" %}
+            {% include "components/info_display.html" with label="Data de nascimento" has_info=True info=paciente.dataNascimento|date:"d/m/Y" icon="icon-calendar" %}
         </div>
 
         <div class="flex direction row gap-sm">
             {% include "components/info_display.html" with label="Email" has_info=True info=paciente.email  icon="icon-mail" %}
-            {% include "components/info_display.html" with label="Telefone" has_info=True info=paciente.telefone icon="icon-cellphone" %}
+            {% include "components/info_display.html" with label="Celular" has_info=True info=paciente.celular icon="icon-cellphone" %}
         </div>
 
         <div class="flex direction row gap-sm">
-            {% include "components/info_display.html" with label="Cidade" has_info=True info=paciente.end_municipio icon="icon-house" %}
+            {% include "components/info_display.html" with label="Cidade" has_info=True info=paciente.end_municipio_nome icon="icon-house" %}
             {% include "components/info_display.html" with label="Rua" has_info=True info=paciente.end_rua %}
-            {% include "components/info_display.html" with label="Bairro" has_info=True info=paciente.end_bairro %}
-            {% include "components/info_display.html" with label="Número" has_info=True info=paciente.end_numero width="20%" %}
+            {% include "components/info_display.html" with label="Bairro" has_info=True info=paciente.end_bairro_nome %}
+            {% include "components/info_display.html" with label="Número" has_info=True info=paciente.end_numero width="30%" %}
         </div>
 
         <div class="flex direction row gap-sm">
@@ -79,6 +81,11 @@
             {% include "components/info_display.html" with label="CPF" has_info=True info=paciente.cpf icon="icon-card" %}
             {% include "components/info_display.html" with label="RG" has_info=True info=paciente.rg icon="icon-card" %}
             {% include "components/info_display.html" with label="Cartão SUS" has_info=True info=paciente.cartaoSus icon="icon-card" %}
+            {% if paciente.comprovanteResidencia %}
+                {% include "components/info_display.html" with label="Comprovante de Residência" has_link=True link_url=paciente.comprovanteResidencia.url icon="icon-file" %}
+            {% else %}
+                {% include "components/info_display.html" with label="Comprovante de Residência" has_link=True icon="icon-file" %}
+            {% endif %}
 
         </div>   
         

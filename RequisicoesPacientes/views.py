@@ -1,93 +1,310 @@
-from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from .models import Secretaria, Paciente, Requisicao
-# Create your views here.
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import redirect
+from django.urls import reverse, reverse_lazy
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
 
+from .filters import FiltroPacienteForm, FiltroRequisicaoForm
+from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
+from .models import Paciente, Requisicao, Secretaria
+from .constants import *
 
-def requisicaoLista(request):
-    requisicoes = Requisicao.objects.all()
-    requisicoes_totais = requisicoes.count() 
-    requisicoes_pendentes = requisicoes.filter(status='pendente').count()
-    requisicoes_marcadas = requisicoes.filter(status='marcada').count()
-    requisicoes_encerradas = requisicoes.filter(status='encerrada').count()
-    requisicoes_canceladas = requisicoes.filter(status='cancelada').count()
+class HomeView(LoginRequiredMixin, ListView):
+    modelR = Requisicao
+    modelP = Paciente
+    template_name = "RequisicoesPacientes/home.html"
     
-    lista_colunas = ['Recebimento', 'Paciente', 'Procedimento', 'Especificidades', 'Prioridade','Status', 'Ações']
+    def get_queryset(self):
+            return Requisicao.objects.all()
+        
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        requisicoes = self.object_list
+        pacientes = Paciente.objects.all()
+
+        context.update(
+            {
+                "requisicoes_totais": requisicoes.count(),
+                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
+                "requisicoes_encerradas": requisicoes.filter(
+                    status="encerrada"
+                ).count(),
+                "requisicoes_canceladas": requisicoes.filter(
+                    status="cancelada"
+                ).count(),
+                "pacientes_totais": pacientes.count(),
+            }
+        )
+        return context
+
+class FiltroListaMixin:
+    """Aplica um form de filtros (lido do GET) ao queryset e pagina o resultado."""
+    filtro_form_class = None
+    paginate_by = 10
+
+    def get_filtro_form(self):
+        if not hasattr(self, "_filtro_form"):
+            # Sem parâmetros na URL o form fica "unbound": mostra os defaults sem erros
+            dados = self.request.GET or None
+            self._filtro_form = self.filtro_form_class(dados)
+        return self._filtro_form
+
+    def get_queryset(self):
+        return self.get_filtro_form().filtrar(super().get_queryset())
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["filtro_form"] = self.get_filtro_form()
+        return context
+
+
+# =====================================================================
+# REQUISIÇÕES
+# =====================================================================
+
+
+class RequisicaoListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
+    model = Requisicao
+    template_name = "RequisicoesPacientes/requisicoes.html"
+    context_object_name = "requisicoes"
+    filtro_form_class = FiltroRequisicaoForm
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("paciente")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Os cards mostram os totais gerais, independentes dos filtros
+        requisicoes = Requisicao.objects.all()
+
+        context.update(
+            {
+                "requisicoes_totais": requisicoes.count(),
+                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
+                "requisicoes_encerradas": requisicoes.filter(
+                    status="encerrada"
+                ).count(),
+                "requisicoes_canceladas": requisicoes.filter(
+                    status="cancelada"
+                ).count(),
+                "lista_colunas": [
+                    "Recebimento",
+                    "Paciente",
+                    "Procedimento",
+                    "Especificidades",
+                    "Prioridade",
+                    "Status",
+                    "Ações",
+                ],
+            }
+        )
+        return context
+
+
+class RequisicaoDetalhesView(LoginRequiredMixin, DetailView):
+    model = Requisicao
+    template_name = "RequisicoesPacientes/requisicao.html"
+    context_object_name = "requisicao"
+    pk_url_kwarg = "requisicaoId"
+
+
+class RequisicaoEditarView(LoginRequiredMixin, UpdateView):
+    model = Requisicao
+    form_class = RequisicaoUpdateForm
+    template_name = "RequisicoesPacientes/editar_requisicao.html"
+    context_object_name = "requisicao"
+    pk_url_kwarg = "requisicaoId"
+
+    def get_success_url(self):
+        return reverse("requisicao", kwargs={"requisicaoId": self.object.pk})
+
+
+class RequisicaoCriarView(LoginRequiredMixin, CreateView):
+    model = Requisicao
+    form_class = RequisicaoCreateForm
+    template_name = "RequisicoesPacientes/criar_requisicao.html"
+    success_url = reverse_lazy("requisicoes")
+
+
+class RequisicaoDeletarView(LoginRequiredMixin, DeleteView):
+    model = Requisicao
+    pk_url_kwarg = "requisicaoId"
+    success_url = reverse_lazy("requisicoes")
+
+    def get(self, request, *args, **kwargs):
+        # Igual à versão original: GET não exclui, só volta para os detalhes
+        # (e devolve 404 se a requisição não existir).
+        self.object = self.get_object()
+        return redirect("requisicao", requisicaoId=self.object.pk)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Requisição excluída com sucesso!")
+        return response
+
+
+# =====================================================================
+# PACIENTES
+# =====================================================================
+
+
+class PacienteListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
+    model = Paciente
+    template_name = "RequisicoesPacientes/pacientes.html"
+    context_object_name = "pacientes"
+    filtro_form_class = FiltroPacienteForm
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Os cards mostram os totais gerais, independentes dos filtros.
+        # distinct(): um paciente com 2 requisições pendentes conta uma vez só.
+        pacientes = Paciente.objects.all()
+
+        context.update(
+            {
+                "pacientes_totais": pacientes.count(),
+                "pacientes_requisicoes_pendentes": pacientes.filter(
+                    requisicoes__status="pendente"
+                ).distinct().count(),
+                "pacientes_requisicoes_marcadas": pacientes.filter(
+                    requisicoes__status="marcada"
+                ).distinct().count(),
+                "lista_colunas": [
+                    "Nome",
+                    "Especificidades",
+                    "Cartão SUS",
+                    "Mais",
+                    "Ações",
+                ],
+            }
+        )
+        return context
+
+
+class PacienteDetalhesView(LoginRequiredMixin, DetailView):
+    model = Paciente
+    template_name = "RequisicoesPacientes/paciente.html"
+    context_object_name = "paciente"
+    pk_url_kwarg = "pacienteId"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        requisicoes = self.object.requisicoes.all()
+
+        context.update(
+            {
+                "requisicoes": requisicoes,
+                "requisicoes_totais": requisicoes.count(),
+                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
+                "requisicoes_encerradas": requisicoes.filter(
+                    status="encerrada"
+                ).count(),
+                "requisicoes_canceladas": requisicoes.filter(
+                    status="cancelada"
+                ).count(),
+                "lista_colunas": [
+                    "Recebimento",
+                    "Paciente",
+                    "Procedimento",
+                    "Especificidades",
+                    "Prioridade",
+                    "Status",
+                    "Ações",
+                ],
+            }
+        )
+        return context
+
+
+class PacienteCriarView(LoginRequiredMixin, CreateView):
+    model = Paciente
+    form_class = PacienteForm
+    template_name = "RequisicoesPacientes/criar_paciente.html"
+    success_url = reverse_lazy("pacientes")
+
+    def form_valid(self, form):
+        form.instance.secretaria = Secretaria.objects.first()
+        return super().form_valid(form)
+
+
+class PacienteEditarView(LoginRequiredMixin, UpdateView):
+    model = Paciente
+    form_class = PacienteForm
+    template_name = "RequisicoesPacientes/editar_paciente.html"
+    context_object_name = "paciente"
+    pk_url_kwarg = "pacienteId"
+
+    def get_success_url(self):
+        return reverse("paciente", kwargs={"pacienteId": self.object.pk})
+
+
+class PacienteDeletarView(LoginRequiredMixin, DeleteView):
+    model = Paciente
+    pk_url_kwarg = "pacienteId"
+    success_url = reverse_lazy("pacientes")
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return redirect("paciente", pacienteId=self.object.pk)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Paciente excluído com sucesso!")
+        return response
+
+
+from django_tomselect.autocompletes import AutocompleteModelView, AutocompleteIterablesView
+
+class PacienteAutocomplete(AutocompleteModelView):
+    model = Paciente
+    search_lookups = ['nome__icontains', 'cpf__icontains']
+    value_fields = ['id', 'nome', 'cpf']
+    allow_anonymous = True
+
+class CidAutocompleteView(AutocompleteIterablesView):
+    iterable = CHOICES_CID
+
+class ProcedimentoAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_PROCEDIMENTO
     
-    context = {
-        'requisicoes': requisicoes,
-        'requisicoes_totais': requisicoes_totais,
-        'requisicoes_pendentes': requisicoes_pendentes,
-        'requisicoes_marcadas': requisicoes_marcadas,
-        'requisicoes_encerradas': requisicoes_encerradas,
-        'requisicoes_canceladas': requisicoes_canceladas,
-        'lista_colunas': lista_colunas,
-    }
-    return render(request, 'RequisicoesPacientes/requisicoes.html', context)
+class UnidadeAutocomplete(AutocompleteIterablesView):
+    iterable = UNIDADES_RN
+    allow_anonymous = True
 
-def requisicaoDetalhes(request, requisicaoId):
-    requisicao = Requisicao.objects.get(id=requisicaoId)
-    return render(request, 'RequisicoesPacientes/requisicao.html', {'requisicao': requisicao})
+class ProfissionalAutocomplete(AutocompleteIterablesView):
+    allow_anonymous = True
+    iterable = [
+        (
+            f'{PROFISSIONAL_UNIDADE_MAP[cns]}|{cns}',
+            f'{d["nome"]} — CNS {cns}'
+        )
+        for cns, d in PROFISSIONAIS_AUTORIZADOS.items()
+    ]
 
-def requisicaoDeletar(request, requisicaoId):
-    requisicao = get_object_or_404(Requisicao, id=requisicaoId)
+class EstadoAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_ESTADOS
 
-    if request.method == 'POST':
-        requisicao.delete()
+class MunicipioAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_MUNICIPIOS
+    allow_anonymous = True
 
-        messages.success(request, 'Requisição excluída com sucesso!')
+class BairroAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_BAIRROS
+    allow_anonymous = True
 
-        return redirect('requisicoes')
+class AlergiaAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_ALERGIAS
+    allow_anonymous = True
 
-    return redirect('requisicao', id=requisicaoId)
-
-def pacienteLista(request):
-    pacientes = Paciente.objects.all()
-    pacientes_totais = pacientes.count() 
-    pacientes_requisicoes_pendentes = pacientes.filter(requisicoes__status='pendente').count()
-    pacientes_requisicoes_marcadas = pacientes.filter(requisicoes__status='marcada').count()
-    lista_colunas = ['Nome', 'Especificidades', 'Cartão SUS','Mais', 'Ações']
-    
-    context = {
-        'pacientes': pacientes,
-        'pacientes_totais': pacientes_totais,
-        'pacientes_requisicoes_pendentes': pacientes_requisicoes_pendentes,
-        'pacientes_requisicoes_marcadas': pacientes_requisicoes_marcadas,
-        'lista_colunas': lista_colunas,
-    }
-    
-    return render(request, 'RequisicoesPacientes/pacientes.html', context)
-
-def pacienteDetalhes(request, pacienteId):
-    paciente = Paciente.objects.get(id=pacienteId)
-    requisicoes = paciente.requisicoes.all()
-    requisicoes_totais = requisicoes.count() 
-    requisicoes_pendentes = requisicoes.filter(status='pendente').count()
-    requisicoes_marcadas = requisicoes.filter(status='marcada').count()
-    requisicoes_encerradas = requisicoes.filter(status='encerrada').count()
-    requisicoes_canceladas = requisicoes.filter(status='cancelada').count()
-    lista_colunas = ['Recebimento', 'Paciente', 'Procedimento', 'Especificidades', 'Prioridade','Status', 'Ações']
-    
-    context = {
-        'paciente': paciente,
-        'requisicoes': requisicoes,
-        'requisicoes_totais': requisicoes_totais,
-        'requisicoes_pendentes': requisicoes_pendentes,
-        'requisicoes_marcadas': requisicoes_marcadas,
-        'requisicoes_encerradas': requisicoes_encerradas,
-        'requisicoes_canceladas': requisicoes_canceladas,
-        'lista_colunas': lista_colunas,
-    }
-    return render(request, 'RequisicoesPacientes/paciente.html', context)
-
-def pacienteDeletar(request, pacienteId):
-    paciente = get_object_or_404(Paciente, id=pacienteId)
-
-    if request.method == 'POST':
-        paciente.delete()
-
-        messages.success(request, 'Paciente excluído com sucesso!')
-
-        return redirect('pacientes')
-
-    return redirect('paciente', id=pacienteId)
+class DeficienciaAutocomplete(AutocompleteIterablesView):
+    iterable = CHOICES_DEFICIENCIAS
+    allow_anonymous = True

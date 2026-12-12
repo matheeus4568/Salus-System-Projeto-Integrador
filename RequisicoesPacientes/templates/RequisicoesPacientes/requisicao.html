@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% load text_filters %}
-{% block title %}Requisições{% endblock %}
+{% block title %}Requisição{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
@@ -16,7 +16,7 @@
 {% endblock %}
 
 {% block header %}
-{% include "components/header.html" with page_title="Detalhes requisição" secratary_name="Secretaria de Teste" user_role="Administrador" user_name="Matheus Rodrigues Oliveira" %}
+{% include "components/header.html" with page_title="Detalhes requisição" title_icon="folder-img.svg" %}
 {% endblock %}
 
 
@@ -26,10 +26,12 @@
         <h2>Requisição</h2>
         <div class="flex direction-row gap-sm">
             {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-printer" button_text="Imprimir" %}
-            {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" %}
+            <a href="{% url 'RequisicoesPacientes:requisicaoEditar' requisicao.id %}">
+                {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" %}
+            </a>
             <form 
                 method="POST" 
-                action="{% url 'requisicaoDeletar' requisicao.id %}"
+                action="{% url 'RequisicoesPacientes:requisicaoDeletar' requisicao.id %}"
                 onsubmit="return confirm('Tem certeza que deseja excluir esta requisição?');"
             >
                 {% csrf_token %}
@@ -71,12 +73,21 @@
             {% include "components/info_display.html" with label="Marcada para" has_info=True info=requisicao.data_marcada icon="icon-folder-sparkle" %}
         </div>
         <div class="flex direction row gap-sm" >
-            {% include "components/info_display.html" with label="Profissional solicitante" has_info=True info=requisicao.profissional_solicitante icon="icon-medic" %}
-            {% include "components/info_display.html" with label="Unidade solicitante" has_info=True info=requisicao.unidade_solicitante icon="icon-secretary" %}
+            {% include "components/info_display.html" with label="Profissional solicitante" has_info=True info=requisicao.profissional_solicitante_nome icon="icon-medic" %}
+            {% include "components/info_display.html" with label="CNS" has_info=True info=requisicao.profissional_solicitante width="39%" %}
         </div>
         <div class="flex direction row gap-sm" >
-            {% include "components/info_display.html" with label="Procedimento" has_info=True info=requisicao.procedimento icon="icon-circle-triangle-square" %}
-            {% include "components/info_display.html" with label="Papel da requisição" has_info=True info=requisicao.documentos icon="icon-file" width="20%" %}
+            {% include "components/info_display.html" with label="Unidade solicitante" has_info=True info=requisicao.unidade_solicitante_nome icon="icon-secretary" %}
+            {% include "components/info_display.html" with label="CNES" has_info=True info=requisicao.unidade_solicitante width="39%" %}
+        </div>
+        <div class="flex direction row gap-sm" >
+            {% include "components/info_display.html" with label="Procedimento" has_info=True info=requisicao.procedimento_nome icon="icon-circle-triangle-square" %}
+            {% include "components/info_display.html" with label="SIGTAP" has_info=True info=requisicao.procedimento width="39%" %}
+            {% if requisicao.documentos %}
+                {% include "components/info_display.html" with label="Papel da requisição" has_link=True link_url=requisicao.documentos.url link_text="Visualizar Documento" icon="icon-file" width="30%" %}
+            {% else %}
+                {% include "components/info_display.html" with label="Papel da requisição" has_link=True icon="icon-file" width="30%" %}
+            {% endif %}
         </div>
         {% include "components/info_display.html" with label="Observações" has_info=True info=requisicao.observacoes icon="icon-magnifying-glass" %}
 

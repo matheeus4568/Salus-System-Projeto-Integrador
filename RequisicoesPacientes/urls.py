@@ -1,11 +1,40 @@
-from django.urls import path
-from .views import pacienteDeletar, requisicaoLista, requisicaoDetalhes, pacienteLista, pacienteDetalhes, requisicaoDeletar
+from django.contrib import admin
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
 
+from RequisicoesPacientes.constants import CHOICES_BAIRROS, CHOICES_ESTADOS
+from . import views
+
+app_name = "RequisicoesPacientes"
 urlpatterns = [
-    path("requisicoes/", requisicaoLista, name="requisicoes"),
-    path("requisicoes/<int:requisicaoId>/", requisicaoDetalhes, name="requisicao"),
-    path("requisicao/<int:requisicaoId>/deletar/", requisicaoDeletar, name="requisicaoDeletar"),
-    path("pacientes/", pacienteLista, name="pacientes"),
-    path("pacientes/<int:pacienteId>/", pacienteDetalhes, name="paciente"),
-    path("paciente/<int:pacienteId>/deletar/", pacienteDeletar, name="pacienteDeletar"),
+    # Requisições 
+    path("", views.HomeView.as_view(), name="home"),
+    path("requisicoes/", views.RequisicaoListaView.as_view(), name="requisicoes"),
+    path("requisicoes/criar/", views.RequisicaoCriarView.as_view(), name="requisicaoCriar"),
+    path("requisicoes/<int:requisicaoId>/", views.RequisicaoDetalhesView.as_view(), name="requisicao"),
+    path("requisicoes/<int:requisicaoId>/editar/", views.RequisicaoEditarView.as_view(), name="requisicaoEditar"),
+    path("requisicao/<int:requisicaoId>/deletar/", views.RequisicaoDeletarView.as_view(), name="requisicaoDeletar"),
+    # Pacientes
+    path("pacientes/", views.PacienteListaView.as_view(), name="pacientes"),
+    path("pacientes/criar/", views.PacienteCriarView.as_view(), name="pacienteCriar"),
+    path("pacientes/<int:pacienteId>/", views.PacienteDetalhesView.as_view(), name="paciente"),
+    path("paciente/<int:pacienteId>/editar/", views.PacienteEditarView.as_view(), name="pacienteEditar"),
+    path("paciente/<int:pacienteId>/deletar/", views.PacienteDeletarView.as_view(), name="pacienteDeletar"),
+    
+    #TomSelect URLs
+    path('paciente-autocomplete/', views.PacienteAutocomplete.as_view(), name='paciente-autocomplete'),
+    path('cid-autocomplete/', views.CidAutocompleteView.as_view(), name='cid-autocomplete'),
+    path('procedimento-autocomplete/', views.ProcedimentoAutocomplete.as_view(), name='procedimento-autocomplete'),
+    path('unidade-autocomplete/', views.UnidadeAutocomplete.as_view(), name='unidade-autocomplete'),
+    path('profissional-autocomplete/', views.ProfissionalAutocomplete.as_view(), name='profissional-autocomplete'),
+    path('municipio-autocomplete/', views.MunicipioAutocomplete.as_view(), name='municipio-autocomplete'),
+    path('estado-autocomplete/', views.EstadoAutocomplete.as_view(), name='estado-autocomplete'),
+    path('bairro-autocomplete/', views.BairroAutocomplete.as_view(), name='bairro-autocomplete'),
+    path('alergia-autocomplete/', views.AlergiaAutocomplete.as_view(), name='alergia-autocomplete'),
+    path('deficiencia-autocomplete/', views.DeficienciaAutocomplete.as_view(), name='deficiencia-autocomplete'),
+    
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,0 +1,70 @@
+.filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    width: 100%;
+}
+
+.filter-bar-top {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.filter-bar-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-sm);
+}
+
+/* Pesquisa */
+.filter-search {
+    width: min(100%, 300px);
+    height: 36px;
+    gap: var(--spacing-xs);
+}
+
+.filter-search input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+/* Selects (a seta vem do ::after do field.css) */
+.filter-item {
+    flex: 1 1 140px;
+    min-width: 0;
+}
+
+.filter-select {
+    height: 36px;
+}
+
+.filter-select select,
+.filter-search input {
+    font-size: var(--fs-xs);
+}
+
+.filter-select select {
+    cursor: pointer;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Filtro aplicado: borda azul para destacar */
+.filter-select.is-active {
+    border-color: var(--blue);
+}
+
+.filter-bar-clear {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--dark-blue);
+    text-decoration: none;
+    margin-right: auto;
+}
+
+.filter-bar-clear:hover {
+    text-decoration: underline;
+}

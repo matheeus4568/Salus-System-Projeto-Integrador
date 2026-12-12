@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="{% static 'css/components/button.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/badges.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/filter_bar.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
 
 {% endblock %}
 
@@ -18,49 +20,47 @@
 {% endblock %}
 
 {% block header %}
-{% include "components/header.html" with page_title="Requisições" secratary_name="Secretaria de Teste" user_role="Administrador" user_name="Matheus Rodrigues Oliveira" %}
+{% include "components/header.html" with page_title="Requisições"  %}
+
 {% endblock %}
 
 {% block main %}
 <div class="container direction-row">
 
 
-    {% include "components/info_card.html" with card_icon="icon-folder" card_title="Requisições Totais" card_value=requisicoes_totais %}
 
-    {% include "components/info_card.html" with card_icon="icon-circle" bg_color='var(--pendente-bg)' fg_color='var(--pendente-fg)' card_title="Pendentes"  card_value=requisicoes_pendentes %}
+    {% include "components/info_card.html" with card_icon="icon-folder" card_title="Requisições Totais" card_value=requisicoes_totais width="30%" %}
 
-    {% include "components/info_card.html" with card_icon="icon-sparkle" bg_color='var(--marcada-bg)' fg_color='var(--marcada-fg)' card_title="Marcadas" card_value=requisicoes_marcadas %}
+    {% include "components/info_card.html" with card_icon="icon-circle" bg_color='var(--pendente-bg)' fg_color='var(--pendente-fg)' card_title="Pendentes"  card_value=requisicoes_pendentes width="22.5%" %}
 
-    {% include "components/info_card.html" with card_icon="icon-check" bg_color='var(--encerrada-bg)' fg_color='var(--encerrada-fg)' card_title="Encerradas" card_value=requisicoes_encerradas %}
+    {% include "components/info_card.html" with card_icon="icon-sparkle" bg_color='var(--marcada-bg)' fg_color='var(--marcada-fg)' card_title="Marcadas" card_value=requisicoes_marcadas width="22.5%" %}
 
-    {% include "components/info_card.html" with card_icon="icon-x" bg_color='var(--cancelada-bg)' fg_color='var(--cancelada-fg)' card_title="Canceladas" card_value=requisicoes_canceladas %}
+    {% include "components/info_card.html" with card_icon="icon-check" bg_color='var(--encerrada-bg)' fg_color='var(--encerrada-fg)' card_title="Encerradas" card_value=requisicoes_encerradas width="22.5%" %}
+
+    {% include "components/info_card.html" with card_icon="icon-x" bg_color='var(--cancelada-bg)' fg_color='var(--cancelada-fg)' card_title="Canceladas" card_value=requisicoes_canceladas width="22.5%" %}
 
     
 </div>
 <div class="container direction-column" >
-    <h2>Tablea de Requisições</h2>
-        <hr>
+    <div class="flex direction-row justfy-content-space-between align-items-center">
+        <h2>Tabela de requisições ({{ paginator.count }})</h2>
+
+        <a href="{% url 'RequisicoesPacientes:requisicaoCriar' %}">
+            {% include "components/button.html" with button_size="big" button_hierarchy="primary" button_intent="neutral" button_text="Nova requisição" button_icon="icon-folder-plus" %}
+        </a>
+    </div>
+
     <div>
 
         <div class="container-filter-top">
-            <div
-            class="field-wrapper"
-            >
-            
-                <input 
-                class="field-container
-                type="text" 
-                id="searchInput" 
-                placeholder="Pesquisar por paciente..."
-                >
-            </div>
-            
-
+            {% url 'RequisicoesPacientes:requisicoes' as limpar_url %}
+            {% include "components/filter_bar.html" with form=filtro_form clear_url=limpar_url %}
         </div>
         <div class="container-filter-bottom" >
             
             {% include "components/tables/requisition_table.html" with list_columns=lista_colunas list_items=requisicoes %}
         </div>
+        {% include "components/pagination.html" with page_obj=page_obj %}
     </div>
     </div>
     {% endblock %}
