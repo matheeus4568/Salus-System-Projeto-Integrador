@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="{% static 'css/components/button.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/badges.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/filter_bar.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
 
 {% endblock %}
 
@@ -41,7 +43,7 @@
 </div>
 <div class="container direction-column" >
     <div class="flex direction-row justfy-content-space-between align-items-center">
-        <h2>Tablea de requisições</h2>
+        <h2>Tabela de requisições ({{ paginator.count }})</h2>
 
         <a href="{% url 'RequisicoesPacientes:requisicaoCriar' %}">
             {% include "components/button.html" with button_size="big" button_hierarchy="primary" button_intent="neutral" button_text="Nova requisição" button_icon="icon-folder-plus" %}
@@ -51,24 +53,14 @@
     <div>
 
         <div class="container-filter-top">
-            <div
-            class="field-wrapper"
-            >
-            
-                <input 
-                class="field-container
-                type="text" 
-                id="searchInput" 
-                placeholder="Pesquisar por paciente..."
-                >
-            </div>
-            
-
+            {% url 'RequisicoesPacientes:requisicoes' as limpar_url %}
+            {% include "components/filter_bar.html" with form=filtro_form clear_url=limpar_url %}
         </div>
         <div class="container-filter-bottom" >
             
             {% include "components/tables/requisition_table.html" with list_columns=lista_colunas list_items=requisicoes %}
         </div>
+        {% include "components/pagination.html" with page_obj=page_obj %}
     </div>
     </div>
     {% endblock %}

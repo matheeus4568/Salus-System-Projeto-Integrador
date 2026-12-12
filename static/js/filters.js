@@ -1,32 +1,21 @@
 document.addEventListener("DOMContentLoaded", () => {
-
-    // Elementos HTML
-    const searchInput = document.getElementById("searchInput");
-    const table = document.querySelector(".table");
-
-    // Verifica se os elementos existem
-    if (!searchInput || !table) {
-        console.error("Elementos necessários para o filtro não encontrados.");
-        return;
-    }
-
-    // Captura todas as linhas da tabela
-    const rows = table.querySelectorAll("tbody tr");
-
-    // Função de filtragem
-    function filterTable() {
-        const search = searchInput.value.toLowerCase().trim();
-
-        rows.forEach(row => {
-            const paciente = row.dataset.paciente || "";
-
-            const matchesSearch = paciente.toLowerCase().includes(search);
-
-            row.style.display = matchesSearch ? "" : "none";
+    document.querySelectorAll("[data-filter-form]").forEach((form) => {
+        form.querySelectorAll("select").forEach((select) => {
+            select.addEventListener("change", () => form.requestSubmit());
         });
-    }
 
-    // Evento disparado enquanto o usuário digita
-    searchInput.addEventListener("input", filterTable);
+        const search = form.querySelector('input[name="q"]');
+        if (search) {
+            search.addEventListener("search", () => {
+                if (search.value === "") form.requestSubmit();
+            });
+        }
 
+        // Não poluir a URL com parâmetros vazios (?q=&status=...)
+        form.addEventListener("formdata", (event) => {
+            for (const [key, value] of [...event.formData.entries()]) {
+                if (value === "") event.formData.delete(key);
+            }
+        });
+    });
 });

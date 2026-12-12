@@ -10,6 +10,7 @@ from django.views.generic import (
     UpdateView,
 )
 
+from .filters import FiltroPacienteForm, FiltroRequisicaoForm
 from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
 from .models import Paciente, Requisicao, Secretaria
 from .constants import *
@@ -43,22 +44,45 @@ class HomeView(LoginRequiredMixin, ListView):
         )
         return context
 
+class FiltroListaMixin:
+    """Aplica um form de filtros (lido do GET) ao queryset e pagina o resultado."""
+    filtro_form_class = None
+    paginate_by = 10
+
+    def get_filtro_form(self):
+        if not hasattr(self, "_filtro_form"):
+            # Sem parâmetros na URL o form fica "unbound": mostra os defaults sem erros
+            dados = self.request.GET or None
+            self._filtro_form = self.filtro_form_class(dados)
+        return self._filtro_form
+
+    def get_queryset(self):
+        return self.get_filtro_form().filtrar(super().get_queryset())
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["filtro_form"] = self.get_filtro_form()
+        return context
+
+
 # =====================================================================
 # REQUISIÇÕES
 # =====================================================================
 
 
-class RequisicaoListaView(LoginRequiredMixin, ListView):
+class RequisicaoListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     model = Requisicao
     template_name = "RequisicoesPacientes/requisicoes.html"
     context_object_name = "requisicoes"
+    filtro_form_class = FiltroRequisicaoForm
 
     def get_queryset(self):
-        return Requisicao.objects.all()
+        return super().get_queryset().select_related("paciente")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        requisicoes = self.object_list
+        # Os cards mostram os totais gerais, independentes dos filtros
+        requisicoes = Requisicao.objects.all()
 
         context.update(
             {
@@ -132,27 +156,27 @@ class RequisicaoDeletarView(LoginRequiredMixin, DeleteView):
 # =====================================================================
 
 
-class PacienteListaView(LoginRequiredMixin, ListView):
+class PacienteListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     model = Paciente
     template_name = "RequisicoesPacientes/pacientes.html"
     context_object_name = "pacientes"
-
-    def get_queryset(self):
-        return Paciente.objects.all()
+    filtro_form_class = FiltroPacienteForm
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        pacientes = self.object_list
+        # Os cards mostram os totais gerais, independentes dos filtros.
+        # distinct(): um paciente com 2 requisições pendentes conta uma vez só.
+        pacientes = Paciente.objects.all()
 
         context.update(
             {
                 "pacientes_totais": pacientes.count(),
                 "pacientes_requisicoes_pendentes": pacientes.filter(
                     requisicoes__status="pendente"
-                ).count(),
+                ).distinct().count(),
                 "pacientes_requisicoes_marcadas": pacientes.filter(
                     requisicoes__status="marcada"
-                ).count(),
+                ).distinct().count(),
                 "lista_colunas": [
                     "Nome",
                     "Especificidades",

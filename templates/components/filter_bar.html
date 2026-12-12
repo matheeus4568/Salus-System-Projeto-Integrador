@@ -1,0 +1,40 @@
+<!-- VARIÁVEIS DA BARRA DE FILTROS -->
+<!-- form: form de filtros (FiltroRequisicaoForm / FiltroPacienteForm). -->
+<!--       O campo "q" vira a pesquisa; os demais viram selects. -->
+<!-- clear_url: URL da listagem sem filtros (botão "Limpar filtros") -->
+<!-- Requer css/components/filter_bar.css e js/filters.js -->
+
+<form method="get" class="filter-bar" data-filter-form>
+    <div class="filter-bar-top">
+        {% if form.tem_filtro_ativo %}
+            <a href="{{ clear_url }}" class="filter-bar-clear txt-sm">
+                {% include 'components/icon.html' with icon='icon-x' color='var(--dark-blue)' %}
+                Limpar filtros
+            </a>
+        {% endif %}
+
+        <div class="field-container filter-search">
+            {% include 'components/icon.html' with icon='icon-magnifying-glass' %}
+            {{ form.q }}
+        </div>
+    </div>
+
+    <div class="filter-bar-bottom">
+        {% for field in form %}
+            {% if field.name != 'q' %}
+                <div class="field-wrapper filter-item">
+                    {% if field.label and field.name == 'ordem' %}
+                        <label class="field-label txt-sm" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% endif %}
+                    <div class="field-container filter-select {% if field.value and field.name != 'ordem' %}is-active{% endif %}">
+                        {{ field }}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <noscript>
+        {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Filtrar" properties='type="submit"' %}
+    </noscript>
+</form>

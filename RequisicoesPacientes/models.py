@@ -104,6 +104,7 @@ class Paciente(models.Model):
             "alergico",
             "oncologico",
             "deficiente",
+            "pcd",
         ]
 
         # Preserva apenas as especificidades manuais

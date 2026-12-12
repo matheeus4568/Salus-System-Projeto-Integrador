@@ -9,7 +9,7 @@
         {% include 'components/tables/rows/patient_row.html' with list_items=list_items %}
     {% else %}
         <tr>
-            <td colspan="{{ list_columns|length }}">Nenhuma requisição encontrada.</td>
+            <td colspan="{{ list_columns|length }}">Nenhum paciente encontrado.</td>
         </tr>
     {% endif %}
 </table>
