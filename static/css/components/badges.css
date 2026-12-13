@@ -3,7 +3,12 @@
     padding: var(--spacing-xs) var(--spacing-sm);
     font-size: var(--fs-xs);
     font-weight: var(--fw-medium);
-    display: inline-block;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 0;
+    width: fit-content;
+    gap: var(--spacing-xs);
     text-align: center;
 }
 
@@ -53,5 +58,35 @@
     }
     &.urgencia-fg {
         color: #961919;   
+    }
+}
+
+.history {
+    &.criação-bg {
+        background-color: var(--success-bg);
+    }
+    &.criação-fg {
+        color: var(--success);
+    }
+
+    &.edição-bg {
+        background-color: var(--warning-bg);
+    }
+    &.edição-fg {
+        color: var(--warning);
+    }
+
+    &.exclusão-bg {
+        background-color: var(--error-bg);
+    }
+    &.exclusão-fg {
+        color: var(--error);
+    }
+
+    &.restauração-bg {
+        background-color: var(--info-bg);   
+    }
+    &.restauração-fg {
+        color: var(--info);   
     }
 }

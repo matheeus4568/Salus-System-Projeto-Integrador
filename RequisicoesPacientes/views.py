@@ -20,6 +20,7 @@ from .constants import *
 from .relatorio_pdf import gerar_relatorio_pdf
 from .relatorios import GRAFICOS, MESES, anos_disponiveis, dados_grafico, dados_relatorio, ler_periodo
 from core.mixins import SuccessMessageMixin
+from core.views import _rotular_historico
 
 
 
@@ -172,12 +173,62 @@ class RequisicaoDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView)
 
 def requisicao_historico(request, requisicaoId):
     requisicao = get_object_or_404(Requisicao, id=requisicaoId)
-    historico = requisicao.history.all().order_by('-history_date')
+    historico = requisicao.history.all()
+    historico_com_rotulos = _rotular_historico(historico)
     return render(request, 'RequisicoesPacientes/historico.html', {
         'objeto': requisicao,
-        'historico': historico,
+        'historico': historico_com_rotulos,
     })
 
+    
+class RequisicoesExcluidasListaView(LoginRequiredMixin, ListView):
+    model = Requisicao
+    template_name = "RequisicoesPacientes/requisicoes_excluidas.html"
+    context_object_name = "requisicoes_excluidas"
+
+    def get_queryset(self):
+        return Requisicao.objects.filter(is_active=False).order_by('-deleted_at')
+
+class RequisicoesExcluidasListaView(LoginRequiredMixin, ListView):
+    model = Requisicao
+    template_name = "RequisicoesPacientes/requisicoes_excluidas.html"
+    context_object_name = "requisicoes_excluidas"
+
+    def get_queryset(self):
+        return Requisicao.objects.filter(is_active=False).order_by('-deleted_at')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        requisicoes_excluidas = self.object_list
+
+        context.update({
+            "requisicoes_excluidas_qnt": requisicoes_excluidas.count(),  # <-- corrigido
+            "lista_colunas": [
+                "Excluída em",
+                "Paciente",
+                "Procedimento",
+                "Prioridade",
+                "Status",
+                "Ações",
+            ],
+        })
+        return context
+
+class RequisicaoRestaurarView(LoginRequiredMixin, View):
+    def post(self, request, requisicaoId):
+        requisicao = get_object_or_404(Requisicao, id=requisicaoId, is_active=False)
+        
+        # Verifica se o paciente está ativo antes de restaurar
+        if not requisicao.paciente.is_active:
+            messages.error(
+                request, 
+                f"Não é possível restaurar a requisição. O paciente '{requisicao.paciente.nome}' está excluído. Restaure o paciente primeiro."
+            )
+            return redirect("RequisicoesPacientes:requisicoesExcluidas")
+        
+        requisicao.restore()
+        messages.success(request, "Requisição restaurada com êxito.")
+        return redirect("RequisicoesPacientes:requisicoesExcluidas")
 
 # =====================================================================
 # PACIENTES
@@ -299,12 +350,43 @@ class PacienteDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
 
 def paciente_historico(request, pacienteId):
     paciente = get_object_or_404(Paciente, id=pacienteId)
-    historico = paciente.history.all().order_by('-history_date')
+    historico = paciente.history.all()
+    historico_com_rotulos = _rotular_historico(historico)
     return render(request, 'RequisicoesPacientes/historico.html', {
         'objeto': paciente,
-        'historico': historico,
+        'historico': historico_com_rotulos,
     })
 
+class PacientesExcluidosListaView(LoginRequiredMixin, ListView):
+    model = Paciente
+    template_name = "RequisicoesPacientes/pacientes_excluidos.html"
+    context_object_name = "pacientes_excluidos"  # <-- o template usa "pacientes"
+
+    def get_queryset(self):
+        return Paciente.objects.filter(is_active=False).order_by('-deleted_at')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        pacientes_excluidos = self.object_list
+
+        context.update({
+            "pacientes_excluidos_qnt": pacientes_excluidos.count(),
+            "lista_colunas": [
+                "Excluído em",
+                "Nome",
+                "CPF",
+                "Cartão SUS",
+                "Ações",
+            ],
+        })
+        return context
+    
+class PacienteRestaurarView(LoginRequiredMixin, View):
+    def post(self, request, pacienteId):
+        paciente = get_object_or_404(Paciente, id=pacienteId, is_active=False)
+        paciente.restore()  # <-- Usa o método
+        messages.success(request, f"Paciente '{paciente.nome}' restaurado com êxito.")
+        return redirect("RequisicoesPacientes:pacientesExcluidos")
 
 from django_tomselect.autocompletes import AutocompleteModelView, AutocompleteIterablesView
 

@@ -19,6 +19,7 @@
   font-variant: normal;
   text-transform: none;
   line-height: 1;
+  display: flex;
 
   /* Better Font Rendering =========== */
   -webkit-font-smoothing: antialiased;
@@ -31,7 +32,7 @@
 }
 .icon-plus:before {
   content: "\e94e";
-  font-size: 22px;
+  font-size: 17px;
 }
 .icon-two-chevron-right:before {
   content: "\e901";
@@ -137,13 +138,21 @@
   content: "\e919";
   font-size: 22px;
 }
+.icon-pencil-small:before {
+  content: "\e919";
+  font-size: 17px;
+}
 .icon-horizontal-line:before {
   content: "\e91a";
-  font-size: 22px;
+  font-size: 2px;
 }
 .icon-trash:before {
   content: "\e91b";
   font-size: 22px;
+}
+.icon-trash-small:before {
+  content: "\e91b";
+  font-size: 18px;
 }
 .icon-magnifying-glass:before {
   content: "\e91c";
@@ -151,7 +160,7 @@
 }
 .icon-sparkle:before {
   content: "\e91d";
-  font-size: 10px;
+  font-size: 11px;
 }
 .icon-medic:before {
   content: "\e91e";

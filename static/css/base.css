@@ -126,9 +126,13 @@ button {
 
 
     --success: var(--green);
+    --success-bg: #DCF0D8;
     --error: var(--red);
+    --error-bg: #F4CACA;
     --warning: var(--yellow);
+    --warning-bg: #F9F699;
     --info: var(--blue);
+    --info-bg: var(--light-blue);
 
     /* Espaçamentos */
 

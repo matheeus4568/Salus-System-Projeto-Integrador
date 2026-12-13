@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+{% load text_filters %}
+{% block title %}Requisições Excluídas{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/header.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/clickable_icon.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/info_card.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/table.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/button.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/badges.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+{% endblock %}
+
+{% block aside %}
+{% include "components/navbar.html" with perfil=True %}
+{% endblock %}
+
+{% block header %}
+{% include "components/header.html" with page_title="Requisições Excluídas" secratary_name="Secretaria de Teste" user_role="Administrador" user_name="Matheus Rodrigues Oliveira" title_icon="folders-img.svg" %}
+{% endblock %}
+
+
+{% block main %}
+<div class="container direction-column">
+    {% include "components/info_card.html" with card_icon="icon-folder-x" card_title="Requisições Excluídas" card_value=requisicoes_excluidas_qnt %}
+    <div class="flex direction-row gap-sm">
+        {% include 'components/icon.html' with icon="icon-information" %}<p class="txt-md">Após excluídas, requisições ficam armazenadas aqui por 30 dias, então são excluídas.  </p>
+    </div>
+</div>
+
+<div class="container direction-column" >
+    <div class="flex direction-row justfy-content-space-between align-items-center">
+        <h2>Tabela de requisições excluídas</h2>
+    </div>
+
+    <div>
+
+        <div class="container-filter-top">
+            <div
+            class="field-wrapper"
+            >
+            
+                <input 
+                class="field-container
+                type="text" 
+                id="searchInput" 
+                placeholder="Pesquisar por paciente..."
+                >
+            </div>
+            
+
+        </div>
+        <div class="container-filter-bottom" >
+            
+            {% include "components/tables/excluded_requisitions_table.html" with list_columns=lista_colunas list_items=requisicoes_excluidas %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/filters.js' %}"></script>
+{% endblock %}

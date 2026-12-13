@@ -10,7 +10,7 @@
                 </tr>
             </thead>
             <tbody>
-                {% for entry in historico %}
+                {% for entry, rotulo in historico %}
                     <tr>
                         <td>{{ entry.history_date|date:"d/m/Y H:i:s" }}</td>
                         <td>
@@ -21,9 +21,14 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if entry.history_type == '+' %}Criação
-                            {% elif entry.history_type == '~' %}Edição
-                            {% elif entry.history_type == '-' %}Exclusão
+                            {% if rotulo == "Criação" %}
+                                {% include "components/badges/history_badge.html" with acao=rotulo %}
+                            {% elif rotulo == "Edição" %}
+                                {% include "components/badges/history_badge.html" with acao=rotulo %}
+                            {% elif rotulo == "Exclusão" %}
+                                {% include "components/badges/history_badge.html" with acao=rotulo %}
+                            {% elif rotulo == "Restauração" %}
+                                {% include "components/badges/history_badge.html" with acao=rotulo %}
                             {% endif %}
                         </td>
                     </tr>

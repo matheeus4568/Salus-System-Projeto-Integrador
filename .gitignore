@@ -229,3 +229,5 @@ __marimo__/
 
 media/*
 !media/.gitkeep
+node_modules/
+media/
