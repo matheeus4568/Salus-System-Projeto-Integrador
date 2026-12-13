@@ -107,7 +107,7 @@
     </div>
 
     <div class="flex direction-row gap-sm justify-content-end align-items-center">
-        <a data-historico-url="{% url 'RequisicoesPacientes:paciente-historico' paciente.id %}">
+        <a data-historico-url="{% url 'RequisicoesPacientes:pacienteHistorico' paciente.id %}">
             {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-open-eye" button_text="Histórico de alterações" %}
         </a>
     </div>

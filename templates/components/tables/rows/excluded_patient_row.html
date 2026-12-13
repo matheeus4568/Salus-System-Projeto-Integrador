@@ -1,0 +1,22 @@
+{% load static %}
+<!-- VARIAVEIS DO PATIENT_ROW -->
+<!-- list_items: Lista de pacientes excluídos a serem exibidos -->
+<tbody>
+    {% for item in list_items %}
+        <tr
+            data-paciente="{{ item.nome|lower }}"
+            data-cpf="{{ item.cpf|lower }}"
+        >
+            <td style="width: 20%;">{{ item.deleted_at|date:"d/m/Y H:i" }}</td>
+            <td style="width: 30%;">{{ item.nome }}</td>
+            <td style="width: 20%;">{{ item.cpf }}</td>
+            <td style="width: 20%;">{{ item.cartao_sus }}</td>
+            <td style="width: 10%;">
+                <form method="POST" action="{% url 'RequisicoesPacientes:pacienteRestaurar' item.id %}" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja restaurar este paciente?');">
+                    {% csrf_token %}
+                    {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Restaurar" properties='type="submit"' %}
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+</tbody>

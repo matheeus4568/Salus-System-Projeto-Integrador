@@ -1,0 +1,14 @@
+{% load static %}
+
+<div class="badge history {{ acao|lower }}-bg {{ acao|lower }}-fg">
+    {% if acao == "Criação" %}
+        {% include 'components/icon.html' with icon="icon-plus" color='var(--success)' size='7px' %}
+    {% elif acao == "Edição" %}
+        {% include 'components/icon.html' with icon="icon-pencil-small" color='var(--warning)' size='7px' %}
+    {% elif acao == "Exclusão" %}
+        {% include 'components/icon.html' with icon="icon-trash-small" color='var(--error)' size='7px' %}
+    {% elif acao == "Restauração" %}
+        {% include 'components/icon.html' with icon="icon-sparkle" color='var(--info)' size='7px' %}
+    {% endif %}
+        {{ acao }}
+</div>

@@ -53,6 +53,7 @@ class Paciente(models.Model):
     end_numero = models.PositiveIntegerField(blank=True, null=True)
     
     is_active = models.BooleanField(default=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
     history = HistoricalRecords()
     
     @property
@@ -161,11 +162,28 @@ class Paciente(models.Model):
         super().save(*args, **kwargs)
         
     def delete(self, *args, **kwargs):
-        """Soft delete: apenas marca como inativo."""
         self.is_active = False
-        self.save(update_fields=['is_active'])
-        # Propaga o soft delete para as requisições
-        self.requisicoes.update(is_active=False)
+        self.deleted_at = timezone.now()
+        self.save(update_fields=['is_active', 'deleted_at'])
+        # Registra o motivo no histórico
+        ultima = self.history.order_by('-history_date').first()
+        if ultima:
+            ultima.history_change_reason = "Exclusão"
+            ultima.save()
+        
+        self.requisicoes.update(is_active=False, deleted_at=timezone.now())
+
+    def restore(self):
+        self.is_active = True
+        self.deleted_at = None
+        self.save(update_fields=['is_active', 'deleted_at'])
+        # Registra o motivo no histórico
+        ultima = self.history.order_by('-history_date').first()
+        if ultima:
+            ultima.history_change_reason = "Restauração"
+            ultima.save()
+        
+        self.requisicoes.filter(is_active=False).update(is_active=True, deleted_at=None)
 
     def __str__(self):
         return self.nome
@@ -189,6 +207,7 @@ class Requisicao(models.Model):
     documento = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
     
     is_active = models.BooleanField(default=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
     history = HistoricalRecords()
 
     @property
@@ -207,9 +226,22 @@ class Requisicao(models.Model):
         return CHOICES_PROCEDIMENTO.get(self.procedimento, self.procedimento)
 
     def delete(self, *args, **kwargs):
-        """Soft delete: apenas marca como inativo."""
         self.is_active = False
-        self.save(update_fields=['is_active'])
+        self.deleted_at = timezone.now()
+        self.save(update_fields=['is_active', 'deleted_at'])
+        ultima = self.history.order_by('-history_date').first()
+        if ultima:
+            ultima.history_change_reason = "Exclusão"
+            ultima.save()
+
+    def restore(self):
+        self.is_active = True
+        self.deleted_at = None
+        self.save(update_fields=['is_active', 'deleted_at'])
+        ultima = self.history.order_by('-history_date').first()
+        if ultima:
+            ultima.history_change_reason = "Restauração"
+            ultima.save()
 
     def __str__(self):
         return f"{self.paciente.nome}"

@@ -15,14 +15,19 @@ urlpatterns = [
     path("requisicoes/<int:requisicaoId>/", views.RequisicaoDetalhesView.as_view(), name="requisicao"),
     path("requisicoes/<int:requisicaoId>/editar/", views.RequisicaoEditarView.as_view(), name="requisicaoEditar"),
     path("requisicao/<int:requisicaoId>/deletar/", views.RequisicaoDeletarView.as_view(), name="requisicaoDeletar"),
-    path('requisicao/<int:requisicaoId>/historico/', views.requisicao_historico, name='requisicao-historico'),
+    path('requisicao/<int:requisicaoId>/historico/', views.requisicao_historico, name='requisicaoHistorico'),
+    path('requisicoes/excluidas/', views.RequisicoesExcluidasListaView.as_view(), name='requisicoesExcluidas'),
+    path("requisicao/<int:requisicaoId>/restaurar/", views.RequisicaoRestaurarView.as_view(), name="requisicaoRestaurar"),
+    
     # Pacientes
     path("pacientes/", views.PacienteListaView.as_view(), name="pacientes"),
     path("pacientes/criar/", views.PacienteCriarView.as_view(), name="pacienteCriar"),
     path("pacientes/<int:pacienteId>/", views.PacienteDetalhesView.as_view(), name="paciente"),
     path("paciente/<int:pacienteId>/editar/", views.PacienteEditarView.as_view(), name="pacienteEditar"),
     path("paciente/<int:pacienteId>/deletar/", views.PacienteDeletarView.as_view(), name="pacienteDeletar"),
-    path('paciente/<int:pacienteId>/historico/', views.paciente_historico, name='paciente-historico'),
+    path('paciente/<int:pacienteId>/historico/', views.paciente_historico, name='pacienteHistorico'),
+    path('pacientes/excluídos/', views.PacientesExcluidosListaView.as_view(), name='pacientesExcluidos'),
+    path("paciente/<int:pacienteId>/restaurar/", views.PacienteRestaurarView.as_view(), name="pacienteRestaurar"),
     
     #TomSelect URLs
     path('paciente-autocomplete/', views.PacienteAutocomplete.as_view(), name='paciente-autocomplete'),

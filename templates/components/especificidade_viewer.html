@@ -3,5 +3,7 @@
 <div class="specificity-icons">
     {% for icon in paciente.especificidades_icones %}
         {% include 'components/icon.html' with icon=icon %}
+    {% empty %}
+        {% include 'components/icon.html' with icon='icon-horizontal-line' %}
     {% endfor %}
 </div>

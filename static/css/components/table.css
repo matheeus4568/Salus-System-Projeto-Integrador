@@ -5,8 +5,6 @@
 
 .table-header {
     background-color: var(--light-gray);
-    
-
 }
 
 .table-header th {
@@ -15,13 +13,33 @@
     font-weight: var(--fw-semibold);
     color: var(--dark-gray);
 }
+
+.table th,
 .table td {
-    padding: var(--spacing-sm);
-    border-bottom: 1px solid var(--light-gray);
+    vertical-align: middle;
 }
 
+.table td {
+    padding: var(--spacing-sm);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.table tbody tr {
+    transition: background-color 0.2s ease-in-out;
+    border-bottom: 2px solid var(--light-gray);
+}
+
+.table tbody tr:hover {
+    background-color: var(--light-gray);
+}
+
+.table tbody tr:last-child {
+    border-bottom: none; /* Remove a borda da última linha */
+}
 
 .container-filter-bottom:has(.table) {
     margin-bottom: var(--spacing-md);
     padding-left: 0%;
+    overflow-x: auto;
 }

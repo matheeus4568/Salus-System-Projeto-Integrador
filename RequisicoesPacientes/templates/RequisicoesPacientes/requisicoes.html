@@ -40,7 +40,7 @@
 </div>
 <div class="container direction-column" >
     <div class="flex direction-row justfy-content-space-between align-items-center">
-        <h2>Tablea de requisições</h2>
+        <h2>Tabela de requisições</h2>
 
         <a href="{% url 'RequisicoesPacientes:requisicaoCriar' %}">
             {% include "components/button.html" with button_size="big" button_hierarchy="primary" button_intent="neutral" button_text="Nova requisição" button_icon="icon-folder-plus" %}
@@ -68,9 +68,16 @@
             
             {% include "components/tables/requisition_table.html" with list_columns=lista_colunas list_items=requisicoes %}
         </div>
+
+        <div class="flex direction-row gap-sm justify-content-end align-items-center">
+            <a href="{% url 'RequisicoesPacientes:requisicoesExcluidas' %}">
+                {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-folder-x" button_text="Requisições excluídas" %}
+            </a>
+        </div>
+
     </div>
-    </div>
-    {% endblock %}
-    {% block extra_js %}
-        <script src="{% static 'js/filters.js' %}"></script>
-    {% endblock %}
+</div>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/filters.js' %}"></script>
+{% endblock %}
