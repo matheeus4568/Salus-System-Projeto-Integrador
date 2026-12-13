@@ -232,7 +232,7 @@ class PacienteCriarView(LoginRequiredMixin, CreateView):
     success_url = reverse_lazy("pacientes")
 
     def form_valid(self, form):
-        form.instance.secretaria = Secretaria.objects.first()
+        form.instance.secretaria = self.request.user.secretaria
         return super().form_valid(form)
 
 

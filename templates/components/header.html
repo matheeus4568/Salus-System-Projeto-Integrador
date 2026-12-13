@@ -22,7 +22,7 @@
             {% include 'components/icon.html' with icon='icon-secretary' %}
             <div class="">
             <p class="txt-sm mid-gray">Secretaria de</p>
-            <p class="txt-sm">{% firstof secratary_name request.user.secretaria.nome "—" %}</p>
+            <p class="txt-sm">{% firstof secratary_name request.user.secretaria.nome_secretaria "—" %}</p>
             </div>
         </a>
 
