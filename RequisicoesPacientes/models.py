@@ -175,17 +175,20 @@ class Requisicao(models.Model):
     unidade_solicitante = models.CharField(max_length=100)
     observacoes = models.TextField(blank=True, null=True)
     documentos = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
-
+  
     @property
     def profissional_solicitante_nome(self):
-        cns = self.profissional_solicitante_cns.strip()
+        cns = (self.profissional_solicitante or "").split("|")[-1].strip()
         dados = PROFISSIONAIS_AUTORIZADOS.get(cns)
         return dados["nome"] if dados else cns
 
     @property
     def unidade_solicitante_nome(self):
-        cnes = self.unidade_solicitante_cnes
+        cnes = (self.unidade_solicitante or "").strip()
         return UNIDADES_RN.get(cnes, cnes)
+    
+    
+    
 
     @property
     def procedimento_nome(self):

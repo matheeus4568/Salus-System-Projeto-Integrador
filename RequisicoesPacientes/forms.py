@@ -31,7 +31,7 @@ class PacienteForm(forms.ModelForm):
         label="Sexo",
     )
     
-    raca_cor = forms.ChoiceField(
+    racaCor = forms.ChoiceField(
         choices=CHOICES_RAÇA_COR.items(),
         widget=TomSelect,
         label="Raça/cor",
@@ -110,7 +110,7 @@ class PacienteForm(forms.ModelForm):
     class Meta:
         model = Paciente
         fields = [
-            'nome', 'raca_cor', 'sexo', 'dataNascimento', 'celular', 
+            'nome', 'racaCor', 'sexo', 'dataNascimento', 'celular', 
             'nomeMae', 'municipioNascimento', 'cpf', 'rg', 'cartaoSus', 
             'comprovanteResidencia', 'observacoes', 'gestante', 'alergias', 
             'oncologico', 'deficiencias', 'especificidades',
@@ -119,7 +119,7 @@ class PacienteForm(forms.ModelForm):
         
         labels = {
             'nome': 'Nome',
-            'raca_cor': 'Raça/cor',
+            'racaCor': 'Raça/cor',
             'sexo': 'Sexo',
             'dataNascimento': 'Data de nascimento',
             'celular': 'Celular',
@@ -186,7 +186,7 @@ class PacienteForm(forms.ModelForm):
                 field.widget.attrs['class'] = field.widget.attrs.get('class', '') + ' required-field'
         
         #Add opção vazia nos selects inicialmente
-        campos_com_vazio = ['sexo', 'raca_cor'] 
+        campos_com_vazio = ['sexo', 'racaCor'] 
 
         for nome_campo in campos_com_vazio:
             if nome_campo in self.fields:

@@ -227,7 +227,7 @@ class PacienteCriarView(LoginRequiredMixin, CreateView):
     model = Paciente
     form_class = PacienteForm
     template_name = "RequisicoesPacientes/criar_paciente.html"
-    success_url = reverse_lazy("pacientes")
+    success_url = reverse_lazy("RequisicoesPacientes:pacientes")
 
     def form_valid(self, form):
         form.instance.secretaria = self.request.user.secretaria
