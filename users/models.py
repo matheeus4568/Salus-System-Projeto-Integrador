@@ -3,10 +3,7 @@ from datetime import date
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from RequisicoesPacientes.constants import CHOICES_SEXO, CHOICES_FUNCAO
-
-class Secretaria(models.Model):
-    nome = models.CharField(max_length=100, verbose_name="Nome")
-    def __str__(self): return self.nome
+from RequisicoesPacientes.models import Secretaria
 
 class CustomUser(AbstractUser):
     email = models.EmailField(unique=True, verbose_name="Email")
