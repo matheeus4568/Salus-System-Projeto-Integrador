@@ -1,7 +1,8 @@
 # meu_app/forms.py
 from django import forms
 
-from RequisicoesPacientes.constants import CHOICES_PRIORIDADE, CHOICES_SEXO, CHOICES_RAÇA_COR
+from RequisicoesPacientes.constants import *
+from RequisicoesPacientes.validators import validate_file_extension, validate_file_size
 from .models import Paciente, Requisicao
 import json
 from django.utils import timezone
@@ -9,6 +10,7 @@ from django.utils import timezone
 from mvp_forms.widgets import TomSelect
 from django_tomselect import TomSelectConfig, PluginDropdownHeader
 from django_tomselect.forms import TomSelectModelChoiceField, TomSelectChoiceField, TomSelectMultipleChoiceField
+from core.mixins import IndicadorMixin
 
 class TagsField(TomSelectMultipleChoiceField):
     def clean(self, value):
@@ -17,13 +19,11 @@ class TagsField(TomSelectMultipleChoiceField):
                 self.error_messages["required"], code="required"
             )
         return list(value or [])
+    
 
 
-class PacienteForm(forms.ModelForm):
-    deficiencias = forms.CharField(
-        required=False,
-        widget=forms.HiddenInput()
-    )
+class PacienteForm(IndicadorMixin, forms.ModelForm):
+    indicador_modo = 'optional'
     
     sexo = forms.ChoiceField(
         choices=CHOICES_SEXO.items(),
@@ -37,7 +37,7 @@ class PacienteForm(forms.ModelForm):
         label="Raça/cor",
     )
     
-    municipioNascimento = TomSelectChoiceField(
+    municipio_nascimento = TomSelectChoiceField(
         config=TomSelectConfig(
             url="RequisicoesPacientes:municipio-autocomplete",
             value_field='value',
@@ -110,9 +110,9 @@ class PacienteForm(forms.ModelForm):
     class Meta:
         model = Paciente
         fields = [
-            'nome', 'racaCor', 'sexo', 'dataNascimento', 'celular', 
-            'nomeMae', 'municipioNascimento', 'cpf', 'rg', 'cartaoSus', 
-            'comprovanteResidencia', 'observacoes', 'gestante', 'alergias', 
+            'nome', 'raca_cor', 'sexo', 'data_nascimento', 'celular', 'email',
+            'nome_mae', 'municipio_nascimento', 'cpf', 'doc_cpf', 'rg', 'doc_rg', 'cartao_sus', 'doc_cartao_sus',
+            'comprovante_residencia', 'observacoes', 'gestante', 'alergias', 
             'oncologico', 'deficiencias', 'especificidades',
             'end_estado', 'end_municipio', 'end_bairro', 'end_rua', 'end_numero'
         ]
@@ -121,14 +121,18 @@ class PacienteForm(forms.ModelForm):
             'nome': 'Nome',
             'racaCor': 'Raça/cor',
             'sexo': 'Sexo',
-            'dataNascimento': 'Data de nascimento',
+            'data_nascimento': 'Data de nascimento',
             'celular': 'Celular',
-            'nomeMae': 'Nome da mãe',
-            'municipioNascimento': 'Município de nascimento',
+            'email': 'E-mail',
+            'nome_mae': 'Nome da mãe',
+            'municipio_nascimento': 'Município de nascimento',
             'cpf': 'CPF',
+            'doc_cpf': 'Documento do CPF',
             'rg': 'RG',
-            'cartaoSus': 'Cartão SUS',
-            'comprovanteResidencia': 'Comprovante de residência',
+            'doc_rg': 'Documento do RG',
+            'cartao_sus': 'Cartão SUS',
+            'doc_cartao_sus': 'Documento do Cartão SUS',
+            'comprovante_residencia': 'Comprovante de residência',
             'observacoes': 'Observações',
             'gestante': 'Gestante',
             'alergias': 'Alergias',
@@ -144,12 +148,14 @@ class PacienteForm(forms.ModelForm):
         
         widgets = {
             'nome': forms.TextInput(attrs={'placeholder': 'Nome completo do paciente'}),
-            'nomeMae': forms.TextInput(attrs={'placeholder': 'Nome completo da mãe'}),
+            'nome_mae': forms.TextInput(attrs={'placeholder': 'Nome completo da mãe'}),
             
             'celular': forms.TextInput(attrs={
                 'placeholder': '(00) 00000-0000',
                 'data-mask': '(00) 00000-0000'
             }),
+            
+            'email': forms.EmailInput(attrs={'placeholder': 'exemplo@dominio.com'}),
             
             'cpf': forms.TextInput(attrs={
                 'placeholder': '000.000.000-00',
@@ -161,14 +167,29 @@ class PacienteForm(forms.ModelForm):
                 'data-mask': '000.000.000-9'
             }),
             
-            'cartaoSus': forms.TextInput(attrs={
+            'cartao_sus': forms.TextInput(attrs={
                 'placeholder': '000 0000 0000 0000',
                 'data-mask': '000 0000 0000 0000'
             }),
             
+            'data_nascimento': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             
-            'dataNascimento': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-            'comprovanteResidencia': forms.FileInput(attrs={'class': 'custom-file-input'}),
+            'comprovante_residencia': forms.FileInput(attrs={
+                'class': 'custom-file-input',
+                'accept': '.pdf,.jpg,.jpeg,.png'
+                }),
+            'doc_cpf': forms.FileInput(attrs={
+                'class': 'custom-file-input',
+                'accept': '.pdf,.jpg,.jpeg,.png'
+                }),
+            'doc_rg': forms.FileInput(attrs={
+                'class': 'custom-file-input',
+                'accept': '.pdf,.jpg,.jpeg,.png'
+                }),
+            'doc_cartao_sus': forms.FileInput(attrs={
+                'class': 'custom-file-input',
+                'accept': '.pdf,.jpg,.jpeg,.png'
+                }),
             'observacoes': forms.Textarea(attrs={'placeholder': 'Digite as observações', 'rows': 3}),
             'end_rua': forms.TextInput(attrs={'placeholder': 'Digite o nome da rua'}),
             'end_numero': forms.NumberInput(attrs={'placeholder': 'Digite o número da residência'}),
@@ -181,35 +202,87 @@ class PacienteForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        
         for field_name, field in self.fields.items():
             if field.required:
                 field.widget.attrs['class'] = field.widget.attrs.get('class', '') + ' required-field'
         
-        #Add opção vazia nos selects inicialmente
-        campos_com_vazio = ['sexo', 'racaCor'] 
+        # Aplica validadores nos campos de arquivo
+        file_fields = ['doc_cpf', 'doc_rg', 'doc_cartao_sus', 'comprovante_residencia']
+        for field_name in file_fields:
+            if field_name in self.fields:
+                self.fields[field_name].validators.extend([
+                    validate_file_size,
+                    validate_file_extension
+                ])
 
+        # Opções vazias para criação
+        campos_com_vazio = ['sexo', 'raca_cor'] 
         for nome_campo in campos_com_vazio:
-            if nome_campo in self.fields:
+            if nome_campo in self.fields and hasattr(self.fields[nome_campo], 'choices'):
                 campo = self.fields[nome_campo]
-                
-                if hasattr(campo, 'choices'):
-                    escolhas_originais = list(campo.choices)
-                    campo.choices = [("", f"Selecione {campo.label.lower()}")] + escolhas_originais
-                
+                escolhas_originais = list(campo.choices)
+                campo.choices = [("", f"Selecione {campo.label.lower()}")] + escolhas_originais
                 if not self.instance.pk:
                     self.initial[nome_campo] = ''
-                
-        if self.instance and self.instance.pk:
-            self.initial['deficiencias'] = json.dumps(
-                self.instance.deficiencias or []
-            )
+
+    def get_initial_tomselect_data(self):
+        data = {}
+        if not self.instance or not self.instance.pk:
+            return data
+
+        # Para município de nascimento
+        if self.instance.municipio_nascimento:
+            valor = f"RN_{self.instance.municipio_nascimento}"
+            label = CHOICES_MUNICIPIOS.get(valor, valor) # Pega o nome do dicionário
+            data['id_municipio_nascimento'] = {'value': valor, 'label': label}
             
-    def clean_municipioNascimento(self):
-        valor = self.cleaned_data.get('municipioNascimento')
+        # Para estado
+        if self.instance.end_estado:
+            valor = self.instance.end_estado
+            label = CHOICES_ESTADOS.get(valor, valor)
+            data['id_end_estado'] = {'value': valor, 'label': label}
+
+        # Para município
+        if self.instance.end_municipio:
+            valor = f"RN_{self.instance.end_municipio}"
+            label = CHOICES_MUNICIPIOS.get(valor, valor)
+            data['id_end_municipio'] = {'value': valor, 'label': label}
+            
+        # Para bairro
+        if self.instance.end_bairro:
+            valor = f"RN_{self.instance.end_municipio}_{self.instance.end_bairro}"
+            label = CHOICES_BAIRROS.get(valor, valor)
+            data['id_end_bairro'] = {'value': valor, 'label': label}
+            
+        # Para alergias (múltiplo)
+        if self.instance.alergias:
+            valores = [a.strip() for a in self.instance.alergias.split(',')]
+            # Mapeia cada valor para seu label
+            lista_com_labels = [{'value': v, 'label': CHOICES_ALERGIAS.get(v, v)} for v in valores]
+            data['id_alergias'] = lista_com_labels
+            
+        # Para deficiências (múltiplo)
+        if self.instance.deficiencias:
+            valores = self.instance.deficiencias
+            lista_com_labels = [{'value': v, 'label': CHOICES_DEFICIENCIAS.get(v, v)} for v in valores]
+            data['id_deficiencias'] = lista_com_labels
+            
+        return data
+
+    def clean_municipio_nascimento(self):
+        valor = self.cleaned_data.get('municipio_nascimento')
         # Remove o prefixo do estado (ex: "RN_2408102" -> "2408102")
         if valor and "_" in valor:
             return valor.split("_", 1)[1]
         return valor
+    
+    def clean_celular(self):
+        celular = self.cleaned_data.get('celular')
+        numeros = ''.join(filter(str.isdigit, celular))
+        if len(numeros) not in (10, 11):
+            raise forms.ValidationError("O celular deve conter 10 ou 11 dígitos.")
+        return celular
 
     def clean_end_municipio(self):
         valor = self.cleaned_data.get('end_municipio')
@@ -246,7 +319,9 @@ class PacienteForm(forms.ModelForm):
         return cpf
     
 
-class BaseRequisicaoForm(forms.ModelForm):
+class BaseRequisicaoForm(IndicadorMixin, forms.ModelForm):
+    indicador_modo = 'optional'
+    
     paciente = TomSelectModelChoiceField(
             config=TomSelectConfig(
                 attrs={
@@ -357,7 +432,7 @@ class BaseRequisicaoForm(forms.ModelForm):
         fields = [
             'paciente', 'cid', 'prioridade', 'procedimento', 
             'data_expedicao', 'profissional_solicitante', 
-            'unidade_solicitante', 'observacoes', 'documentos'
+            'unidade_solicitante', 'observacoes', 'documento'
         ]
         
         labels = {
@@ -369,13 +444,16 @@ class BaseRequisicaoForm(forms.ModelForm):
             'profissional_solicitante': 'Profissional solicitante',
             'unidade_solicitante': 'Unidade solicitante',
             'observacoes': 'Observações',
-            'documentos': 'Documento'
+            'documento': 'Folha da requisição'
         }
         
         widgets = {
             'data_expedicao': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'observacoes': forms.Textarea(attrs={'placeholder': 'Digite as observações...', 'rows': 3}),
-            'documentos': forms.FileInput(attrs={'class': 'custom-file-input'}),
+            'documento': forms.FileInput(attrs={
+                'class': 'custom-file-input'
+                ,'accept': '.pdf,.jpg,.jpeg,.png'
+                }),
         }
         
     def clean_profissional_solicitante(self):
@@ -387,25 +465,112 @@ class BaseRequisicaoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        
+        #PARA EDIÇÃO
+        if self.instance and self.instance.pk:
+            # Re-adiciona o prefixo do CNES ao profissional
+            if self.instance.profissional_solicitante:
+                cns = self.instance.profissional_solicitante
+                # Busca o CNES no mapa
+                cnes = PROFISSIONAL_UNIDADE_MAP.get(cns)
+                if cnes:
+                    self.initial['profissional_solicitante'] = f"{cnes}|{cns}"
+            
+            # A unidade salva o CNES direto, então não precisa de ajuste
+            if self.instance.unidade_solicitante:
+                self.initial['unidade_solicitante'] = self.instance.unidade_solicitante
+            
+        file_fields = ['documento']
+        for field_name in file_fields:
+            if field_name in self.fields:
+                self.fields[field_name].validators.extend([
+                    validate_file_size,
+                    validate_file_extension
+                ])
+        
+    def get_initial_tomselect_data(self):
+        data = {}
+        if not self.instance or not self.instance.pk:
+            return data
+
+        # 1. PACIENTE
+        if self.instance.paciente:
+            data['id_paciente'] = {
+                'value': self.instance.paciente.id,
+                'label': self.instance.paciente.nome,
+                'nome': self.instance.paciente.nome,
+                'cpf': self.instance.paciente.cpf or "" # Garante que não seja None
+            }
+
+        # 2. CID
+        if self.instance.cid:
+            data['id_cid'] = {
+                'value': self.instance.cid,
+                'label': CHOICES_CID.get(self.instance.cid, self.instance.cid)
+            }
+
+        # 3. PROCEDIMENTO
+        if self.instance.procedimento:
+            data['id_procedimento'] = {
+                'value': self.instance.procedimento,
+                'label': CHOICES_PROCEDIMENTO.get(self.instance.procedimento, self.instance.procedimento)
+            }
+
+        # 4. UNIDADE
+        if self.instance.unidade_solicitante:
+            data['id_unidade_solicitante'] = {
+                'value': self.instance.unidade_solicitante,
+                'label': UNIDADES_RN.get(self.instance.unidade_solicitante, self.instance.unidade_solicitante)
+            }
+
+        # 5. PROFISSIONAL
+        if self.instance.profissional_solicitante:
+            cns = self.instance.profissional_solicitante
+            cnes = PROFISSIONAL_UNIDADE_MAP.get(cns)
+            if cnes:
+                nome = PROFISSIONAIS_AUTORIZADOS.get(cns, {}).get("nome", cns)
+                data['id_profissional_solicitante'] = {
+                    'value': f"{cnes}|{cns}",
+                    'label': f"{nome} — CNS {cns}"
+                }
+        
+        return data
 
 
 class RequisicaoCreateForm(BaseRequisicaoForm):
     pass
 
 class RequisicaoUpdateForm(BaseRequisicaoForm):
+    status = forms.ChoiceField(
+        choices=CHOICES_STATUS.items(),
+        widget=TomSelect,
+        label="Status",
+    )
+    
+    # Adicione o campo data_marcada aqui
+    data_marcada = forms.DateField(
+        required=False,  # A obrigatoriedade é condicional (feita no clean)
+        widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+        label="Marcada para",
+    )
+    
     class Meta(BaseRequisicaoForm.Meta):
-        fields = BaseRequisicaoForm.Meta.fields + ['status'] 
-        
+        fields = BaseRequisicaoForm.Meta.fields + ['status', 'data_marcada']
+        labels = BaseRequisicaoForm.Meta.labels.copy()
+        labels.update({
+            'status': 'Status',
+            'data_marcada': 'Data de marcação',
+        })
         widgets = BaseRequisicaoForm.Meta.widgets.copy()
         widgets.update({
-            'status': forms.Select(attrs={'class': 'custom-select'}),
+            'data_marcada': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         })
 
     def clean_data_marcada(self):
         data_marcada = self.cleaned_data.get('data_marcada')
         status = self.cleaned_data.get('status')
         
-        if status == 'marcada' and not data_marcada:
+        if status == 'Marcada' and not data_marcada:
             raise forms.ValidationError("A data de marcação é obrigatória quando o status é 'Marcada'.")
             
         return data_marcada

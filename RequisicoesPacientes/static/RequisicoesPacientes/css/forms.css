@@ -26,7 +26,7 @@ main {
     gap: var(--spacing-md);
 }
 
-.field-group .field-wrapper {
+.field-group .field-wrapper, .field-group .input-and-file {
     width: 48.5%;
 }
 
@@ -35,4 +35,15 @@ main {
     justify-content: center;
     gap: var(--spacing-md);
     margin-top: var(--spacing-lg);
+}
+
+.input-and-file {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    width: 48.5%;
+}
+
+.input-and-file .field-wrapper {
+    width: 100%;
 }

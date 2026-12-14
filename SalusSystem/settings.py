@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'mvp_forms',
     'django_tomselect',
     'users',
+    'simple_history',
 ]
 
 MIDDLEWARE = [
@@ -54,6 +55,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django_tomselect.middleware.TomSelectMiddleware',
+    'simple_history.middleware.HistoryRequestMiddleware',
 ]
 
 ROOT_URLCONF = 'SalusSystem.urls'

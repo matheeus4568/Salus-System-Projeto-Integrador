@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import AbstractUser
+from simple_history.models import HistoricalRecords
 
 from .constants import *
 
@@ -25,16 +26,20 @@ class Paciente(models.Model):
         Secretaria, on_delete=models.CASCADE, related_name="pacientes"
     )
     nome = models.CharField(max_length=100)
-    racaCor = models.CharField(max_length=50)
+    raca_cor = models.CharField(max_length=50)
     sexo = models.CharField(max_length=10, choices=CHOICES_SEXO)
-    dataNascimento = models.DateField()
+    data_nascimento = models.DateField()
     celular = models.CharField(max_length=15)
-    nomeMae = models.CharField(max_length=100)
-    municipioNascimento = models.CharField(max_length=100)
+    email = models.EmailField(blank=True, null=True)
+    nome_mae = models.CharField(max_length=100)
+    municipio_nascimento = models.CharField(max_length=100)
     cpf = models.CharField(max_length=14, unique=True)
+    doc_cpf = models.FileField(upload_to="documentos_paciente/cpf/")
     rg = models.CharField(max_length=13)
-    cartaoSus = models.CharField(max_length=20, unique=True)
-    comprovanteResidencia = models.FileField(upload_to="comprovantes_residencia/")
+    doc_rg = models.FileField(upload_to="documentos_paciente/rg/")
+    cartao_sus = models.CharField(max_length=20, unique=True)
+    doc_cartao_sus = models.FileField(upload_to="documentos_paciente/sus/")
+    comprovante_residencia = models.FileField(upload_to="comprovantes_residencia/")
     observacoes = models.TextField(blank=True)
     gestante = models.BooleanField(default=False)
     alergias = models.TextField(blank=True)
@@ -47,23 +52,23 @@ class Paciente(models.Model):
     end_rua = models.CharField(max_length=100, blank=True, null=True)
     end_numero = models.PositiveIntegerField(blank=True, null=True)
     
+    history = HistoricalRecords()
+    
     @property
     def idade(self):
         hoje = timezone.localdate()
         idade = (
-            hoje.year
-            - self.dataNascimento.year
-            - (
-                (hoje.month, hoje.day)
-                < (self.dataNascimento.month, self.dataNascimento.day)
-            )
+            hoje.year - self.data_nascimento.year - ((hoje.month, hoje.day) < (self.data_nascimento.month, self.data_nascimento.day))
         )
         return idade
     
     @property
-    def municipioNascimento_nome(self):
-        return CHOICES_MUNICIPIOS.get(self.municipioNascimento, self.municipioNascimento)
-    
+    def municipio_nascimento_nome(self):
+        for chave, nome in CHOICES_MUNICIPIOS.items():
+            if chave.endswith(f"_{self.municipio_nascimento}"):
+                return nome
+        return self.municipio_nascimento
+
     @property
     def end_municipio_nome(self):
         # Se não encontrar, tenta encontrar pelo sufixo (caso o banco tenha salvo "2408102")
@@ -114,10 +119,10 @@ class Paciente(models.Model):
 
         idade = (
             hoje.year
-            - self.dataNascimento.year
+            - self.data_nascimento.year
             - (
                 (hoje.month, hoje.day)
-                < (self.dataNascimento.month, self.dataNascimento.day)
+                < (self.data_nascimento.month, self.data_nascimento.day)
             )
         )
 
@@ -174,8 +179,10 @@ class Requisicao(models.Model):
     profissional_solicitante = models.CharField(max_length=100)
     unidade_solicitante = models.CharField(max_length=100)
     observacoes = models.TextField(blank=True, null=True)
-    documentos = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
-  
+    documento = models.FileField(upload_to="documentos_requisicao/", blank=True, null=True)
+    
+    history = HistoricalRecords()
+
     @property
     def profissional_solicitante_nome(self):
         cns = (self.profissional_solicitante or "").split("|")[-1].strip()
@@ -195,4 +202,4 @@ class Requisicao(models.Model):
         return CHOICES_PROCEDIMENTO.get(self.procedimento, self.procedimento)
 
     def __str__(self):
-        return f"Requisição {self.id} - {self.paciente.nome}"
+        return f"{self.paciente.nome}"
