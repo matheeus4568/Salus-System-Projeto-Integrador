@@ -223,5 +223,9 @@ __marimo__/
 # files que são guardados no db
 /comprovantes_residencia
 /documentos_requisicao
+/documentos_paciente
 /media/comprovantes_residencia
 /media/documentos_requisicao
+
+media/*
+!media/.gitkeep
