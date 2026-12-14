@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
@@ -7,45 +8,47 @@ from django.views.generic import (
     DeleteView,
     DetailView,
     ListView,
+    TemplateView,
     UpdateView,
+    View,
 )
 
 from .filters import FiltroPacienteForm, FiltroRequisicaoForm
 from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
 from .models import Paciente, Requisicao, Secretaria
 from .constants import *
+from .relatorios import GRAFICOS, MESES, anos_disponiveis, dados_grafico
 
-class HomeView(LoginRequiredMixin, ListView):
-    modelR = Requisicao
-    modelP = Paciente
+class HomeView(LoginRequiredMixin, TemplateView):
     template_name = "RequisicoesPacientes/home.html"
-    
-    def get_queryset(self):
-            return Requisicao.objects.all()
-        
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        requisicoes = self.object_list
-        pacientes = Paciente.objects.all()
-
+        # Dados iniciais que vão em cada gráfico (o JS atualiza via RelatorioDadosView)
+        graficos = {nome: dados_grafico(nome, self.request.GET) for nome in GRAFICOS}
         context.update(
             {
-                "requisicoes_totais": requisicoes.count(),
-                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
-                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
-                "requisicoes_encerradas": requisicoes.filter(
-                    status="encerrada"
-                ).count(),
-                "requisicoes_canceladas": requisicoes.filter(
-                    status="cancelada"
-                ).count(),
-                "pacientes_totais": pacientes.count(),
+                "pacientes_totais": Paciente.objects.count(),
+                "requisicoes_totais": Requisicao.objects.count(),
+                "graficos": graficos,
+                "anos": anos_disponiveis(),
+                "meses": list(enumerate(MESES, start=1)),
             }
         )
         return context
 
+
+class RelatorioDadosView(LoginRequiredMixin, View):
+    """JSON de um gráfico do painel: /relatorios/dados/<grafico>/?ano=2026&mes=9"""
+
+    def get(self, request, grafico):
+        if grafico not in GRAFICOS:
+            raise Http404("Gráfico inexistente")
+        return JsonResponse(dados_grafico(grafico, request.GET))
+
+
 class FiltroListaMixin:
-    """Aplica um form de filtros (lido do GET) ao queryset e pagina o resultado."""
+    """Aplica um form de filtros ao queryset e pagina o resultado."""
     filtro_form_class = None
     paginate_by = 10
 

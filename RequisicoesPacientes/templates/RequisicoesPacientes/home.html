@@ -1,38 +1,62 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Home{% endblock %}
+{% block title %}Painel{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/clickable_icon.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/info_card.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/table.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/button.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/badges.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+<link rel="stylesheet" href="{% static 'RequisicoesPacientes/css/relatorios.css' %}">
+{% endblock %}
+
+{% block aside %}
+{% include "components/navbar.html" %}
 {% endblock %}
 
 {% block header %}
-{% include "components/header.html" with page_title="Dashboard" title_icon="monitor-img.svg" %}
+{% include "components/header.html" with page_title="Painel" title_icon="monitor-img.svg" %}
 {% endblock %}
 
+{% block breadcrumbs %}{% endblock %}
 
 {% block main %}
-<div class="container direction-row">
+<!-- Relatórios: totais -->
+<div class="container direction-column">
+    <div class="flex direction-row justfy-content-space-between align-items-center">
+        <h2>Relatórios</h2>
+        {% include "components/button.html" with button_size="big" button_hierarchy="primary" button_intent="neutral" button_text="Imprimir relatório" button_icon="icon-printer" properties='type="button" data-imprimir' %}
+    </div>
+    <div class="flex direction-row gap-sm">
+        {% include "components/info_card.html" with card_icon="icon-person" card_title="Total de pacientes" card_value=pacientes_totais width="50%" %}
+        {% include "components/info_card.html" with card_icon="icon-folder" card_title="Total de requisições" card_value=requisicoes_totais width="50%" %}
+    </div>
+</div>
 
+<!-- Procedimentos -->
+<div class="container direction-column">
+    {% include "RequisicoesPacientes/partials/grafico_relatorio.html" with g=graficos.procedimentos altura="280px" %}
+</div>
 
+<!-- Volume -->
+<div class="container direction-column">
+    {% include "RequisicoesPacientes/partials/grafico_relatorio.html" with g=graficos.volume altura="280px" %}
+</div>
 
-    {% include "components/info_card.html" with card_icon="icon-folder" card_title="Requisições Totais" card_value=requisicoes_totais width="30%" %}
-
-    {% include "components/info_card.html" with card_icon="icon-circle" bg_color='var(--pendente-bg)' fg_color='var(--pendente-fg)' card_title="Pendentes"  card_value=requisicoes_pendentes width="22.5%" %}
-
-    {% include "components/info_card.html" with card_icon="icon-sparkle" bg_color='var(--marcada-bg)' fg_color='var(--marcada-fg)' card_title="Marcadas" card_value=requisicoes_marcadas width="22.5%" %}
-
-    {% include "components/info_card.html" with card_icon="icon-check" bg_color='var(--encerrada-bg)' fg_color='var(--encerrada-fg)' card_title="Encerradas" card_value=requisicoes_encerradas width="22.5%" %}
-
-    {% include "components/info_card.html" with card_icon="icon-x" bg_color='var(--cancelada-bg)' fg_color='var(--cancelada-fg)' card_title="Canceladas" card_value=requisicoes_canceladas width="22.5%" %}
-
-    
+<!-- Prioridade e status -->
+<div class="relatorio-linha">
+    <div class="container direction-column">
+        {% include "RequisicoesPacientes/partials/grafico_relatorio.html" with g=graficos.prioridade altura="260px" %}
+    </div>
+    <div class="container direction-column">
+        {% include "RequisicoesPacientes/partials/grafico_relatorio.html" with g=graficos.status altura="260px" %}
+    </div>
 </div>
 {% endblock %}
 
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="{% static 'RequisicoesPacientes/js/relatorios.js' %}"></script>
+{% endblock %}

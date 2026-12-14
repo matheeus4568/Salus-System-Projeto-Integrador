@@ -3,13 +3,13 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
-from RequisicoesPacientes.constants import CHOICES_BAIRROS, CHOICES_ESTADOS
 from . import views
 
 app_name = "RequisicoesPacientes"
 urlpatterns = [
     # Requisições 
     path("", views.HomeView.as_view(), name="home"),
+    path("relatorios/dados/<str:grafico>/", views.RelatorioDadosView.as_view(), name="relatorioDados"),
     path("requisicoes/", views.RequisicaoListaView.as_view(), name="requisicoes"),
     path("requisicoes/criar/", views.RequisicaoCriarView.as_view(), name="requisicaoCriar"),
     path("requisicoes/<int:requisicaoId>/", views.RequisicaoDetalhesView.as_view(), name="requisicao"),

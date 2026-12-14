@@ -1,0 +1,43 @@
+<!-- Card de gráfico do painel de relatórios -->
+<!-- g: dict de relatorios.dados_grafico (nome, titulo, ano, mes, labels, valores...) -->
+<!-- anos / meses: opções dos selects -->
+<!-- altura: altura da área do gráfico (ex.: "260px") -->
+
+<div class="relatorio-grafico" data-grafico="{{ g.nome }}"
+     data-url="{% url 'RequisicoesPacientes:relatorioDados' g.nome %}">
+    <div class="container-filter-top">
+        <div class="relatorio-filtros">
+            <div class="field-wrapper">
+                <label class="field-label txt-md" for="ano-{{ g.nome }}">Ano</label>
+                <div class="field-container">
+                    <select id="ano-{{ g.nome }}" name="ano" data-filtro>
+                        {% for ano in anos %}
+                            <option value="{{ ano }}" {% if ano == g.ano %}selected{% endif %}>{{ ano }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="field-wrapper">
+                <label class="field-label txt-md" for="mes-{{ g.nome }}">Mês</label>
+                <div class="field-container">
+                    <select id="mes-{{ g.nome }}" name="mes" data-filtro>
+                        <option value="" {% if not g.mes %}selected{% endif %}>Todos</option>
+                        {% for numero, nome in meses %}
+                            <option value="{{ numero }}" {% if numero == g.mes %}selected{% endif %}>{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-filter-bottom relatorio-corpo">
+        <h3 class="relatorio-titulo txt-lg" data-titulo>{{ g.titulo }}</h3>
+        <div class="relatorio-canvas" style="height: {{ altura|default:'260px' }};">
+            <canvas aria-label="{{ g.titulo }}" role="img"></canvas>
+            <p class="relatorio-vazio txt-md" data-vazio hidden>Nenhuma requisição recebida neste período.</p>
+        </div>
+    </div>
+
+    {{ g|json_script }}
+</div>

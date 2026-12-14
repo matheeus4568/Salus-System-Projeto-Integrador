@@ -1,0 +1,119 @@
+/* Painel de relatórios (home.html + partials/grafico_relatorio.html) */
+
+.relatorio-grafico {
+    width: 100%;
+}
+
+.relatorio-filtros {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.relatorio-filtros .field-wrapper {
+    width: 170px;
+}
+
+.relatorio-filtros .field-container {
+    height: 44px;
+}
+
+.relatorio-filtros select {
+    cursor: pointer;
+}
+
+.relatorio-corpo {
+    padding: var(--spacing-md);
+    gap: var(--spacing-md);
+}
+
+.relatorio-titulo {
+    text-align: center;
+    font-weight: var(--fw-medium);
+}
+
+.relatorio-canvas {
+    position: relative;
+    width: 100%;
+}
+
+.relatorio-vazio {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mid-gray);
+    background-color: var(--white);
+}
+
+.relatorio-vazio[hidden] {
+    display: none;
+}
+
+/* Enquanto o fetch de um gráfico está em andamento */
+.relatorio-grafico.is-carregando .relatorio-canvas {
+    opacity: 0.5;
+    transition: opacity 0.2s;
+}
+
+/* Prioridade + status lado a lado */
+.relatorio-linha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-lg);
+}
+
+@media (max-width: 1000px) {
+    .relatorio-linha {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- Impressão ("Imprimir relatório") ---------- */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    body {
+        display: block !important;
+        background: var(--white) !important;
+    }
+
+    aside,
+    header,
+    [data-imprimir] {
+        display: none !important;
+    }
+
+    main {
+        padding: 0 !important;
+        gap: var(--spacing-md) !important;
+    }
+
+    .container {
+        box-shadow: none !important;
+        border: 1px solid var(--light-gray);
+        break-inside: avoid;
+    }
+
+    /* No papel, os selects não fazem sentido: o título já diz o período */
+    .relatorio-grafico .container-filter-top {
+        display: none !important;
+    }
+
+    .relatorio-corpo {
+        border-radius: var(--border-radius-md) !important;
+    }
+
+    .relatorio-linha {
+        grid-template-columns: 1fr 1fr;
+        break-inside: avoid;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
