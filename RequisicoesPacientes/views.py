@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404, JsonResponse
+from django.http import Http404, JsonResponse, HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
@@ -17,7 +17,10 @@ from .filters import FiltroPacienteForm, FiltroRequisicaoForm
 from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
 from .models import Paciente, Requisicao, Secretaria
 from .constants import *
-from .relatorios import GRAFICOS, MESES, anos_disponiveis, dados_grafico
+from .relatorio_pdf import gerar_relatorio_pdf
+from .relatorios import GRAFICOS, MESES, anos_disponiveis, dados_grafico, dados_relatorio, ler_periodo
+
+
 
 class HomeView(LoginRequiredMixin, TemplateView):
     template_name = "RequisicoesPacientes/home.html"
@@ -46,6 +49,17 @@ class RelatorioDadosView(LoginRequiredMixin, View):
             raise Http404("Gráfico inexistente")
         return JsonResponse(dados_grafico(grafico, request.GET))
 
+class RelatorioPdfView(LoginRequiredMixin, View):
+    """Relatório do período em PDF: /relatorios/pdf/?ano=2026&mes=9 (mes vazio = ano todo)."""
+
+    def get(self, request):
+        ano, mes = ler_periodo(request.GET)
+        pdf = gerar_relatorio_pdf(dados_relatorio(ano, mes), request.user)
+
+        nome = f"relatorio-requisicoes-{ano}" + (f"-{mes:02d}" if mes else "") + ".pdf"
+        resposta = HttpResponse(pdf, content_type="application/pdf")
+        resposta["Content-Disposition"] = f'inline; filename="{nome}"'
+        return resposta
 
 class FiltroListaMixin:
     """Aplica um form de filtros ao queryset e pagina o resultado."""

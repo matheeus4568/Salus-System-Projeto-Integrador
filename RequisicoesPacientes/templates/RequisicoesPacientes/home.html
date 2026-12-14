@@ -27,8 +27,41 @@
 <div class="container direction-column">
     <div class="flex direction-row justfy-content-space-between align-items-center">
         <h2>Relatórios</h2>
-        {% include "components/button.html" with button_size="big" button_hierarchy="primary" button_intent="neutral" button_text="Imprimir relatório" button_icon="icon-printer" properties='type="button" data-imprimir' %}
+        {% include "components/button.html" with button_size="big" button_hierarchy="primary" button_intent="neutral" button_text="Imprimir relatório" button_icon="icon-printer" properties='type="button" data-abrir-relatorio' %}
     </div>
+    <!-- modal de geração de relatório -->
+    <dialog class="relatorio-dialog" data-dialog-relatorio>
+        <form method="get" action="{% url 'RequisicoesPacientes:relatorioPdf' %}" target="_blank" class="flex direction-column gap-md">
+            <h3 class="txt-lg">Gerar relatório em PDF</h3>
+            <div class="relatorio-filtros">
+                <div class="field-wrapper">
+                    <label class="field-label txt-md" for="pdf-ano">Ano</label>
+                    <div class="field-container">
+                        <select id="pdf-ano" name="ano">
+                            {% for ano in anos %}
+                                <option value="{{ ano }}" {% if ano == graficos.procedimentos.ano %}selected{% endif %}>{{ ano }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="field-wrapper">
+                    <label class="field-label txt-md" for="pdf-mes">Mês</label>
+                    <div class="field-container">
+                        <select id="pdf-mes" name="mes">
+                            <option value="">Ano todo</option>
+                            {% for numero, nome in meses %}
+                                <option value="{{ numero }}" {% if numero == graficos.procedimentos.mes %}selected{% endif %}>{{ nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="flex direction-row gap-sm relatorio-dialog-acoes">
+                {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Cancelar" properties='type="button" data-fechar-relatorio' %}
+                {% include "components/button.html" with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text="Gerar PDF" button_icon="icon-download" properties='type="submit"' %}
+            </div>
+        </form>
+    </dialog>
     <div class="flex direction-row gap-sm">
         {% include "components/info_card.html" with card_icon="icon-person" card_title="Total de pacientes" card_value=pacientes_totais width="50%" %}
         {% include "components/info_card.html" with card_icon="icon-folder" card_title="Total de requisições" card_value=requisicoes_totais width="50%" %}

@@ -10,6 +10,7 @@ urlpatterns = [
     # Requisições 
     path("", views.HomeView.as_view(), name="home"),
     path("relatorios/dados/<str:grafico>/", views.RelatorioDadosView.as_view(), name="relatorioDados"),
+    path("relatorios/pdf/", views.RelatorioPdfView.as_view(), name="relatorioPdf"),
     path("requisicoes/", views.RequisicaoListaView.as_view(), name="requisicoes"),
     path("requisicoes/criar/", views.RequisicaoCriarView.as_view(), name="requisicaoCriar"),
     path("requisicoes/<int:requisicaoId>/", views.RequisicaoDetalhesView.as_view(), name="requisicao"),

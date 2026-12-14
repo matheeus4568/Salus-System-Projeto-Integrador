@@ -1,5 +1,6 @@
 // Painel de relatórios: desenha os gráficos usando o Chart.js e atualiza cada um quando o Ano ou Mês dele muda lançando um GET em RelatorioDadosView, que devolve JSON.
 document.addEventListener("DOMContentLoaded", () => {
+    configurarDialogRelatorio();
     if (typeof Chart === "undefined") {
         console.error("Chart.js não carregou; os gráficos não serão exibidos.");
         return;
@@ -12,7 +13,6 @@ document.addEventListener("DOMContentLoaded", () => {
     Chart.defaults.font.family = estilo.getPropertyValue("--system-font").trim() || "Inter, sans-serif";
     Chart.defaults.color = corTexto;
 
-    const graficos = [];
 
     // Corta nomes longos de procedimento no eixo 
     const encurtar = (texto, max = 17) => (texto.length > max ? texto.slice(0, max - 1) + "…" : texto);
@@ -97,7 +97,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".relatorio-grafico").forEach((card) => {
         const inicial = JSON.parse(card.querySelector('script[type="application/json"]').textContent);
         mostrar(card, inicial);
-        graficos.push(card);
 
         let requisicaoAtual = null;
         card.querySelectorAll("select[data-filtro]").forEach((select) => {
@@ -127,11 +126,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Imprimir: redimensiona os gráficos para o papel e volta depois
-    const redimensionar = () => graficos.forEach((card) => card.grafico && card.grafico.resize());
-    window.addEventListener("beforeprint", redimensionar);
-    window.addEventListener("afterprint", redimensionar);
-    document.querySelectorAll("[data-imprimir]").forEach((botao) => {
-        botao.addEventListener("click", () => window.print());
-    });
 });
+
+
+function configurarDialogRelatorio() {
+    const dialog = document.querySelector("[data-dialog-relatorio]");
+    if (!dialog) return;
+    document.querySelectorAll("[data-abrir-relatorio]").forEach((botao) => {
+        botao.addEventListener("click", () => dialog.showModal());
+    });
+    dialog.querySelector("[data-fechar-relatorio]").addEventListener("click", () => dialog.close());
+    dialog.querySelector("form").addEventListener("submit", () => dialog.close());
+    dialog.addEventListener("click", (evento) => {
+        if (evento.target === dialog) dialog.close();
+    });
+}

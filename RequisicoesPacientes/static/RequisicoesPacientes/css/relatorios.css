@@ -69,51 +69,14 @@
     }
 }
 
-/* ---------- Impressão ("Imprimir relatório") ---------- */
-@media print {
-    @page {
-        size: A4 portrait;
-        margin: 12mm;
-    }
-
-    body {
-        display: block !important;
-        background: var(--white) !important;
-    }
-
-    aside,
-    header,
-    [data-imprimir] {
-        display: none !important;
-    }
-
-    main {
-        padding: 0 !important;
-        gap: var(--spacing-md) !important;
-    }
-
-    .container {
-        box-shadow: none !important;
-        border: 1px solid var(--light-gray);
-        break-inside: avoid;
-    }
-
-    /* No papel, os selects não fazem sentido: o título já diz o período */
-    .relatorio-grafico .container-filter-top {
-        display: none !important;
-    }
-
-    .relatorio-corpo {
-        border-radius: var(--border-radius-md) !important;
-    }
-
-    .relatorio-linha {
-        grid-template-columns: 1fr 1fr;
-        break-inside: avoid;
-    }
-
-    * {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
+.relatorio-dialog {
+    margin: auto;
+    border: none;
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-lg);
+    width: min(92vw, 440px);
+    box-shadow: 0 8px 30px var(--op-20);
 }
+.relatorio-dialog::backdrop { background-color: var(--op-20); }
+.relatorio-dialog .field-wrapper { width: 100%; }
+.relatorio-dialog-acoes { justify-content: flex-end; }

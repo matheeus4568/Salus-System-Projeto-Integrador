@@ -5,13 +5,16 @@ pronto para o Chart.js. `mes=None` significa "Todos" os meses do ano.
 Todos os gráficos usam a data de recebimento da requisição.
 """
 import calendar
+from collections import Counter
+from datetime import date
 
-from django.db.models import Count
+from django.db.models import Count, Case, Q, When
+
 from django.db.models.functions import ExtractDay, ExtractMonth, ExtractYear
 from django.utils import timezone
 
 from .constants import CHOICES_PRIORIDADE, CHOICES_PROCEDIMENTO, CHOICES_STATUS
-from .models import Requisicao
+from .models import Requisicao, Paciente
 
 MESES = [
     "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -177,3 +180,124 @@ def dados_grafico(nome, params=None):
     dados = funcao(Requisicao.objects.all(), ano, mes)
     dados.update({"nome": nome, "ano": ano, "mes": mes})
     return dados
+
+
+# ---------------------------------------------------------------------------
+# Relatório PDF
+# ---------------------------------------------------------------------------
+ 
+def limites_periodo(ano, mes):
+    """(início, fim) inclusivos do período."""
+    if mes:
+        return date(ano, mes, 1), date(ano, mes, calendar.monthrange(ano, mes)[1])
+    return date(ano, 1, 1), date(ano, 12, 31)
+ 
+ 
+def periodo_anterior(ano, mes):
+    if mes:
+        return (ano - 1, 12) if mes == 1 else (ano, mes - 1)
+    return ano - 1, None
+ 
+ 
+def texto_periodo_titulo(ano, mes):
+    return f"{MESES[mes - 1]} de {ano}" if mes else f"Ano de {ano}"
+ 
+ 
+def dados_relatorio(ano, mes, limite_procedimentos=15, limite_pendentes=20):
+    base = Requisicao.objects.all()
+    qs = periodo(base, ano, mes)
+    inicio, fim = limites_periodo(ano, mes)
+ 
+    total = qs.count()
+    por_status = dict(qs.values_list("status").annotate(n=Count("id")))
+    por_prioridade = dict(qs.values_list("prioridade").annotate(n=Count("id")))
+ 
+    # Comparação com o período anterior 
+    ano_ant, mes_ant = periodo_anterior(ano, mes)
+    total_anterior = periodo(base, ano_ant, mes_ant).count()
+    variacao = None
+    if total_anterior:
+        variacao = round((total - total_anterior) / total_anterior * 100, 1)
+ 
+    # Tempo entre o recebimento e a data marcada
+    esperas = [
+        (marcada - recebida).days
+        for recebida, marcada in qs.filter(data_marcada__isnull=False).values_list(
+            "data_recebimento", "data_marcada"
+        )
+        if marcada >= recebida
+    ]
+    espera_media = round(sum(esperas) / len(esperas), 1) if esperas else None
+ 
+    # Procedimentos: ranking com quantidade e urgências
+    ranking = list(
+        qs.values("procedimento")
+        .annotate(total=Count("id"), urgencias=Count("id", filter=Q(prioridade="urgencia")))
+        .order_by("-total", "procedimento")
+    )
+    procedimentos = [
+        {
+            "codigo": r["procedimento"],
+            "nome": CHOICES_PROCEDIMENTO.get(r["procedimento"], r["procedimento"]),
+            "total": r["total"],
+            "urgencias": r["urgencias"],
+        }
+        for r in ranking[:limite_procedimentos]
+    ]
+    resto = ranking[limite_procedimentos:]
+    outros = None
+    if resto:
+        outros = {
+            "quantidade": len(resto),
+            "total": sum(r["total"] for r in resto),
+            "urgencias": sum(r["urgencias"] for r in resto),
+        }
+ 
+    hoje = timezone.localdate()
+    pendentes_qs = qs.filter(status="pendente")
+    pendentes = [
+        {
+            "recebida": r.data_recebimento,
+            "dias": (hoje - r.data_recebimento).days,
+            "paciente": r.paciente.nome,
+            "procedimento": r.procedimento_nome,
+            "prioridade": r.get_prioridade_display(),
+            "urgente": r.prioridade == "urgencia",
+        }
+        for r in pendentes_qs.select_related("paciente")
+        .annotate(ordem_urgencia=Case(When(prioridade="urgencia", then=0), default=1))
+        .order_by("ordem_urgencia", "data_recebimento", "id")[:limite_pendentes]
+    ]
+ 
+    # Perfil dos pacientes com requisição no período
+    pacientes = Paciente.objects.filter(requisicoes__in=qs).distinct()
+    especificidades = Counter()
+    for lista in pacientes.values_list("especificidades", flat=True):
+        especificidades.update(set(lista or []))
+ 
+    return {
+        "ano": ano,
+        "mes": mes,
+        "periodo": texto_periodo_titulo(ano, mes),
+        "periodo_anterior": texto_periodo_titulo(ano_ant, mes_ant),
+        "inicio": inicio,
+        "fim": fim,
+        "total": total,
+        "total_anterior": total_anterior,
+        "variacao": variacao,
+        "por_status": [(CHOICES_STATUS[k], por_status.get(k, 0), CORES_STATUS[k]) for k in CHOICES_STATUS],
+        "por_prioridade": [
+            (CHOICES_PRIORIDADE[k], por_prioridade.get(k, 0), CORES_PRIORIDADE[k]) for k in CHOICES_PRIORIDADE
+        ],
+        "pendentes_total": pendentes_qs.count(),
+        "urgencias_pendentes": pendentes_qs.filter(prioridade="urgencia").count(),
+        "espera_media": espera_media,
+        "esperas_contadas": len(esperas),
+        "pacientes_total": pacientes.count(),
+        "especificidades": especificidades,
+        "procedimentos": procedimentos,
+        "outros": outros,
+        "volume": grafico_volume(base, ano, mes),
+        "pendentes": pendentes,
+    }
+ 
