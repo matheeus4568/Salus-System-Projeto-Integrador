@@ -31,7 +31,7 @@ class PacienteForm(IndicadorMixin, forms.ModelForm):
         label="Sexo",
     )
     
-    racaCor = forms.ChoiceField(
+    raca_cor = forms.ChoiceField(
         choices=CHOICES_RAÇA_COR.items(),
         widget=TomSelect,
         label="Raça/cor",
