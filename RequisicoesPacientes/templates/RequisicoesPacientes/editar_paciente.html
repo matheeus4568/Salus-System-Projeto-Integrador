@@ -114,13 +114,14 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ form.get_initial_tomselect_data|json_script:"tomselect-initial-data" }}
 <script src="{% static 'js/components/field.js' %}"></script>
 <script src="{% static 'js/components/tags_field.js' %}"></script>
 <script src="{% static 'RequisicoesPacientes/js/paciente_form.js' %}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         // Pega os dados iniciais preparados pelo Django (ID e Label)
-        const initialData = {{ form.get_initial_tomselect_data|safe }};
+        const initialData = JSON.parse(document.getElementById("tomselect-initial-data").textContent);
         
         function setTomSelectValue(fieldId, data) {
             const el = document.getElementById(fieldId);
@@ -129,7 +130,6 @@
             const ts = el.tomselect;
             
             // Se data for um objeto {value, label}, adicionamos a opção manualmente
-            // para garantir que o label correto apareça, mesmo que o AJAX não tenha carregado ainda.
             if (data && typeof data === 'object' && data.value && data.label) {
                 // Adiciona a opção com o label correto (se não existir)
                 if (!ts.options[data.value]) {

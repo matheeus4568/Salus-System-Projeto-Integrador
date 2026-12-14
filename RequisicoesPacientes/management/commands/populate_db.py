@@ -1,4 +1,5 @@
 import random
+import unicodedata
 from datetime import date, timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -13,6 +14,9 @@ from RequisicoesPacientes.constants import (
     CHOICES_PRIORIDADE,
     CHOICES_STATUS,
     CHOICES_MUNICIPIOS,
+    CHOICES_BAIRROS,
+    CHOICES_ALERGIAS,
+    CHOICES_DEFICIENCIAS,
     PROFISSIONAIS_AUTORIZADOS,
     UNIDADES_RN,
 )
@@ -80,6 +84,9 @@ class Command(BaseCommand):
                 digito = 11 - (soma % 11)
                 base.append(0 if digito >= 10 else digito)
             return f"{base[0]}{base[1]}{base[2]}.{base[3]}{base[4]}{base[5]}.{base[6]}{base[7]}{base[8]}-{base[9]}{base[10]}"
+
+        def sem_acentos(texto):
+            return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
 
         def gerar_cartao_sus():
             import random
@@ -156,7 +163,18 @@ class Command(BaseCommand):
             "Barbosa",
         ]
 
-        municipios = list(CHOICES_MUNICIPIOS.values())
+        # Endereço no MESMO formato que o PacienteForm salva, senão os campos
+        # com Tom Select não encontram o valor ao editar:
+        #   município -> código IBGE ("RN_2408102" -> "2408102")
+        #   bairro    -> final da chave ("RN_2408102_ponta_negra" -> "ponta_negra")
+        municipios_rn = [chave for chave in CHOICES_MUNICIPIOS if chave.startswith("RN_")]
+        bairros_por_municipio = {}
+        for chave in CHOICES_BAIRROS:
+            uf, ibge, slug = chave.split("_", 2)
+            bairros_por_municipio.setdefault(f"{uf}_{ibge}", []).append(slug)
+        municipios_com_bairro = [m for m in municipios_rn if m in bairros_por_municipio]
+        alergias_choices = list(CHOICES_ALERGIAS.keys())
+        deficiencias_choices = list(CHOICES_DEFICIENCIAS.keys())
         cids = list(CHOICES_CID.keys())
         procedimentos = list(CHOICES_PROCEDIMENTO.keys())
         prioridades = list(CHOICES_PRIORIDADE.keys())
@@ -174,6 +192,9 @@ class Command(BaseCommand):
                 days=random.randint(365 * 18, 365 * 80)
             )
 
+            mun_nascimento = random.choice(municipios_rn)
+            mun_endereco = random.choice(municipios_com_bairro)
+
             paciente = Paciente.objects.create(
                 secretaria=secretaria,
                 nome=nome,
@@ -181,9 +202,10 @@ class Command(BaseCommand):
                 sexo=random.choice(list(CHOICES_SEXO.keys())),
                 data_nascimento=data_nasc,
                 celular=f"(84) 9{random.randint(1000, 9999)}-{random.randint(1000, 9999)}",
-                email=f"{nome.lower().replace(' ', '.')}@email.com",
+                # Sem acentos: o validador de e-mail recusa "letícia.silva@..."
+                email=f"{sem_acentos(nome).lower().replace(' ', '.')}{i}@email.com",
                 nome_mae=f"{random.choice(nomes)} {random.choice(sobrenomes)}",
-                municipio_nascimento=random.choice(municipios),
+                municipio_nascimento=mun_nascimento.split("_", 1)[1],
                 cpf=cpf,
                 doc_cpf="documentos_paciente/cpf/exemplo.pdf",
                 rg=f"{random.randint(1000000, 9999999)}",
@@ -193,12 +215,19 @@ class Command(BaseCommand):
                 comprovante_residencia="comprovantes_residencia/exemplo.pdf",
                 observacoes="Paciente de teste gerado automaticamente.",
                 gestante=random.choice([True, False]),
-                alergias="Poeira, Látex" if random.random() > 0.7 else "",
+                # Chaves de CHOICES_ALERGIAS separadas por ", " (como o form salva)
+                alergias=(
+                    ", ".join(random.sample(alergias_choices, k=random.randint(1, 2)))
+                    if random.random() > 0.7 else ""
+                ),
                 oncologico=random.choice([True, False]),
-                deficiencias=["visual"] if random.random() > 0.8 else [],
+                # Lista de chaves de CHOICES_DEFICIENCIAS
+                deficiencias=(
+                    random.sample(deficiencias_choices, k=1) if random.random() > 0.8 else []
+                ),
                 end_estado="RN",
-                end_municipio="Natal",
-                end_bairro="Centro",
+                end_municipio=mun_endereco.split("_", 1)[1],
+                end_bairro=random.choice(bairros_por_municipio[mun_endereco]),
                 end_rua="Rua das Flores",
                 end_numero=random.randint(1, 500),
             )

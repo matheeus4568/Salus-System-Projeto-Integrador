@@ -77,11 +77,12 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ form.get_initial_tomselect_data|json_script:"tomselect-initial-data" }}
 <script src="{% static 'js/components/field.js' %}"></script>
 <script src="{% static 'RequisicoesPacientes/js/requisicao_form.js' %}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        const initialData = {{ form.get_initial_tomselect_data|safe }};
+        const initialData = JSON.parse(document.getElementById("tomselect-initial-data").textContent);
         
         function setTomSelectValue(fieldId, data) {
             const el = document.getElementById(fieldId);
@@ -116,7 +117,6 @@
                     }
                     
                     // Substitui o conteúdo interno do display do TomSelect
-                    // Nota: O TomSelect usa uma div com classe `.ts-control` ou o próprio input para exibir o item
                     const displayItem = el.nextElementSibling?.querySelector('.item') || el.parentElement.querySelector('.item');
                     
                     if (displayItem) {

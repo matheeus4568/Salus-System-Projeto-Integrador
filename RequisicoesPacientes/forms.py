@@ -22,6 +22,40 @@ class TagsField(TomSelectMultipleChoiceField):
     
 
 
+# ---------------------------------------------------------------------------
+# Endereço: no banco ficam só partes da chave dos choices
+#   CHOICES_MUNICIPIOS: "RN_2408102"             -> salvo "2408102" (código IBGE)
+#   CHOICES_BAIRROS:    "RN_2408102_ponta_negra" -> salvo "ponta_negra"
+# As funções abaixo fazem a conversão nos dois sentidos.
+# ---------------------------------------------------------------------------
+
+def chave_municipio(codigo_ibge, uf=None):
+    """'2408102' -> 'RN_2408102' (procura em todos os estados se a UF não vier)."""
+    if not codigo_ibge:
+        return None
+    if uf and f"{uf}_{codigo_ibge}" in CHOICES_MUNICIPIOS:
+        return f"{uf}_{codigo_ibge}"
+    for chave in CHOICES_MUNICIPIOS:
+        if chave.split("_", 1)[1] == str(codigo_ibge):
+            return chave
+    return None
+
+
+def chave_bairro(chave_mun, slug):
+    """('RN_2408102', 'ponta_negra') -> 'RN_2408102_ponta_negra'."""
+    if not chave_mun or not slug:
+        return None
+    chave = f"{chave_mun}_{slug}"
+    return chave if chave in CHOICES_BAIRROS else None
+
+
+def _opcao(chave, choices):
+    """{'value', 'label'} para o Tom Select, ou None se a chave não existir."""
+    if not chave:
+        return None
+    return {"value": chave, "label": choices.get(chave, chave)}
+
+
 class PacienteForm(IndicadorMixin, forms.ModelForm):
     indicador_modo = 'optional'
     
@@ -231,30 +265,25 @@ class PacienteForm(IndicadorMixin, forms.ModelForm):
         if not self.instance or not self.instance.pk:
             return data
 
-        # Para município de nascimento
-        if self.instance.municipio_nascimento:
-            valor = f"RN_{self.instance.municipio_nascimento}"
-            label = CHOICES_MUNICIPIOS.get(valor, valor) # Pega o nome do dicionário
-            data['id_municipio_nascimento'] = {'value': valor, 'label': label}
-            
-        # Para estado
-        if self.instance.end_estado:
-            valor = self.instance.end_estado
-            label = CHOICES_ESTADOS.get(valor, valor)
-            data['id_end_estado'] = {'value': valor, 'label': label}
+        # Município de nascimento (o estado de nascimento não é salvo: procura em todos)
+        opcao = _opcao(chave_municipio(self.instance.municipio_nascimento), CHOICES_MUNICIPIOS)
+        if opcao:
+            data['id_municipio_nascimento'] = opcao
 
-        # Para município
-        if self.instance.end_municipio:
-            valor = f"RN_{self.instance.end_municipio}"
-            label = CHOICES_MUNICIPIOS.get(valor, valor)
-            data['id_end_municipio'] = {'value': valor, 'label': label}
-            
-        # Para bairro
-        if self.instance.end_bairro:
-            valor = f"RN_{self.instance.end_municipio}_{self.instance.end_bairro}"
-            label = CHOICES_BAIRROS.get(valor, valor)
-            data['id_end_bairro'] = {'value': valor, 'label': label}
-            
+        # Endereço: estado -> município -> bairro
+        uf = self.instance.end_estado
+        if uf:
+            data['id_end_estado'] = {'value': uf, 'label': CHOICES_ESTADOS.get(uf, uf)}
+
+        chave_mun = chave_municipio(self.instance.end_municipio, uf)
+        opcao = _opcao(chave_mun, CHOICES_MUNICIPIOS)
+        if opcao:
+            data['id_end_municipio'] = opcao
+
+        opcao = _opcao(chave_bairro(chave_mun, self.instance.end_bairro), CHOICES_BAIRROS)
+        if opcao:
+            data['id_end_bairro'] = opcao
+
         # Para alergias (múltiplo)
         if self.instance.alergias:
             valores = [a.strip() for a in self.instance.alergias.split(',')]
@@ -293,10 +322,8 @@ class PacienteForm(IndicadorMixin, forms.ModelForm):
 
     def clean_end_bairro(self):
         valor = self.cleaned_data.get('end_bairro')
-        # Remove o prefixo do município (ex: "RN_2408102_centro" -> "centro")
-        if valor and "_" in valor:
-            # Pega tudo depois do último underline
-            return valor.rsplit("_", 1)[1]
+        if valor and valor.count("_") >= 2:
+            return valor.split("_", 2)[2]
         return valor
     
     def clean_alergias(self):
