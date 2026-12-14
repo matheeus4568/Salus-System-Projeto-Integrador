@@ -516,7 +516,7 @@ def secretaria (request):
     elif ordenar == 'estado':
         requisicao = requisicao.order_by('estado')
 
-    return render(request, 'requisicoesPacientes/secretaria.html', {
+    return render(request, 'RequisicoesPacientes/secretaria.html', {
         'secretaria': secretaria_atual,
         'requisicao': requisicao,
         'requisicoes_totais': requisicoes_totais,
