@@ -12,10 +12,20 @@
             <td style="width: 20%;">{{ item.cpf }}</td>
             <td style="width: 20%;">{{ item.cartao_sus }}</td>
             <td style="width: 10%;">
-                <form method="POST" action="{% url 'RequisicoesPacientes:pacienteRestaurar' item.id %}" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja restaurar este paciente?');">
-                    {% csrf_token %}
-                    {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Restaurar" properties='type="submit"' %}
-                </form>
+                <a
+                    href="#"
+                    data-confirmar-modal
+                    data-url="{% url 'RequisicoesPacientes:pacienteRestaurar' item.id %}"
+                    data-titulo="Restaurar Paciente"
+                    data-mensagem="Restaurar paciente {{ item.nome }}?"
+                    data-submensagem="Todas as requisições relacionadas a esse paciente também serão restauradas."
+                    data-ilustracao="{% static 'images/state/PacienteRestore.svg' %}"
+                    data-acao="Restaurar"
+                    data-tipo="neutral"
+                    onclick="return false;"
+                >
+                    {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Restaurar" %}
+                </a>
             </td>
         </tr>
     {% endfor %}

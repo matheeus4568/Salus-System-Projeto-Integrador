@@ -215,7 +215,7 @@ class RequisicaoRestaurarView(LoginRequiredMixin, View):
         if not requisicao.paciente.is_active:
             messages.error(
                 request, 
-                f"Não é possível restaurar a requisição. O paciente '{requisicao.paciente.nome}' está excluído. Restaure o paciente primeiro."
+                f"Não é possível restaurar a requisição. Restaure o paciente '{requisicao.paciente.nome}'."
             )
             return redirect("RequisicoesPacientes:requisicoesExcluidas")
         

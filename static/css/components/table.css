@@ -10,8 +10,8 @@
 .table-header th {
     padding: var(--spacing-sm);
     text-align: left;
-    font-weight: var(--fw-semibold);
-    color: var(--dark-gray);
+    font-weight: var(--fw-medium);
+    color: var(--black);
 }
 
 .table th,
