@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% load text_filters %}
-{% block title %}Requisições Excluídos{% endblock %}
+{% block title %}Pacientes Excluídos{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{% static 'css/components/button.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/badges.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
 {% endblock %}
 
 {% block aside %}
@@ -23,9 +24,9 @@
 
 
 {% block main %}
-<div class="container direction-column">
-    {% include "components/info_card.html" with card_icon="icon-folder-x" card_title="Pacientes Excluídos" card_value=pacientes_excluidos_qnt %}
-    <div class="flex direction-row gap-sm">
+<div class="container direction-column gap-sm padding-lg">
+    {% include "components/info_card.html" with card_icon="icon-person-x" fg_color='var(--black)' card_title="Total de pacientes excluídos" card_value=pacientes_excluidos_qnt %}
+    <div class="flex direction-row gap-sm sub-info">
         {% include 'components/icon.html' with icon="icon-information" %}<p class="txt-md">Após excluídos, pacientes ficam armazenadas aqui por 30 dias, então são excluídas.  </p>
     </div>
 </div>
@@ -56,10 +57,15 @@
             
             {% include "components/tables/excluded_patients_table.html" with list_columns=lista_colunas list_items=pacientes_excluidos %}
         </div>
+
+        <div class="flex direction-row align-items-center">
+            {% include "components/pagination.html" %}
+        </div>
     </div>
 </div>
 
 {% endblock %}
 {% block extra_js %}
     <script src="{% static 'js/filters.js' %}"></script>
+    <script src="{% static 'js/pagination.js' %}"></script>
 {% endblock %}

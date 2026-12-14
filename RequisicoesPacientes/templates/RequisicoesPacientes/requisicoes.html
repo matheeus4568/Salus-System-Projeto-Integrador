@@ -25,11 +25,11 @@
 {% endblock %}
 
 {% block main %}
-<div class="container direction-row">
+<div class="container direction-row padding-lg gap-sm">
 
 
 
-    {% include "components/info_card.html" with card_icon="icon-folder" card_title="Requisições Totais" card_value=requisicoes_totais width="30%" %}
+    {% include "components/info_card.html" with card_icon="icon-folder" fg_color='var(--black)' card_title="Requisições Totais" card_value=requisicoes_totais width="25%" %}
 
     {% include "components/info_card.html" with card_icon="icon-circle" bg_color='var(--pendente-bg)' fg_color='var(--pendente-fg)' card_title="Pendentes"  card_value=requisicoes_pendentes width="22.5%" %}
 
@@ -46,7 +46,6 @@
 <<<<<<< HEAD
         <h2>Tabela de requisições ({{ paginator.count }})</h2>
 =======
-        <h2>Tabela de requisições</h2>
 >>>>>>> f9c5dda (feature: restauração de pacientes e requisições feita)
 
         <a href="{% url 'RequisicoesPacientes:requisicaoCriar' %}">
@@ -65,7 +64,9 @@
             {% include "components/tables/requisition_table.html" with list_columns=lista_colunas list_items=requisicoes %}
         </div>
 <<<<<<< HEAD
-        {% include "components/pagination.html" with page_obj=page_obj %}
+       <div class="flex direction-row align-items-center">
+            {% include "components/pagination.html" %}
+        </div>
 =======
 
         <div class="flex direction-row gap-sm justify-content-end align-items-center">
@@ -80,4 +81,5 @@
 {% endblock %}
 {% block extra_js %}
     <script src="{% static 'js/filters.js' %}"></script>
+    <script src="{% static 'js/pagination.js' %}"></script>
 {% endblock %}

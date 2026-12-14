@@ -132,7 +132,7 @@
 }
 .icon-information:before {
   content: "\e918";
-  font-size: 22px;
+  font-size: 21px;
 }
 .icon-pencil:before {
   content: "\e919";
@@ -188,7 +188,7 @@
 }
 .icon-person-x:before {
   content: "\e924";
-  font-size: 22px;
+  font-size: 25px;
 }
 .icon-people:before {
   content: "\e925";
@@ -236,7 +236,7 @@
 }
 .icon-folder-x:before {
   content: "\e930";
-  font-size: 19px;
+  font-size: 20px;
 }
 .icon-folder-check:before {
   content: "\e931";

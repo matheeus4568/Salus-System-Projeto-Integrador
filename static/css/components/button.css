@@ -52,6 +52,11 @@
     background-color:unset;
 }
 
+.secondary-neutral {
+    &.selected {
+        background-color: var(--mid-light-gray);
+    }
+}
 
 
 .primary-danger {

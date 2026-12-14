@@ -206,6 +206,7 @@
     background: transparent !important;
     box-shadow: none !important;
     padding: 0 !important;
+    height: 100%;
 }
 
 /* 2. O controle interno (padrão para TODOS os Tom Selects) */

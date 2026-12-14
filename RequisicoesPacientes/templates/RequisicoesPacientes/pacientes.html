@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/filter_bar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
+
 
 {% endblock %}
 
@@ -23,14 +25,14 @@
 {% endblock %}
 
 {% block main %}
-<div class="container direction-row">
+<div class="container direction-row padding-lg gap-sm">
 
 
-    {% include "components/info_card.html" with card_icon="icon-folder" card_title="Total de pacientes" card_value=pacientes_totais %}
+    {% include "components/info_card.html" with card_icon="icon-person" fg_color='var(--black)' card_title="Total de pacientes" card_value=pacientes_totais %}
 
-    {% include "components/info_card.html" with card_icon="icon-circle" bg_color='var(--pendente-bg)' fg_color='var(--pendente-fg)' card_title="Com requisições pendentes"  card_value=pacientes_requisicoes_pendentes %}
+    {% include "components/info_card.html" with card_icon="icon-folder-circle" bg_color='var(--pendente-bg)' fg_color='var(--pendente-fg)' card_title="Com requisições pendentes"  card_value=pacientes_requisicoes_pendentes %}
 
-    {% include "components/info_card.html" with card_icon="icon-sparkle" bg_color='var(--marcada-bg)' fg_color='var(--marcada-fg)' card_title="Com requisições marcadas" card_value=pacientes_requisicoes_marcadas %}
+    {% include "components/info_card.html" with card_icon="icon-folder-sparkle" bg_color='var(--marcada-bg)' fg_color='var(--marcada-fg)' card_title="Com requisições marcadas" card_value=pacientes_requisicoes_marcadas %}
 
     
 </div>
@@ -39,7 +41,6 @@
 <<<<<<< HEAD
         <h2>Tabela de pacientes ({{ paginator.count }})</h2>
 =======
-        <h2>Tabela de pacientes</h2>
 >>>>>>> f9c5dda (feature: restauração de pacientes e requisições feita)
 
         <a href="{% url 'RequisicoesPacientes:pacienteCriar' %}">
@@ -71,4 +72,5 @@
 {% endblock %}
 {% block extra_js %}
     <script src="{% static 'js/filters.js' %}"></script>
+    <script src="{% static 'js/pagination.js' %}"></script>
 {% endblock %}

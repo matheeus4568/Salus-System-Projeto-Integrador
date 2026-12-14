@@ -1,7 +1,6 @@
 .pagination-container {
     display: flex;
     justify-content: center;
-    margin-top: var(--spacing-lg);
     width: 100%;
 }
 

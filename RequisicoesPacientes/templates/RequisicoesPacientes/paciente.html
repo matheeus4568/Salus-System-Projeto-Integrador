@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{% static 'css/components/info_display.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/info_card.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/table.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
 {% endblock %}
 
 
@@ -113,16 +114,16 @@
 
 </div>
 
-<div class="container">
-    {% include "components/info_card.html" with card_icon="icon-folder" card_title="Requisições Totais" card_value=requisicoes_totais %}
+<div class="container direction-row padding-lg gap-sm">
+    {% include "components/info_card.html" with card_icon="icon-folder" fg_color='var(--black)' card_title="Requisições Totais" card_value=requisicoes_totais width="25%" %}
 
-    {% include "components/info_card.html" with card_icon="icon-circle" bg_color='var(--pendente-bg)' fg_color='var(--pendente-fg)' card_title="Pendentes"  card_value=requisicoes_pendentes %}
+    {% include "components/info_card.html" with card_icon="icon-circle" bg_color='var(--pendente-bg)' fg_color='var(--pendente-fg)' card_title="Pendentes"  card_value=requisicoes_pendentes width="22.5%" %}
 
-    {% include "components/info_card.html" with card_icon="icon-sparkle" bg_color='var(--marcada-bg)' fg_color='var(--marcada-fg)' card_title="Marcadas" card_value=requisicoes_marcadas %}
+    {% include "components/info_card.html" with card_icon="icon-sparkle" bg_color='var(--marcada-bg)' fg_color='var(--marcada-fg)' card_title="Marcadas" card_value=requisicoes_marcadas width="22.5%" %}
 
-    {% include "components/info_card.html" with card_icon="icon-check" bg_color='var(--encerrada-bg)' fg_color='var(--encerrada-fg)' card_title="Encerradas" card_value=requisicoes_encerradas %}
+    {% include "components/info_card.html" with card_icon="icon-check" bg_color='var(--encerrada-bg)' fg_color='var(--encerrada-fg)' card_title="Encerradas" card_value=requisicoes_encerradas width="22.5%" %}
 
-    {% include "components/info_card.html" with card_icon="icon-x" bg_color='var(--cancelada-bg)' fg_color='var(--cancelada-fg)' card_title="Canceladas" card_value=requisicoes_canceladas %}
+    {% include "components/info_card.html" with card_icon="icon-x" bg_color='var(--cancelada-bg)' fg_color='var(--cancelada-fg)' card_title="Canceladas" card_value=requisicoes_canceladas width="22.5%" %}
 </div>
 
 <div class="container direction-column">
@@ -136,6 +137,15 @@
             
             {% include "components/tables/requisition_table.html" with list_columns=lista_colunas list_items=requisicoes %}
         </div>
+
+        <div class="flex direction-row align-items-center">
+            {% include "components/pagination.html" %}
+        </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/filters.js' %}"></script>
+    <script src="{% static 'js/pagination.js' %}"></script>
 {% endblock %}

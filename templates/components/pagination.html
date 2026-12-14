@@ -36,7 +36,7 @@
             {% if num == 1 %}
                 <li>
                     {% if page_obj.number == num %}
-                        {% include 'components/button.html' with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text=num disabled=True %}
+                        {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text=num selected=True disabled=True %}
                     {% else %}
                         <a href="{% querystring page=num %}">
                             {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text=num %}
