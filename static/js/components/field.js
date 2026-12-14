@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 // 1. Validação de Extensão
                 if (!validExtensions.includes(ext)) {
-                    alert(`Extensão inválida.\nEnvie apenas: ${validExtensions.join(', ')}`);
+                    mostrarToast(`Extensão inválida. Envie apenas: ${validExtensions.join(', ')}`, 'error');
                     this.value = '';
                     fileNameDisplay.textContent = "Nenhum arquivo selecionado";
                     if (btnText) btnText.textContent = "Selecionar arquivo";
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 // 2. Validação de Tamanho
                 if (file.size > maxSize) {
-                    alert(`Arquivo muito grande.\nMáximo permitido: 5MB.\nTamanho atual: ${(file.size / (1024*1024)).toFixed(2)}MB`);
+                    mostrarToast(`Arquivo muito grande. Máximo permitido: 5MB. Tamanho atual: ${(file.size / (1024*1024)).toFixed(2)}MB`, 'error');
                     this.value = '';
                     fileNameDisplay.textContent = "Nenhum arquivo selecionado";
                     if (btnText) btnText.textContent = "Selecionar arquivo";

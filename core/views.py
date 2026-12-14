@@ -6,7 +6,7 @@ def _rotular_historico(historico):
         elif entry.history_type == '-':
             rotulo = "Exclusão"
         elif entry.history_change_reason:
-            rotulo = entry.history_change_reason  # "Exclusão" ou "Restauração"
+            rotulo = entry.history_change_reason
         else:
             rotulo = "Edição"
         resultado.append((entry, rotulo))
