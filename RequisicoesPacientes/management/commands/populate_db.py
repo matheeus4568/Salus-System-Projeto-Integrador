@@ -163,10 +163,6 @@ class Command(BaseCommand):
             "Barbosa",
         ]
 
-        # Endereço no MESMO formato que o PacienteForm salva, senão os campos
-        # com Tom Select não encontram o valor ao editar:
-        #   município -> código IBGE ("RN_2408102" -> "2408102")
-        #   bairro    -> final da chave ("RN_2408102_ponta_negra" -> "ponta_negra")
         municipios_rn = [chave for chave in CHOICES_MUNICIPIOS if chave.startswith("RN_")]
         bairros_por_municipio = {}
         for chave in CHOICES_BAIRROS:
@@ -215,7 +211,6 @@ class Command(BaseCommand):
                 comprovante_residencia="comprovantes_residencia/exemplo.pdf",
                 observacoes="Paciente de teste gerado automaticamente.",
                 gestante=random.choice([True, False]),
-                # Chaves de CHOICES_ALERGIAS separadas por ", " (como o form salva)
                 alergias=(
                     ", ".join(random.sample(alergias_choices, k=random.randint(1, 2)))
                     if random.random() > 0.7 else ""
