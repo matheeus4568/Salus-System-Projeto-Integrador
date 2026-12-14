@@ -3,7 +3,7 @@ from django import forms
 
 from RequisicoesPacientes.constants import *
 from RequisicoesPacientes.validators import validate_file_extension, validate_file_size
-from .models import Paciente, Requisicao
+from .models import Paciente, Requisicao, Secretaria
 import json
 from django.utils import timezone
 
@@ -601,3 +601,13 @@ class RequisicaoUpdateForm(BaseRequisicaoForm):
             raise forms.ValidationError("A data de marcação é obrigatória quando o status é 'Marcada'.")
             
         return data_marcada
+
+class SecretariaForm(forms.ModelForm):
+    class Meta:
+        model = Secretaria
+        fields = ['nome_secretaria', 'end_municipio', 'end_estado', 'end_bairro', 'end_rua', 'end_numero', 'telefone', 'codigo_ibge']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.disabled = True

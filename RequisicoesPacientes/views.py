@@ -15,6 +15,10 @@ from django.views.generic import (
 
 from .filters import FiltroPacienteForm, FiltroRequisicaoForm
 from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
+from django.db.models import Q
+from RequisicoesPacientes.forms import SecretariaForm
+from django.core.paginator import Paginator
+
 from .models import Paciente, Requisicao, Secretaria
 from .constants import *
 from .relatorio_pdf import gerar_relatorio_pdf
@@ -477,3 +481,113 @@ class AlergiaAutocomplete(AutocompleteIterablesView):
 class DeficienciaAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_DEFICIENCIAS
     allow_anonymous = True
+
+
+def secretaria (request):
+    lista = Secretaria.objects.all().order_by('id')
+    paginator = Paginator(lista, 1)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    secretaria_atual = page_obj.object_list.first() if page_obj.object_list else None
+
+    requisicao = Requisicao.objects.all()
+    requisicoes_totais = requisicao.count()
+
+    buscar = request.GET.get('q')
+    if buscar:
+        requisicao = requisicao.filter(
+            Q(procedimento__icontains=buscar) |
+            Q(profissional_solicitante__icontains=buscar) |
+            Q(unidade_solicitante__icontains=buscar) 
+
+        )
+
+    filter_funcao = request.GET.get('funcao')
+    if filter_funcao:
+        requisicao = requisicao.filter(funcao=filter_funcao)
+
+    ordenar = request.GET.get('ordenar')
+    if ordenar == 'recentes':
+        requisicao = requisicao.order_by('-id')
+    elif ordenar == 'antigos':
+        requisicao = requisicao.order_by('id')
+    elif ordenar == 'nome':
+        requisicao = requisicao.order_by('nome')
+    elif ordenar == 'estado':
+        requisicao = requisicao.order_by('estado')
+
+    return render(request, 'requisicoesPacientes/secretaria.html', {
+        'secretaria': secretaria_atual,
+        'requisicao': requisicao,
+        'requisicoes_totais': requisicoes_totais,
+        'page_obj': page_obj,
+    })
+
+def secretarias (request):
+    secretarias = Secretaria.objects.all()
+    secretarias_totais = secretarias.count() 
+    lista_colunas = ['Nome', 'Email', 'Telefone','Ações']
+    
+    context = {
+        'secretarias': secretarias,
+        'secretarias_totais': secretarias_totais,
+        'lista_colunas': lista_colunas,
+    }
+    estado = request.GET.get('estado')
+    if estado:
+        secretarias = secretarias.filter(end_estado__iexact=estado)
+
+    requisicao = Requisicao.objects.all()
+    requisicoes_totais = requisicao.count()
+
+    buscar = request.GET.get('q')
+    if buscar:
+        requisicao = requisicao.filter(
+            Q(procedimento__icontains=buscar) |
+            Q(profissional_solicitante__icontains=buscar) |
+            Q(unidade_solicitante__icontains=buscar) |
+            Q(cid__icontains=buscar) |
+            Q(prioridade__icontains=buscar) |
+            Q(status__icontains=buscar) 
+        )
+        status = request.GET.get('status')
+        if status:
+            requisicao = requisicao.filter(status=status)
+
+        ordenar = request.GET.get('ordenar')
+        if ordenar == 'recentes':
+            requisicao = requisicao.order_by('-id')
+        elif ordenar == 'ordem_alfabetica':
+            requisicao = requisicao.order_by('procedimento')
+        elif ordenar == 'prioridade':
+            requisicao = requisicao.order_by('prioridade')
+        else:
+            requisicao = requisicao.order_by('id')
+
+        return render(request, 'RequisicoesPacientes/secretarias.html', {
+            'secretarias': secretarias,
+            'secretarias_totais': secretarias_totais,
+            'requisicao': requisicao,
+            'requisicoes_totais': requisicoes_totais,
+        })
+
+    filter_funcao = request.GET.get('funcao')
+    if filter_funcao:
+        requisicao = requisicao.filter(funcao=filter_funcao)
+
+    ordenar = request.GET.get('ordenar')
+    if ordenar == 'recentes':
+        requisicao = requisicao.order_by('-id')
+    elif ordenar == 'antigos':
+        requisicao = requisicao.order_by('id')
+    elif ordenar == 'nome':
+        requisicao = requisicao.order_by('nome')
+    elif ordenar == 'estado':
+        requisicao = requisicao.order_by('estado')
+
+    return render(request, 'RequisicoesPacientes/secretarias.html', {
+        'secretarias': secretarias,
+        'secretarias_totais': secretarias_totais,
+        'requisicao': requisicao,
+        'requisicoes_totais': requisicoes_totais,
+    })
