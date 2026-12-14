@@ -55,3 +55,55 @@
     mask-image: radial-gradient(circle at bottom right, transparent 0, transparent 22px, black 22px);
     -webkit-mask-image: radial-gradient(circle at bottom right, transparent 0, transparent 22px, black 22px);
 }
+
+/* Menu dos três pontinhos */
+.header-dropdown {
+    position: relative;
+}
+
+.header-dropdown > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.header-dropdown > summary::-webkit-details-marker {
+    display: none;
+}
+
+.header-dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 50;
+    min-width: 170px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 6px 20px var(--op-20);
+}
+
+.header-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.header-dropdown-item:hover {
+    background-color: var(--op-10);
+}
+
+.header-dropdown-sair {
+    color: var(--red);
+}
