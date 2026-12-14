@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import pacienteDeletar, requisicaoLista, requisicaoDetalhes, pacienteLista, pacienteDetalhes, requisicaoDeletar
+from .views import pacienteDeletar, requisicaoLista, requisicaoDetalhes, pacienteLista, pacienteDetalhes, requisicaoDeletar, secretaria, secretarias
 
 urlpatterns = [
     path("requisicoes/", requisicaoLista, name="requisicoes"),
@@ -8,4 +8,6 @@ urlpatterns = [
     path("pacientes/", pacienteLista, name="pacientes"),
     path("pacientes/<int:pacienteId>/", pacienteDetalhes, name="paciente"),
     path("paciente/<int:pacienteId>/deletar/", pacienteDeletar, name="pacienteDeletar"),
+    path('secretaria', secretaria, name="secretaria"),
+    path('secretarias', secretarias, name="secretarias"),
 ]
