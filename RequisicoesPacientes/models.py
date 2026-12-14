@@ -2,6 +2,7 @@ from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import AbstractUser
 from simple_history.models import HistoricalRecords
+from .validators import validate_data_não_futura, validate_data_não_passada
 
 from .constants import *
 
@@ -28,7 +29,7 @@ class Paciente(models.Model):
     nome = models.CharField(max_length=100)
     raca_cor = models.CharField(max_length=50)
     sexo = models.CharField(max_length=10, choices=CHOICES_SEXO)
-    data_nascimento = models.DateField()
+    data_nascimento = models.DateField(validators=[validate_data_não_futura])
     celular = models.CharField(max_length=15)
     email = models.EmailField(blank=True, null=True)
     nome_mae = models.CharField(max_length=100)
@@ -198,9 +199,9 @@ class Requisicao(models.Model):
     prioridade = models.CharField(max_length=10, choices=CHOICES_PRIORIDADE, default='eletiva')
     status = models.CharField(max_length=10, choices=CHOICES_STATUS, default='pendente')
     procedimento = models.CharField(max_length=100, choices=CHOICES_PROCEDIMENTO)
-    data_expedicao = models.DateField()
+    data_expedicao = models.DateField(validators=[validate_data_não_futura])
     data_recebimento = models.DateField(auto_now_add=True)
-    data_marcada = models.DateField(blank=True, null=True)
+    data_marcada = models.DateField(blank=True, null=True, validators=[validate_data_não_passada])
     profissional_solicitante = models.CharField(max_length=100)
     unidade_solicitante = models.CharField(max_length=100)
     observacoes = models.TextField(blank=True, null=True)
