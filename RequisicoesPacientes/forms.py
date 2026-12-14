@@ -88,7 +88,7 @@ class PacienteForm(IndicadorMixin, forms.ModelForm):
             value_field='value',
             label_field='label',
             placeholder="Selecione ou digite uma alergia...",
-            create=True,  # <-- Permite criar novas opções
+            create=True,
         ),
         label="Alergias",
         required=False,
@@ -100,7 +100,7 @@ class PacienteForm(IndicadorMixin, forms.ModelForm):
             value_field='value',
             label_field='label',
             placeholder="Selecione ou digite uma deficiência...",
-            create=True,  # <-- Permite criar novas opções
+            create=True,
         ),
         label="Deficiências",
         required=False,
