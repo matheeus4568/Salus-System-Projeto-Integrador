@@ -412,3 +412,7 @@ hr {
 .margin-sm {
     margin: var(--spacing-sm);
 }
+
+.width {
+    width: 100%;
+}

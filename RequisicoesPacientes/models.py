@@ -10,13 +10,21 @@ from .constants import *
 # Create your models here.
 class Secretaria(models.Model):
     nome_secretaria = models.CharField(max_length=100)
-    codigo_ibge = models.CharField(max_length=10, unique=True)
+    codigo_ibge = models.CharField(max_length=10)
     telefone = models.CharField(max_length=20)
     end_estado = models.CharField(max_length=50)
     end_municipio = models.CharField(max_length=50)
     end_bairro = models.CharField(max_length=50)
     end_rua = models.CharField(max_length=100)
     end_numero = models.CharField(max_length=10)
+    
+    @property
+    def end_municipio_nome(self):
+        for chave, nome in CHOICES_MUNICIPIOS.items():
+            if chave.endswith(f"_{self.end_municipio}"):
+                return nome
+                
+        return self.end_municipio
 
     def __str__(self):
         return self.nome_secretaria

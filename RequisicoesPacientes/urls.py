@@ -4,7 +4,6 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from . import views
-from .views import secretaria, secretarias
 
 
 app_name = "RequisicoesPacientes"
@@ -33,8 +32,10 @@ urlpatterns = [
     path("paciente/<int:pacienteId>/restaurar/", views.PacienteRestaurarView.as_view(), name="pacienteRestaurar"),
     
     # Secretarias
-    path('secretaria', secretaria, name="secretaria"),
-    path('secretarias', secretarias, name="secretarias"),
+    path('secretaria', views.secretaria, name="secretaria"),
+    path('secretarias', views.secretarias, name="secretarias"),
+    path("secretarias/criar/", views.SecretariaCriarView.as_view(), name="secretariaCriar"),
+    path("secretarias/<int:secretariaId>/editar/", views.SecretariaEditarView.as_view(), name="secretariaEditar"),
     
     #TomSelect URLs
     path('paciente-autocomplete/', views.PacienteAutocomplete.as_view(), name='paciente-autocomplete'),

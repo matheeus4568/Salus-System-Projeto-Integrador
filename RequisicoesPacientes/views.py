@@ -14,9 +14,8 @@ from django.views.generic import (
 )
 
 from .filters import FiltroPacienteForm, FiltroRequisicaoForm
-from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
+from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm, SecretariaForm
 from django.db.models import Q
-from RequisicoesPacientes.forms import SecretariaForm
 from django.core.paginator import Paginator
 
 from .models import Paciente, Requisicao, Secretaria
@@ -102,6 +101,29 @@ class FiltroListaMixin:
         context["filtro_form"] = self.get_filtro_form()
         return context
 
+# =====================================================================
+# SECRETARIA
+# =====================================================================
+
+class SecretariaCriarView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    model = Secretaria
+    form_class = SecretariaForm
+    template_name = "RequisicoesPacientes/criar_secretaria.html"
+    success_url = reverse_lazy("RequisicoesPacientes:secretarias")
+    success_message = "Secretaria criada com êxito."
+
+class SecretariaEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = Secretaria
+    form_class = SecretariaForm
+    template_name = "RequisicoesPacientes/editar_secretaria.html"
+    context_object_name = "secretaria"
+    pk_url_kwarg = "secretariaId"
+    success_message = "Secretaria atualizada com êxito."
+
+    def get_success_url(self):
+        return reverse(
+            "RequisicoesPacientes:secretaria", kwargs={"secretariaId": self.object.pk}
+        )
 
 # =====================================================================
 # REQUISIÇÕES

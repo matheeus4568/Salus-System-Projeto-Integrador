@@ -574,9 +574,8 @@ class RequisicaoUpdateForm(BaseRequisicaoForm):
         label="Status",
     )
     
-    # Adicione o campo data_marcada aqui
     data_marcada = forms.DateField(
-        required=False,  # A obrigatoriedade é condicional (feita no clean)
+        required=False,
         widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         label="Marcada para",
     )
@@ -602,12 +601,99 @@ class RequisicaoUpdateForm(BaseRequisicaoForm):
             
         return data_marcada
 
-class SecretariaForm(forms.ModelForm):
+class SecretariaForm(IndicadorMixin, forms.ModelForm):
+    indicador_modo = 'optional'
+
+    end_estado = TomSelectChoiceField(
+        config=TomSelectConfig(
+            url="RequisicoesPacientes:estado-autocomplete",
+            value_field='value',
+            label_field='label',
+            minimum_query_length=1,
+            placeholder="Selecione o estado",
+        ),
+        label="Estado",
+    )
+
+    end_municipio = TomSelectChoiceField(
+        config=TomSelectConfig(
+            url="RequisicoesPacientes:municipio-autocomplete",
+            value_field='value',
+            label_field='label',
+            minimum_query_length=1,
+            filter_by=("end_estado", "value__startswith"),
+            placeholder="Selecione o estado primeiro",
+        ),
+        label="Município",
+    )
+
+    end_bairro = TomSelectChoiceField(
+        config=TomSelectConfig(
+            url="RequisicoesPacientes:bairro-autocomplete",
+            value_field='value',
+            label_field='label',
+            filter_by=("end_municipio", "value__startswith"),
+            placeholder="Selecione o município primeiro",
+        ),
+        label="Bairro",
+    )
+
     class Meta:
         model = Secretaria
-        fields = ['nome_secretaria', 'end_municipio', 'end_estado', 'end_bairro', 'end_rua', 'end_numero', 'telefone', 'codigo_ibge']
+        fields = [
+            'nome_secretaria', 'telefone',
+            'end_estado', 'end_municipio', 'end_bairro',
+            'end_rua', 'end_numero',
+        ]
+        labels = {
+            'nome_secretaria': 'Nome da secretaria',
+            'telefone': 'Telefone',
+            'end_estado': 'Estado',
+            'end_municipio': 'Município',
+            'end_bairro': 'Bairro',
+            'end_rua': 'Rua',
+            'end_numero': 'Número',
+        }
+        widgets = {
+            'nome_secretaria': forms.TextInput(attrs={'placeholder': 'Nome da secretaria'}),
+            'telefone': forms.TextInput(attrs={
+                'placeholder': '(00) 00000-0000',
+                'data-mask': '(00) 00000-0000',
+            }),
+            'end_rua': forms.TextInput(attrs={'placeholder': 'Digite o nome da rua'}),
+            'end_numero': forms.NumberInput(attrs={'placeholder': 'Digite o número'}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.disabled = True
+
+        for field_name, field in self.fields.items():
+            if field.required:
+                field.widget.attrs['class'] = field.widget.attrs.get('class', '') + ' required-field'
+
+        for nome_campo in ['end_estado', 'end_municipio', 'end_bairro']:
+            if nome_campo in self.fields:
+                self.initial.setdefault(nome_campo, '')
+
+    def clean_end_estado(self):
+        return self.cleaned_data.get('end_estado')
+
+    def clean_end_municipio(self):
+        valor = self.cleaned_data.get('end_municipio')
+        if valor and "_" in valor:
+            return valor.split("_", 1)[1]
+        return valor
+
+    def clean_end_bairro(self):
+        valor = self.cleaned_data.get('end_bairro')
+        if valor and valor.count("_") >= 2:
+            return valor.split("_", 2)[2]
+        return valor
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if instance.end_municipio:
+            instance.codigo_ibge = instance.end_municipio
+        if commit:
+            instance.save()
+        return instance
