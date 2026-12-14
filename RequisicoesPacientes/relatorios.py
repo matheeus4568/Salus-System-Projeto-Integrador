@@ -27,7 +27,7 @@ COR_OUTROS = "#5E5E5E"
 COR_VOLUME = "#1E9E50"
 CORES_PRIORIDADE = {"eletiva": "#55DCFB", "urgencia": "#F02929"}
 CORES_STATUS = {
-    "pendente": "#8A8A8A",
+    "pendente": "#ffca28",
     "marcada": "#33D6BF",
     "encerrada": "#4DC934",
     "cancelada": "#D4D4D4",
