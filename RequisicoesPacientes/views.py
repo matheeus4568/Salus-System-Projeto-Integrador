@@ -18,10 +18,22 @@ from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
 from .models import Paciente, Requisicao, Secretaria
 from .constants import *
 from .relatorio_pdf import gerar_relatorio_pdf
-from .relatorios import GRAFICOS, MESES, anos_disponiveis, dados_grafico, dados_relatorio, ler_periodo
+from .relatorios import (
+    GRAFICOS,
+    MESES,
+    anos_disponiveis,
+    dados_grafico,
+    dados_relatorio,
+    ler_periodo,
+)
 from core.mixins import SuccessMessageMixin
 from core.views import _rotular_historico
 
+from django.contrib.auth.decorators import login_required
+from django_tomselect.autocompletes import (
+    AutocompleteIterablesView,
+    AutocompleteModelView,
+)
 
 
 class HomeView(LoginRequiredMixin, TemplateView):
@@ -33,8 +45,8 @@ class HomeView(LoginRequiredMixin, TemplateView):
         graficos = {nome: dados_grafico(nome, self.request.GET) for nome in GRAFICOS}
         context.update(
             {
-                "pacientes_totais": Paciente.objects.count(),
-                "requisicoes_totais": Requisicao.objects.count(),
+                "pacientes_totais": Paciente.objects.filter(is_active=True).count(),
+                "requisicoes_totais": Requisicao.objects.filter(is_active=True).count(),
                 "graficos": graficos,
                 "anos": anos_disponiveis(),
                 "meses": list(enumerate(MESES, start=1)),
@@ -51,6 +63,7 @@ class RelatorioDadosView(LoginRequiredMixin, View):
             raise Http404("Gráfico inexistente")
         return JsonResponse(dados_grafico(grafico, request.GET))
 
+
 class RelatorioPdfView(LoginRequiredMixin, View):
     """Relatório do período em PDF: /relatorios/pdf/?ano=2026&mes=9 (mes vazio = ano todo)."""
 
@@ -63,8 +76,10 @@ class RelatorioPdfView(LoginRequiredMixin, View):
         resposta["Content-Disposition"] = f'inline; filename="{nome}"'
         return resposta
 
+
 class FiltroListaMixin:
     """Aplica um form de filtros ao queryset e pagina o resultado."""
+
     filtro_form_class = None
     paginate_by = 10
 
@@ -97,22 +112,22 @@ class RequisicaoListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
 
     def get_queryset(self):
         return super().get_queryset().filter(is_active=True).select_related("paciente")
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         # Os cards mostram os totais gerais, independentes dos filtros
-        requisicoes = Requisicao.objects.all()
+        requisicoes = Requisicao.objects.filter(is_active=True)
 
         context.update(
             {
                 "requisicoes_totais": requisicoes.count(),
-                "requisicoes_pendentes": requisicoes.filter(status="Pendente").count(),
-                "requisicoes_marcadas": requisicoes.filter(status="Marcada").count(),
+                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
                 "requisicoes_encerradas": requisicoes.filter(
-                    status="Encerrada"
+                    status="encerrada"
                 ).count(),
                 "requisicoes_canceladas": requisicoes.filter(
-                    status="Cancelada"
+                    status="cancelada"
                 ).count(),
                 "lista_colunas": [
                     "Recebimento",
@@ -133,7 +148,7 @@ class RequisicaoDetalhesView(LoginRequiredMixin, DetailView):
     template_name = "RequisicoesPacientes/requisicao.html"
     context_object_name = "requisicao"
     pk_url_kwarg = "requisicaoId"
-    
+
     def get_queryset(self):
         return Requisicao.objects.filter(is_active=True)
 
@@ -145,12 +160,14 @@ class RequisicaoEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     context_object_name = "requisicao"
     pk_url_kwarg = "requisicaoId"
     success_message = "Requisição atualizada com êxito."
-    
+
     def get_queryset(self):
         return Requisicao.objects.filter(is_active=True)
 
     def get_success_url(self):
-        return reverse("RequisicoesPacientes:requisicao", kwargs={"requisicaoId": self.object.pk})
+        return reverse(
+            "RequisicoesPacientes:requisicao", kwargs={"requisicaoId": self.object.pk}
+        )
 
 
 class RequisicaoCriarView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
@@ -171,14 +188,19 @@ class RequisicaoDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView)
         self.object = self.get_object()
         return redirect("RequisicoesPacientes:requisicao", requisicaoId=self.object.pk)
 
+@login_required
 def requisicao_historico(request, requisicaoId):
     requisicao = get_object_or_404(Requisicao, id=requisicaoId)
     historico = requisicao.history.all()
     historico_com_rotulos = _rotular_historico(historico)
-    return render(request, 'RequisicoesPacientes/historico.html', {
-        'objeto': requisicao,
-        'historico': historico_com_rotulos,
-    })
+    return render(
+        request,
+        "RequisicoesPacientes/historico.html",
+        {
+            "objeto": requisicao,
+            "historico": historico_com_rotulos,
+        },
+    )
 
 
 class RequisicoesExcluidasListaView(LoginRequiredMixin, ListView):
@@ -188,40 +210,44 @@ class RequisicoesExcluidasListaView(LoginRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        return Requisicao.objects.filter(is_active=False).order_by('-deleted_at')
+        return Requisicao.objects.filter(is_active=False).order_by("-deleted_at")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         requisicoes_excluidas = self.object_list
 
-        context.update({
-            "requisicoes_excluidas_qnt": requisicoes_excluidas.count(), 
-            "lista_colunas": [
-                "Excluída em",
-                "Paciente",
-                "Procedimento",
-                "Prioridade",
-                "Status",
-                "Ações",
-            ],
-        })
+        context.update(
+            {
+                "requisicoes_excluidas_qnt": requisicoes_excluidas.count(),
+                "lista_colunas": [
+                    "Excluída em",
+                    "Paciente",
+                    "Procedimento",
+                    "Prioridade",
+                    "Status",
+                    "Ações",
+                ],
+            }
+        )
         return context
+
 
 class RequisicaoRestaurarView(LoginRequiredMixin, View):
     def post(self, request, requisicaoId):
         requisicao = get_object_or_404(Requisicao, id=requisicaoId, is_active=False)
-        
+
         # Verifica se o paciente está ativo antes de restaurar
         if not requisicao.paciente.is_active:
             messages.error(
-                request, 
-                f"Não é possível restaurar a requisição. Restaure o paciente '{requisicao.paciente.nome}'."
+                request,
+                f"Não é possível restaurar a requisição. Restaure o paciente '{requisicao.paciente.nome}'.",
             )
             return redirect("RequisicoesPacientes:requisicoesExcluidas")
-        
+
         requisicao.restore()
         messages.success(request, "Requisição restaurada com êxito.")
         return redirect("RequisicoesPacientes:requisicoesExcluidas")
+
 
 # =====================================================================
 # PACIENTES
@@ -233,7 +259,7 @@ class PacienteListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     template_name = "RequisicoesPacientes/pacientes.html"
     context_object_name = "pacientes"
     filtro_form_class = FiltroPacienteForm
-    
+
     def get_queryset(self):
         return super().get_queryset().filter(is_active=True)
 
@@ -241,17 +267,21 @@ class PacienteListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
         context = super().get_context_data(**kwargs)
         # Os cards mostram os totais gerais, independentes dos filtros.
         # distinct(): um paciente com 2 requisições pendentes conta uma vez só.
-        pacientes = Paciente.objects.all()
+        pacientes = Paciente.objects.filter(is_active=True)
 
         context.update(
             {
                 "pacientes_totais": pacientes.count(),
                 "pacientes_requisicoes_pendentes": pacientes.filter(
-                    requisicoes__status="pendente"
-                ).distinct().count(),
+                    requisicoes__status="pendente", requisicoes__is_active=True
+                )
+                .distinct()
+                .count(),
                 "pacientes_requisicoes_marcadas": pacientes.filter(
-                    requisicoes__status="marcada"
-                ).distinct().count(),
+                    requisicoes__status="marcada", requisicoes__is_active=True
+                )
+                .distinct()
+                .count(),
                 "lista_colunas": [
                     "Nome",
                     "Especificidades",
@@ -269,8 +299,7 @@ class PacienteDetalhesView(LoginRequiredMixin, DetailView):
     template_name = "RequisicoesPacientes/paciente.html"
     context_object_name = "paciente"
     pk_url_kwarg = "pacienteId"
-    paginate_by = 10
-    
+
     def get_queryset(self):
         return Paciente.objects.filter(is_active=True)
 
@@ -282,13 +311,13 @@ class PacienteDetalhesView(LoginRequiredMixin, DetailView):
             {
                 "requisicoes": requisicoes,
                 "requisicoes_totais": requisicoes.count(),
-                "requisicoes_pendentes": requisicoes.filter(status="Pendente").count(),
-                "requisicoes_marcadas": requisicoes.filter(status="Marcada").count(),
+                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
                 "requisicoes_encerradas": requisicoes.filter(
-                    status="Encerrada"
+                    status="encerrada"
                 ).count(),
                 "requisicoes_canceladas": requisicoes.filter(
-                    status="Cancelada"
+                    status="cancelada"
                 ).count(),
                 "lista_colunas": [
                     "Recebimento",
@@ -323,12 +352,14 @@ class PacienteEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     context_object_name = "paciente"
     pk_url_kwarg = "pacienteId"
     success_message = "Paciente atualizado com êxito."
-    
+
     def get_queryset(self):
         return Paciente.objects.filter(is_active=True)
 
     def get_success_url(self):
-        return reverse("RequisicoesPacientes:paciente", kwargs={"pacienteId": self.object.pk})
+        return reverse(
+            "RequisicoesPacientes:paciente", kwargs={"pacienteId": self.object.pk}
+        )
 
 
 class PacienteDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
@@ -339,43 +370,51 @@ class PacienteDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
-        return redirect("paciente", pacienteId=self.object.pk)
+        return redirect("RequisicoesPacientes:paciente", pacienteId=self.object.pk)
 
-
+@login_required
 def paciente_historico(request, pacienteId):
     paciente = get_object_or_404(Paciente, id=pacienteId)
     historico = paciente.history.all()
     historico_com_rotulos = _rotular_historico(historico)
-    return render(request, 'RequisicoesPacientes/historico.html', {
-        'objeto': paciente,
-        'historico': historico_com_rotulos,
-    })
+    return render(
+        request,
+        "RequisicoesPacientes/historico.html",
+        {
+            "objeto": paciente,
+            "historico": historico_com_rotulos,
+        },
+    )
+
 
 class PacientesExcluidosListaView(LoginRequiredMixin, ListView):
     model = Paciente
     template_name = "RequisicoesPacientes/pacientes_excluidos.html"
-    context_object_name = "pacientes_excluidos" 
-    paginate_by = 10  
+    context_object_name = "pacientes_excluidos"
+    paginate_by = 10
 
     def get_queryset(self):
-        return Paciente.objects.filter(is_active=False).order_by('-deleted_at')
+        return Paciente.objects.filter(is_active=False).order_by("-deleted_at")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         pacientes_excluidos = self.object_list
 
-        context.update({
-            "pacientes_excluidos_qnt": pacientes_excluidos.count(),
-            "lista_colunas": [
-                "Excluído em",
-                "Nome",
-                "CPF",
-                "Cartão SUS",
-                "Ações",
-            ],
-        })
+        context.update(
+            {
+                "pacientes_excluidos_qnt": pacientes_excluidos.count(),
+                "lista_colunas": [
+                    "Excluído em",
+                    "Nome",
+                    "CPF",
+                    "Cartão SUS",
+                    "Ações",
+                ],
+            }
+        )
         return context
-    
+
+
 class PacienteRestaurarView(LoginRequiredMixin, View):
     def post(self, request, pacienteId):
         paciente = get_object_or_404(Paciente, id=pacienteId, is_active=False)
@@ -383,48 +422,57 @@ class PacienteRestaurarView(LoginRequiredMixin, View):
         messages.success(request, f"Paciente '{paciente.nome}' restaurado com êxito.")
         return redirect("RequisicoesPacientes:pacientesExcluidos")
 
-from django_tomselect.autocompletes import AutocompleteModelView, AutocompleteIterablesView
 
-class PacienteAutocomplete(AutocompleteModelView):
+from django_tomselect.autocompletes import (
+    AutocompleteModelView,
+    AutocompleteIterablesView,
+)
+
+
+class PacienteAutocomplete(LoginRequiredMixin, AutocompleteModelView):
     model = Paciente
-    search_lookups = ['nome__icontains', 'cpf__icontains']
-    value_fields = ['id', 'nome', 'cpf']
+    search_lookups = ["nome__icontains", "cpf__icontains"]
+    value_fields = ["id", "nome", "cpf"]
     allow_anonymous = True
 
-class CidAutocompleteView(AutocompleteIterablesView):
+
+class CidAutocompleteView(LoginRequiredMixin, AutocompleteIterablesView):
     iterable = CHOICES_CID
 
-class ProcedimentoAutocomplete(AutocompleteIterablesView):
-    iterable = CHOICES_PROCEDIMENTO
-    
-class UnidadeAutocomplete(AutocompleteIterablesView):
-    iterable = UNIDADES_RN
-    allow_anonymous = True
 
-class ProfissionalAutocomplete(AutocompleteIterablesView):
-    allow_anonymous = True
+class ProcedimentoAutocomplete(LoginRequiredMixin, AutocompleteIterablesView):
+    iterable = CHOICES_PROCEDIMENTO
+
+
+class UnidadeAutocomplete(LoginRequiredMixin, AutocompleteIterablesView):
+    iterable = UNIDADES_RN
+
+
+class ProfissionalAutocomplete(LoginRequiredMixin, AutocompleteIterablesView):
     iterable = [
-        (
-            f'{PROFISSIONAL_UNIDADE_MAP[cns]}|{cns}',
-            f'{d["nome"]} — CNS {cns}'
-        )
+        (f"{PROFISSIONAL_UNIDADE_MAP[cns]}|{cns}", f'{d["nome"]} — CNS {cns}')
         for cns, d in PROFISSIONAIS_AUTORIZADOS.items()
     ]
 
+
 class EstadoAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_ESTADOS
+
 
 class MunicipioAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_MUNICIPIOS
     allow_anonymous = True
 
+
 class BairroAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_BAIRROS
     allow_anonymous = True
 
+
 class AlergiaAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_ALERGIAS
     allow_anonymous = True
+
 
 class DeficienciaAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_DEFICIENCIAS

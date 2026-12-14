@@ -38,10 +38,7 @@
 </div>
 <div class="container direction-column" >
     <div class="flex direction-row justfy-content-space-between align-items-center">
-<<<<<<< HEAD
         <h2>Tabela de pacientes ({{ paginator.count }})</h2>
-=======
->>>>>>> f9c5dda (feature: restauração de pacientes e requisições feita)
 
         <a href="{% url 'RequisicoesPacientes:pacienteCriar' %}">
             {% include "components/button.html" with button_size="big" button_hierarchy="primary" button_intent="neutral" button_text="Novo paciente" button_icon="icon-person-plus" %}
@@ -57,16 +54,13 @@
         <div class="container-filter-bottom" >
             {% include "components/tables/patient_table.html" with list_columns=lista_colunas list_items=pacientes %}
         </div>
-<<<<<<< HEAD
         {% include "components/pagination.html" with page_obj=page_obj %}
-=======
 
         <div class="flex direction-row gap-sm justify-content-end align-items-center">
             <a href="{% url 'RequisicoesPacientes:pacientesExcluidos' %}">
                 {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-person-x" button_text="Pacientes excluídos" %}
             </a>
         </div>
->>>>>>> f9c5dda (feature: restauração de pacientes e requisições feita)
     </div>
 </div>
 {% endblock %}

@@ -190,7 +190,7 @@ class FiltroPacienteForm(FiltroBaseForm):
             qs = qs.filter(_filtro_especificidade("especificidades", dados["especificidade"]))
         if tipo := dados["tipo_requisicao"]:
             if tipo == "nenhuma":
-                qs = qs.filter(requisicoes__isnull=True)
+                qs = qs.exclude(requisicoes__is_active=True)
             else:
-                qs = qs.filter(requisicoes__status=tipo).distinct()
+                qs = qs.filter(requisicoes__status=tipo, requisicoes__is_active=True).distinct()
         return qs

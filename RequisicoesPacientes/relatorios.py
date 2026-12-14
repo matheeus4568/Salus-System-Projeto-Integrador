@@ -28,12 +28,12 @@ CORES_PROCEDIMENTOS = [
 ]
 COR_OUTROS = "#5E5E5E"
 COR_VOLUME = "#1E9E50"
-CORES_PRIORIDADE = {"eletiva": "#55DCFB", "urgencia": "#F02929"}
+CORES_PRIORIDADE = {"Eletiva": "#55DCFB", "Urgencia": "#F02929"}
 CORES_STATUS = {
-    "pendente": "#ffca28",
-    "marcada": "#33D6BF",
-    "encerrada": "#4DC934",
-    "cancelada": "#D4D4D4",
+    "Pendente": "#ffca28",
+    "Marcada": "#33D6BF",
+    "Encerrada": "#4DC934",
+    "Cancelada": "#D4D4D4",
 }
 
 TOP_PROCEDIMENTOS = 8
@@ -177,7 +177,7 @@ def dados_grafico(nome, params=None):
     """Dados de um gráfico + o período usado (para marcar os selects)."""
     funcao, mes_padrao_atual = GRAFICOS[nome]
     ano, mes = ler_periodo(params or {}, mes_padrao_atual)
-    dados = funcao(Requisicao.objects.all(), ano, mes)
+    dados = funcao(Requisicao.objects.filter(is_active=True), ano, mes)
     dados.update({"nome": nome, "ano": ano, "mes": mes})
     return dados
 
@@ -204,7 +204,7 @@ def texto_periodo_titulo(ano, mes):
  
  
 def dados_relatorio(ano, mes, limite_procedimentos=15, limite_pendentes=20):
-    base = Requisicao.objects.all()
+    base = Requisicao.objects.filter(is_active=True)
     qs = periodo(base, ano, mes)
     inicio, fim = limites_periodo(ano, mes)
  
@@ -270,7 +270,7 @@ def dados_relatorio(ano, mes, limite_procedimentos=15, limite_pendentes=20):
     ]
  
     # Perfil dos pacientes com requisição no período
-    pacientes = Paciente.objects.filter(requisicoes__in=qs).distinct()
+    pacientes = Paciente.objects.filter(is_active=True, requisicoes__in=qs).distinct()
     especificidades = Counter()
     for lista in pacientes.values_list("especificidades", flat=True):
         especificidades.update(set(lista or []))

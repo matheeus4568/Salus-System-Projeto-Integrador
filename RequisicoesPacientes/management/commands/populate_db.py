@@ -6,21 +6,49 @@ from django.db import transaction
 
 from RequisicoesPacientes.models import Paciente, Requisicao, Secretaria
 from RequisicoesPacientes.constants import (
-    CHOICES_SEXO, CHOICES_RAÇA_COR, CHOICES_CID,
-    CHOICES_PROCEDIMENTO, CHOICES_PRIORIDADE, CHOICES_STATUS,
-    CHOICES_MUNICIPIOS, PROFISSIONAIS_AUTORIZADOS, UNIDADES_RN,
+    CHOICES_SEXO,
+    CHOICES_RAÇA_COR,
+    CHOICES_CID,
+    CHOICES_PROCEDIMENTO,
+    CHOICES_PRIORIDADE,
+    CHOICES_STATUS,
+    CHOICES_MUNICIPIOS,
+    PROFISSIONAIS_AUTORIZADOS,
+    UNIDADES_RN,
 )
+from django.contrib.auth import get_user_model
+from RequisicoesPacientes.constants import CHOICES_FUNCAO
+
 
 class Command(BaseCommand):
-    help = 'Popula o banco com pacientes e requisições de teste.'
+    help = "Popula o banco com pacientes e requisições de teste."
+    USUARIOS_TESTE = [
+        # username, nome completo, função, é admin do Django?
+        ("admin", "Administrador do Sistema", "admin", True),
+        ("gestor", "Carlos Hemanuel", "gestor", False),
+        ("funcionario1", "Ana Beatriz Lima", "funcionario", False),
+        ("funcionario2", "Pedro Henrique Souza", "funcionario", False),
+    ]
 
     def add_arguments(self, parser):
-        parser.add_argument('--qtd-pacientes', type=int, default=20, help='Quantidade de pacientes a criar')
-        parser.add_argument('--limpar', action='store_true', help='Limpa os dados de teste antes de popular')
+        parser.add_argument(
+            "--qtd-pacientes",
+            type=int,
+            default=20,
+            help="Quantidade de pacientes a criar",
+        )
+        parser.add_argument(
+            "--limpar",
+            action="store_true",
+            help="Limpa os dados de teste antes de popular",
+        )
+        parser.add_argument(
+            "--senha", default="Salus@2026", help="Senha dos usuários de teste"
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
-        qtd = options['qtd_pacientes']
+        qtd = options["qtd_pacientes"]
 
         # Garante que existe uma Secretaria
         secretaria, _ = Secretaria.objects.get_or_create(
@@ -33,10 +61,10 @@ class Command(BaseCommand):
                 "end_bairro": "Centro",
                 "end_rua": "Rua da Saúde",
                 "end_numero": "100",
-            }
+            },
         )
 
-        if options['limpar']:
+        if options["limpar"]:
             self.stdout.write("Limpando dados antigos...")
             Requisicao.objects.all().delete()
             Paciente.objects.all().delete()
@@ -44,6 +72,7 @@ class Command(BaseCommand):
         # Gerar CPF e Cartão SUS válidos
         def gerar_cpf():
             import random
+
             base = [random.randint(0, 9) for _ in range(9)]
             for _ in range(2):
                 peso = len(base) + 1
@@ -54,14 +83,78 @@ class Command(BaseCommand):
 
         def gerar_cartao_sus():
             import random
+
             return f"{random.randint(100, 999)} {random.randint(1000, 9999)} {random.randint(1000, 9999)} {random.randint(1000, 9999)}"
 
+        # Usuários de teste (não duplica se rodar de novo; atualiza a senha)
+        User = get_user_model()
+        if options["limpar"]:
+            User.objects.filter(
+                username__in=[u[0] for u in self.USUARIOS_TESTE]
+            ).delete()
+
+        for username, nome_completo, funcao, superusuario in self.USUARIOS_TESTE:
+            usuario, criado = User.objects.get_or_create(
+                username=username,
+                defaults={
+                    "nome_completo": nome_completo,
+                    "email": f"{username}@salus.teste",
+                    "cpf": gerar_cpf(),
+                    "sexo": random.choice(list(CHOICES_SEXO.keys())),
+                    "data_nascimento": date.today()
+                    - timedelta(days=random.randint(365 * 22, 365 * 60)),
+                    "celular": f"(84) 9{random.randint(1000, 9999)}-{random.randint(1000, 9999)}",
+                    "funcao": funcao,
+                    "secretaria": secretaria,
+                    "is_staff": superusuario,
+                    "is_superuser": superusuario,
+                },
+            )
+            usuario.set_password(options["senha"])
+            usuario.save()
+            acao = "criado" if criado else "já existia (senha redefinida)"
+            self.stdout.write(f"  Usuário {username} ({CHOICES_FUNCAO[funcao]}) {acao}")
+
         # Nomes fictícios
-        nomes = ["João", "Maria", "Pedro", "Ana", "Lucas", "Julia", "Carlos", "Fernanda",
-                 "Rafael", "Beatriz", "Gustavo", "Larissa", "Matheus", "Camila", "Thiago",
-                 "Letícia", "Bruno", "Amanda", "Diego", "Gabriela", "Felipe", "Isabela"]
-        sobrenomes = ["Silva", "Souza", "Oliveira", "Costa", "Pereira", "Almeida", "Lima",
-                      "Rocha", "Nunes", "Mendes", "Freitas", "Cavalcanti", "Barbosa"]
+        nomes = [
+            "João",
+            "Maria",
+            "Pedro",
+            "Ana",
+            "Lucas",
+            "Julia",
+            "Carlos",
+            "Fernanda",
+            "Rafael",
+            "Beatriz",
+            "Gustavo",
+            "Larissa",
+            "Matheus",
+            "Camila",
+            "Thiago",
+            "Letícia",
+            "Bruno",
+            "Amanda",
+            "Diego",
+            "Gabriela",
+            "Felipe",
+            "Isabela",
+        ]
+        sobrenomes = [
+            "Silva",
+            "Souza",
+            "Oliveira",
+            "Costa",
+            "Pereira",
+            "Almeida",
+            "Lima",
+            "Rocha",
+            "Nunes",
+            "Mendes",
+            "Freitas",
+            "Cavalcanti",
+            "Barbosa",
+        ]
 
         municipios = list(CHOICES_MUNICIPIOS.values())
         cids = list(CHOICES_CID.keys())
@@ -77,8 +170,10 @@ class Command(BaseCommand):
             nome = f"{random.choice(nomes)} {random.choice(sobrenomes)}"
             cpf = gerar_cpf()
             sus = gerar_cartao_sus()
-            data_nasc = date.today() - timedelta(days=random.randint(365*18, 365*80))
-            
+            data_nasc = date.today() - timedelta(
+                days=random.randint(365 * 18, 365 * 80)
+            )
+
             paciente = Paciente.objects.create(
                 secretaria=secretaria,
                 nome=nome,
@@ -114,7 +209,7 @@ class Command(BaseCommand):
                 cns = random.choice(profs)
                 dados_prof = PROFISSIONAIS_AUTORIZADOS[cns]
                 cnes = dados_prof["unidade_cnes"]
-                
+
                 status = random.choice(status_list)
                 data_exp = timezone.localdate() - timedelta(days=random.randint(1, 90))
                 data_marc = None
@@ -135,4 +230,9 @@ class Command(BaseCommand):
                     documento="documentos_requisicao/exemplo.pdf",
                 )
 
-        self.stdout.write(self.style.SUCCESS(f"Pronto! {qtd} pacientes e suas requisições criados."))
+        self.stdout.write(
+            self.style.SUCCESS(f"Pronto! {qtd} pacientes e suas requisições criados.")
+        )
+        self.stdout.write(
+            f"Login dos usuários de teste: admin, gestor, funcionario1, funcionario2 | senha: {options['senha']}"
+        )
