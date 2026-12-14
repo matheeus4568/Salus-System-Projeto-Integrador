@@ -11,6 +11,9 @@
     <link rel="stylesheet" href="{% static 'css/components/breadcrumbs.css' %}">
     <link rel="stylesheet" href="{% static 'css/toast.css' %}">
     <link rel="stylesheet" href="{% static 'css/history.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/confirm_modal.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/upload_modal.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/clickable_icon.css' %}">
     <link rel="stylesheet" href="{% static 'css/daisyui.min.css' %}">
     {% block extra_css %}{% endblock %}
     <title>{% block title %}{{ title|default:"Untitled Page" }}{% endblock %}</title>
@@ -41,18 +44,20 @@
         {% if messages %}
             {% for message in messages %}
                 <div class="toast toast-{{ message.tags }}">
-                    <span class="toast-icon">
-                        {% if message.tags == 'success' %}
-                            {% include 'components/icon.html' with icon="icon-big-check" color="var(--success)" %}
-                        {% elif message.tags == 'error' %}
-                            {% include 'components/icon.html' with icon="icon-danger" color="var(--error)" %}
-                        {% else %}
-                            {% include 'components/icon.html' with icon="icon-information" %}
-                        {% endif %}
-                    </span>
-                    <span class="toast-message">{{ message }}</span>
-                    <button class="toast-close" onclick="this.parentElement.remove()">
-                        {% include 'components/icon.html' with icon="icon-x" color="var(--white)" %}
+                    <div class="flex direction-row gap-md align-items-center">
+                        <span class="toast-icon">
+                            {% if message.tags == 'success' %}
+                                {% include 'components/icon.html' with icon="icon-big-check" color="var(--white)" %}
+                            {% elif message.tags == 'error' %}
+                                {% include 'components/icon.html' with icon="icon-danger" color="var(--white)" %}
+                            {% else %}
+                                {% include 'components/icon.html' with icon="icon-information" color="var(--white)" %}
+                            {% endif %}
+                        </span>
+                        <span class="toast-message">{{ message }}</span>
+                    </div>
+                    <button class="toast-close" onclick="dismissToast(this.parentElement)">
+                        {% include 'components/clickable_icon.html' with icon='icon-big-x' icon_color='var(--white)'%}
                     </button>
                 </div>
             {% endfor %}
@@ -63,9 +68,71 @@
     <div id="modal-historico" class="modal-historico" style="display: none;">
         <div class="modal-historico-conteudo">
             <button type="button" class="modal-fechar" onclick="fecharModalHistorico()">
-                {% include 'components/icon.html' with icon="icon-big-x" color="var(--black)" %}
+                {% include 'components/clickable_icon.html' with icon='icon-big-x' icon_color='var(--black)'%}
             </button>
             <div id="modal-historico-body">Carregando...</div>
+        </div>
+    </div>
+
+    <!-- MODAL DELETE E RESTAURAR -->
+    <!-- Modal de confirmação reutilizável -->
+    <div id="modal-confirmacao" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <div class="modal-box">
+
+            <div class="flex direction-row justfy-content-space-between">
+                <div class="flex direction-row gap-sm sub-info align-items-center">
+                    {% include 'components/icon.html' with icon="icon-danger" %}
+                    <h3 id="modal-titulo" class="modal-title">Confirmar ação</h3>
+                </div>
+                <button type="button" class="modal-close" onclick="fecharModal()" aria-label="Fechar">
+                    {% include 'components/clickable_icon.html' with icon='icon-x' %}
+                </button>
+            </div>
+            
+            <hr>
+
+            <div class="modal-body flex direction-column gap-md">
+                <p id="modal-mensagem" class="modal-message txt-md"></p>
+
+                <div class="modal-ilustracao flex justfy-content-center align-items-center padding-sm" id="modal-ilustracao"></div>
+
+                <div id="modal-submensagem-container" class="flex direction-row gap-sm sub-info align-items-center" style="display: none;">
+                    {% include 'components/icon.html' with icon="icon-information" %}
+                    <p id="modal-submensagem" class="modal-submessage txt-sm mid-gray"></p>
+                </div>
+            </div>
+            
+            <div class="modal-actions flex direction-row gap-sm justfy-content-center">
+                <form id="modal-form" method="POST">
+                    {% csrf_token %}
+                        {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Confirmar" properties='id="modal-btn-confirmar" type=submit' %}
+                </form>
+                {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Cancelar" properties='onclick="fecharModal()"' %}
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE UPLOAD DE ARQUIVO -->
+    <div id="modal-upload" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-upload-titulo">
+        <div class="modal-box modal-upload-box">
+
+            <div class="flex direction-row justfy-content-space-between align-items-center">
+                <h3 id="modal-upload-titulo" class="modal-title">Inserir arquivo</h3>
+                <button type="button" class="modal-close" onclick="fecharModalUpload()" aria-label="Fechar">
+                    {% include 'components/clickable_icon.html' with icon='icon-x' %}
+                </button>
+            </div>
+
+            <div class="upload-dropzone" id="upload-dropzone">
+                <div class="upload-ilustracao">
+                    <img src="{% static 'images/state/InserirArquivo.svg' %}" alt="Inserir arquivo">
+                </div>
+
+                {% include "components/button.html" with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text="Procurar" properties='id="upload-btn-procurar"' %}
+
+                <p class="txt-md ">ou arraste o arquivo</p>
+            </div>
+
         </div>
     </div>
 
@@ -89,5 +156,6 @@
 
     <script src="{% static 'js/toast.js' %}"></script>
     <script src="{% static 'js/history.js' %}"></script>
+    <script src="{% static 'js/components/confirm_modal.js' %}"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@ def breadcrumbs(request):
         
         is_id = parte.isdigit()
         if is_id:
-            titulo = f"Detalhes #{parte}"
+            titulo = f"Detalhes"
             
 
         breadcrumbs.append({

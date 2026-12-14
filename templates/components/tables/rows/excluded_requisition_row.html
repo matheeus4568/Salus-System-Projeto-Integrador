@@ -14,10 +14,20 @@
             <td style="width: 10%;" >{% include "components/badges/priority_badge.html" with prioridade=item.prioridade %}</td>
             <td style="width: 10%;" >{% include "components/badges/status_badge.html" with status=item.status %}</td>
             <td style="width: 10%;">
-                <form method="POST" action="{% url 'RequisicoesPacientes:requisicaoRestaurar' item.id %}" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja restaurar esta requisição?');">
-                    {% csrf_token %}
-                    {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Restaurar" properties='type="submit"' %}
-                </form>
+                <a
+                    href="#"
+                    data-confirmar-modal
+                    data-url="{% url 'RequisicoesPacientes:requisicaoRestaurar' item.id %}"
+                    data-titulo="Restaurar Requisicao"
+                    data-mensagem="Restaurar Requisicao de {{ item.paciente }}?"
+                    data-submensagem=""
+                    data-ilustracao="{% static 'images/state/RequisicaoRestore.svg' %}"
+                    data-acao="Restaurar"
+                    data-tipo="neutral"
+                    onclick="return false;"
+                >
+                    {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Restaurar" %}
+                </a>
             </td>
         </tr>
     {% endfor %}

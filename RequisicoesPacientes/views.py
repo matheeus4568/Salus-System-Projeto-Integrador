@@ -28,8 +28,8 @@ class HomeView(LoginRequiredMixin, ListView):
         
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        requisicoes = Requisicao.objects.filter(is_active=True)  # <-- Filtro
-        pacientes = Paciente.objects.filter(is_active=True)  # <-- Filtro
+        requisicoes = Requisicao.objects.filter(is_active=True)
+        pacientes = Paciente.objects.filter(is_active=True)
 
         context.update(
             {
@@ -179,7 +179,7 @@ class RequisicaoRestaurarView(LoginRequiredMixin, View):
         if not requisicao.paciente.is_active:
             messages.error(
                 request, 
-                f"Não é possível restaurar a requisição. O paciente '{requisicao.paciente.nome}' está excluído. Restaure o paciente primeiro."
+                f"Não é possível restaurar a requisição. Restaure o paciente '{requisicao.paciente.nome}'."
             )
             return redirect("RequisicoesPacientes:requisicoesExcluidas")
         

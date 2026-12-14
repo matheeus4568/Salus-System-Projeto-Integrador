@@ -397,10 +397,18 @@ hr {
     gap: var(--spacing-md);
 }
 
+.padding-sm {
+    padding: var(--spacing-sm);
+}
+
 .padding-lg {
     padding: var(--spacing-lg);
 }
 
 .margin-md {
     margin: var(--spacing-md);
+}
+
+.margin-sm {
+    margin: var(--spacing-sm);
 }
