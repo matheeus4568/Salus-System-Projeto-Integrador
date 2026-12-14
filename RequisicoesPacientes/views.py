@@ -34,13 +34,13 @@ class HomeView(LoginRequiredMixin, ListView):
         context.update(
             {
                 "requisicoes_totais": requisicoes.count(),
-                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
-                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
+                "requisicoes_pendentes": requisicoes.filter(status="Pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="Marcada").count(),
                 "requisicoes_encerradas": requisicoes.filter(
-                    status="encerrada"
+                    status="Encerrada"
                 ).count(),
                 "requisicoes_canceladas": requisicoes.filter(
-                    status="cancelada"
+                    status="Cancelada"
                 ).count(),
                 "pacientes_totais": pacientes.count(),
             }
@@ -56,6 +56,7 @@ class RequisicaoListaView(LoginRequiredMixin, ListView):
     model = Requisicao
     template_name = "RequisicoesPacientes/requisicoes.html"
     context_object_name = "requisicoes"
+    paginate_by = 10
 
     def get_queryset(self):
         return Requisicao.objects.filter(is_active=True)
@@ -67,13 +68,13 @@ class RequisicaoListaView(LoginRequiredMixin, ListView):
         context.update(
             {
                 "requisicoes_totais": requisicoes.count(),
-                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
-                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
+                "requisicoes_pendentes": requisicoes.filter(status="Pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="Marcada").count(),
                 "requisicoes_encerradas": requisicoes.filter(
-                    status="encerrada"
+                    status="Encerrada"
                 ).count(),
                 "requisicoes_canceladas": requisicoes.filter(
-                    status="cancelada"
+                    status="Cancelada"
                 ).count(),
                 "lista_colunas": [
                     "Recebimento",
@@ -143,19 +144,12 @@ def requisicao_historico(request, requisicaoId):
         'historico': historico_com_rotulos,
     })
 
-    
-class RequisicoesExcluidasListaView(LoginRequiredMixin, ListView):
-    model = Requisicao
-    template_name = "RequisicoesPacientes/requisicoes_excluidas.html"
-    context_object_name = "requisicoes_excluidas"
-
-    def get_queryset(self):
-        return Requisicao.objects.filter(is_active=False).order_by('-deleted_at')
 
 class RequisicoesExcluidasListaView(LoginRequiredMixin, ListView):
     model = Requisicao
     template_name = "RequisicoesPacientes/requisicoes_excluidas.html"
     context_object_name = "requisicoes_excluidas"
+    paginate_by = 10
 
     def get_queryset(self):
         return Requisicao.objects.filter(is_active=False).order_by('-deleted_at')
@@ -165,7 +159,7 @@ class RequisicoesExcluidasListaView(LoginRequiredMixin, ListView):
         requisicoes_excluidas = self.object_list
 
         context.update({
-            "requisicoes_excluidas_qnt": requisicoes_excluidas.count(),  # <-- corrigido
+            "requisicoes_excluidas_qnt": requisicoes_excluidas.count(), 
             "lista_colunas": [
                 "Excluída em",
                 "Paciente",
@@ -202,6 +196,7 @@ class PacienteListaView(LoginRequiredMixin, ListView):
     model = Paciente
     template_name = "RequisicoesPacientes/pacientes.html"
     context_object_name = "pacientes"
+    paginate_by = 10
 
     def get_queryset(self):
         return Paciente.objects.filter(is_active=True)
@@ -214,10 +209,10 @@ class PacienteListaView(LoginRequiredMixin, ListView):
             {
                 "pacientes_totais": pacientes.count(),
                 "pacientes_requisicoes_pendentes": pacientes.filter(
-                    requisicoes__status="pendente"
+                    requisicoes__status="Pendente"
                 ).count(),
                 "pacientes_requisicoes_marcadas": pacientes.filter(
-                    requisicoes__status="marcada"
+                    requisicoes__status="Marcada"
                 ).count(),
                 "lista_colunas": [
                     "Nome",
@@ -236,6 +231,7 @@ class PacienteDetalhesView(LoginRequiredMixin, DetailView):
     template_name = "RequisicoesPacientes/paciente.html"
     context_object_name = "paciente"
     pk_url_kwarg = "pacienteId"
+    paginate_by = 10
     
     def get_queryset(self):
         return Paciente.objects.filter(is_active=True)
@@ -248,13 +244,13 @@ class PacienteDetalhesView(LoginRequiredMixin, DetailView):
             {
                 "requisicoes": requisicoes,
                 "requisicoes_totais": requisicoes.count(),
-                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
-                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
+                "requisicoes_pendentes": requisicoes.filter(status="Pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="Marcada").count(),
                 "requisicoes_encerradas": requisicoes.filter(
-                    status="encerrada"
+                    status="Encerrada"
                 ).count(),
                 "requisicoes_canceladas": requisicoes.filter(
-                    status="cancelada"
+                    status="Cancelada"
                 ).count(),
                 "lista_colunas": [
                     "Recebimento",
@@ -320,7 +316,8 @@ def paciente_historico(request, pacienteId):
 class PacientesExcluidosListaView(LoginRequiredMixin, ListView):
     model = Paciente
     template_name = "RequisicoesPacientes/pacientes_excluidos.html"
-    context_object_name = "pacientes_excluidos"  # <-- o template usa "pacientes"
+    context_object_name = "pacientes_excluidos" 
+    paginate_by = 10  
 
     def get_queryset(self):
         return Paciente.objects.filter(is_active=False).order_by('-deleted_at')

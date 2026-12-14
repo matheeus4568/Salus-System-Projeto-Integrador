@@ -1,13 +1,13 @@
 {% load static %}
 
 <div class="badge status {{ status|lower }}-bg {{ status|lower }}-fg">
-    {% if status == "pendente" %}
+    {% if status == "Pendente" %}
     {% include 'components/icon.html' with icon="icon-circle" color='var(--pendente-fg)' %}
-    {% elif status == "marcada" %}
+    {% elif status == "Marcada" %}
     {% include 'components/icon.html' with icon="icon-sparkle" color='var(--marcada-fg)' %}
-    {% elif status == "encerrada" %}
+    {% elif status == "Encerrada" %}
     {% include 'components/icon.html' with icon="icon-check" color='var(--encerrada-fg)' %}
-    {% elif status == "cancelada" %}
+    {% elif status == "Cancelada" %}
     {% include 'components/icon.html' with icon="icon-x" color='var(--cancelada-fg)' %}
     {% endif %}
     {{ status }}

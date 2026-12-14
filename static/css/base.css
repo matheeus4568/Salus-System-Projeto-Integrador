@@ -256,6 +256,7 @@ hr {
     font-family: var(--system-font-alt);
     font-size: var(--fs-xl);
     font-weight: var(--fw-bold);
+    line-height: var(--spacing-xl);
 }
 
 /*Link (sem o tamanho) no Figma*/
@@ -273,6 +274,11 @@ hr {
 .sub-title {
     margin: var(--spacing-lg) 0 0 var(--spacing-lg);
 }
+
+.sub-info {
+    margin: 0 0 0 var(--spacing-sm);
+}
+
 
 .mid-gray{
     color: var(--mid-gray);
@@ -389,4 +395,12 @@ hr {
 
 .gap-md {
     gap: var(--spacing-md);
+}
+
+.padding-lg {
+    padding: var(--spacing-lg);
+}
+
+.margin-md {
+    margin: var(--spacing-md);
 }

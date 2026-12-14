@@ -8,8 +8,16 @@
     {% if list_items %}
         {% include 'components/tables/rows/patient_row.html' with list_items=list_items %}
     {% else %}
-        <tr>
-            <td colspan="{{ list_columns|length }}">Nenhuma requisição encontrada.</td>
+        <tr  class="no-hover-tr">
+            <td colspan="{{ list_columns|length }}">
+                <div class="flex direction-column align-items-center justfy-content-center gap-sm margin-md">
+                    <img src="{% static 'images/state/PacienteNotFound.svg' %}" alt="Paciente não encontrado" class="state-img">
+                    <p>Nenhum paciente cadastrado</p>
+                    <a href="{% url 'RequisicoesPacientes:pacienteCriar' %}">
+                        {% include "components/button.html" with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text="Adicionar paciente" %}
+                    </a>
+                </div>
+            </td>
         </tr>
     {% endif %}
 </table>
