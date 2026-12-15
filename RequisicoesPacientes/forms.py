@@ -5,6 +5,8 @@ from RequisicoesPacientes.constants import CHOICES_PRIORIDADE, CHOICES_SEXO, CHO
 from .models import Paciente, Requisicao
 import json
 from django.utils import timezone
+from django.contrib.auth import get_user_model
+from mvp_forms.widgets import TomSelect
 
 from mvp_forms.widgets import TomSelect
 from django_tomselect import TomSelectConfig, PluginDropdownHeader
@@ -409,3 +411,34 @@ class RequisicaoUpdateForm(BaseRequisicaoForm):
             raise forms.ValidationError("A data de marcação é obrigatória quando o status é 'Marcada'.")
             
         return data_marcada
+
+user = get_user_model()
+
+class EditarMeusDadosForm(forms.ModelForm):
+    class Meta:
+        model = user
+        fields = [
+            'nome_completo',
+            'sexo',
+            'data_nascimento',
+            'foto_perfil',
+            'email',
+            'celular',
+            'cpf',
+        ]
+        labels = {
+            'nome_completo':'Nome',
+            'sexo':'Sexo',
+            'data_nascimento':'Data de Nascimento',
+            'foto_perfil':'Foto do perfil',
+            'email':'Email',
+            'celular':'Celular',
+            'cpf':'CPF',
+        }
+        widgets = {
+            'sexo': forms.Select(attrs={'class': 'custom-select'}),
+            'data_nascimento': forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={'type': 'date'}
+            )
+        }

@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth import get_user_model
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
@@ -10,7 +11,7 @@ from django.views.generic import (
     UpdateView,
 )
 
-from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm
+from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm, EditarMeusDadosForm
 from .models import Paciente, Requisicao, Secretaria
 from .constants import *
 
@@ -284,3 +285,19 @@ class AlergiaAutocomplete(AutocompleteIterablesView):
 class DeficienciaAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_DEFICIENCIAS
     allow_anonymous = True
+
+user_model = get_user_model()
+
+class EditarMeusDadosView(LoginRequiredMixin, UpdateView):
+    model = get_user_model()
+    form_class = EditarMeusDadosForm
+    template_name = "RequisicoesPacientes/editar_meus_dados.html"
+    context_object_name = "user"
+    pk_url_kwarg = "userId"
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def get_success_url(self):
+        messages.success(self.request, "Dados atualizados com sucesso!")
+        return self.request.path  

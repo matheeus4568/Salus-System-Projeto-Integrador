@@ -33,7 +33,8 @@ urlpatterns = [
     path('bairro-autocomplete/', views.BairroAutocomplete.as_view(), name='bairro-autocomplete'),
     path('alergia-autocomplete/', views.AlergiaAutocomplete.as_view(), name='alergia-autocomplete'),
     path('deficiencia-autocomplete/', views.DeficienciaAutocomplete.as_view(), name='deficiencia-autocomplete'),
-    
+
+    path("editar_meus_dados/", views.EditarMeusDadosView.as_view(), name="editar_meus_dados"),
 ]
 
 if settings.DEBUG:
