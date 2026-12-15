@@ -13,8 +13,10 @@ from django.views.generic import (
     View,
 )
 
-from .filters import FiltroPacienteForm, FiltroRequisicaoForm, FiltroSecretariaForm, FiltroRequisicaoExcluidaForm, FiltroPacienteExcluidoForm
+from .filters import FiltroPacienteForm, FiltroRequisicaoForm, FiltroSecretariaForm, FiltroRequisicaoExcluidaForm, FiltroPacienteExcluidoForm, FiltroFuncionarioForm
 from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm, SecretariaForm
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.core.paginator import Paginator
 
@@ -31,6 +33,7 @@ from .relatorios import (
 )
 from core.mixins import SuccessMessageMixin
 from core.views import _rotular_historico
+from users.permissoes import AdminRequiredMixin, eh_admin, pode_gerenciar_funcionarios
 
 from django.contrib.auth.decorators import login_required
 from django_tomselect.autocompletes import (
@@ -105,7 +108,61 @@ class FiltroListaMixin:
 # SECRETARIAS
 # =====================================================================
 
-class SecretariaListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
+class SecretariaContextoMixin:
+    """Contexto da tela de secretaria: dados + funcionários (se o usuário puder ver)."""
+    funcionarios_por_pagina = 10
+
+    def contexto_secretaria(self, secretaria):
+        user = self.request.user
+        pode_gerenciar = pode_gerenciar_funcionarios(user, secretaria)
+        contexto = {
+            "secretaria": secretaria,
+            "pode_gerenciar": pode_gerenciar,
+            "eh_admin": eh_admin(user),
+        }
+        if not pode_gerenciar:
+            return contexto
+
+        filtro_form = FiltroFuncionarioForm(self.request.GET or None)
+        funcionarios = filtro_form.filtrar(
+            get_user_model().objects.filter(secretaria=secretaria, is_active=True)
+        )
+        page_obj = Paginator(funcionarios, self.funcionarios_por_pagina).get_page(
+            self.request.GET.get("page")
+        )
+        contexto.update(
+            {
+                "filtro_form": filtro_form,
+                "funcionarios": page_obj.object_list,
+                "page_obj": page_obj,
+                "paginator": page_obj.paginator,
+                "lista_colunas_funcionarios": ["Nome", "E-mail", "Função", "CPF", "Ações"],
+                "limpar_url": self.request.path,
+            }
+        )
+        return contexto
+
+
+class MinhaSecretariaView(LoginRequiredMixin, SecretariaContextoMixin, TemplateView):
+    """Navbar de gestor/funcionário: abre a secretaria do usuário logado."""
+    template_name = "RequisicoesPacientes/secretaria.html"
+
+    def get(self, request, *args, **kwargs):
+        # Admin sem secretaria própria vai direto para a lista
+        if request.user.secretaria_id is None and eh_admin(request.user):
+            return redirect("RequisicoesPacientes:secretarias")
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        secretaria = self.request.user.secretaria
+        if secretaria is not None and not secretaria.is_active:
+            secretaria = None  # secretaria excluída: trata como sem vínculo
+        context.update(self.contexto_secretaria(secretaria))
+        return context
+
+
+class SecretariaListaView(AdminRequiredMixin, FiltroListaMixin, ListView):
     model = Secretaria
     template_name = "RequisicoesPacientes/secretarias.html"
     context_object_name = "secretarias"
@@ -132,30 +189,37 @@ class SecretariaListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
         return context
 
 
-class SecretariaDetalhesView(LoginRequiredMixin, DetailView):
+class SecretariaDetalhesView(LoginRequiredMixin, SecretariaContextoMixin, DetailView):
+    """Secretaria pelo ID: admin abre qualquer uma; os demais, só a própria."""
     model = Secretaria
     template_name = "RequisicoesPacientes/secretaria.html"
     context_object_name = "secretaria"
     pk_url_kwarg = "secretariaId"
 
+    def get_queryset(self):
+        return Secretaria.objects.filter(is_active=True)
+
+    def get_object(self, queryset=None):
+        secretaria = super().get_object(queryset)
+        user = self.request.user
+        if not eh_admin(user) and user.secretaria_id != secretaria.pk:
+            raise PermissionDenied
+        return secretaria
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(
-            {
-                "secretaria": self.object,
-            }
-        )
+        context.update(self.contexto_secretaria(self.object))
         return context
 
 
-class SecretariaCriarView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+class SecretariaCriarView(AdminRequiredMixin, SuccessMessageMixin, CreateView):
     model = Secretaria
     form_class = SecretariaForm
     template_name = "RequisicoesPacientes/criar_secretaria.html"
     success_url = reverse_lazy("RequisicoesPacientes:secretarias")
     success_message = "Secretaria criada com êxito."
 
-class SecretariaEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+class SecretariaEditarView(AdminRequiredMixin, SuccessMessageMixin, UpdateView):
     model = Secretaria
     form_class = SecretariaForm
     template_name = "RequisicoesPacientes/editar_secretaria.html"
@@ -168,7 +232,7 @@ class SecretariaEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
             "RequisicoesPacientes:secretaria", kwargs={"secretariaId": self.object.pk}
         )
 
-class SecretariaDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
+class SecretariaDeletarView(AdminRequiredMixin, SuccessMessageMixin, DeleteView):
     model = Secretaria
     pk_url_kwarg = "secretariaId"
     success_url = reverse_lazy("RequisicoesPacientes:secretarias")

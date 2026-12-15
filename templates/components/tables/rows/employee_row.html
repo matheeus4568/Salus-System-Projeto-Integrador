@@ -1,0 +1,39 @@
+{% load static %}
+<!-- VARIAVEIS DO EMPLOYEE_ROW -->
+<!-- list_items: funcionários (CustomUser) -->
+<tbody>
+    {% for item in list_items %}
+        <tr>
+            <td style="width: 30%;">
+                {{ item.nome_completo|default:item.username }}
+                {% if item.pk == request.user.pk %}<span class="txt-sm mid-gray">(você)</span>{% endif %}
+            </td>
+            <td style="width: 25%;">{{ item.email }}</td>
+            <td style="width: 12%;">{{ item.get_funcao_display }}</td>
+            <td style="width: 15%;">{{ item.cpf }}</td>
+            <td style="width: 18%;">
+                <div class="flex direction-row gap-sm">
+                    <a href="{% url 'users:funcionarioEditar' item.pk %}">
+                        {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Editar" %}
+                    </a>
+                    {% if item.pk != request.user.pk %}
+                        <a
+                            href="#"
+                            data-confirmar-modal
+                            data-url="{% url 'users:funcionarioExcluir' item.pk %}"
+                            data-titulo="Excluir funcionário"
+                            data-mensagem="Excluir {{ item.nome_completo|default:item.username }}?"
+                            data-submensagem="A pessoa não conseguirá mais entrar no sistema."
+                            data-ilustracao="{% static 'images/state/PacienteDelete.svg' %}"
+                            data-acao="Excluir"
+                            data-tipo="danger"
+                            onclick="return false;"
+                        >
+                            {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="danger" button_text="Excluir" %}
+                        </a>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+</tbody>

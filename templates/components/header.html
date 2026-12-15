@@ -9,6 +9,7 @@
 <!-- url_profile: url da pagina do perfil -->
 
 {% url 'users:perfil' as perfil_url %}
+{% url 'RequisicoesPacientes:minhaSecretaria' as minha_secretaria_url %}
 <div class="header">
 
     <div class="header-icon-title">
@@ -18,7 +19,7 @@
 
     <div class="header-menu">
 
-        <a class="header-menu-item" href="{{ url_secretary }}">
+        <a class="header-menu-item" href="{{ url_secretary|default:minha_secretaria_url }}">
             {% include 'components/icon.html' with icon='icon-secretary' %}
             <div class="">
             <p class="txt-sm mid-gray">Secretaria de</p>

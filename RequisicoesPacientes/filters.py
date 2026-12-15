@@ -5,7 +5,7 @@ from django import forms
 from django.db.models import Q
 from django.utils import timezone
 
-from .constants import CHOICES_PRIORIDADE, CHOICES_PROCEDIMENTO, CHOICES_STATUS, CHOICES_ESTADOS
+from .constants import CHOICES_PRIORIDADE, CHOICES_PROCEDIMENTO, CHOICES_STATUS, CHOICES_ESTADOS, CHOICES_FUNCAO
 
 
 CHOICES_ESPECIFICIDADES_FILTRO = {
@@ -299,4 +299,36 @@ class FiltroSecretariaForm(FiltroBaseForm):
             )
         if dados["estado"]:
             qs = qs.filter(end_estado__iexact=dados["estado"])
+        return qs
+
+
+class FiltroFuncionarioForm(FiltroBaseForm):
+    """Lista de funcionários na tela da secretaria."""
+    ORDENACOES = {
+        "ordem_alfabetica": ("nome_completo", "id"),
+        "recentes": ("-date_joined", "-id"),
+        "antigos": ("date_joined", "id"),
+    }
+
+    ordem = forms.ChoiceField(
+        required=False,
+        label="Ordem de exibição",
+        choices=[
+            ("ordem_alfabetica", "Ordem alfabética"),
+            ("recentes", "Recente"),
+            ("antigos", "Antigo"),
+        ],
+    )
+    funcao = forms.ChoiceField(required=False, choices=_com_vazio("Função", CHOICES_FUNCAO))
+
+    def aplicar_filtros(self, qs, dados):
+        if termo := dados["q"].strip():
+            qs = qs.filter(
+                Q(nome_completo__icontains=termo)
+                | Q(email__icontains=termo)
+                | Q(cpf__icontains=termo)
+                | Q(username__icontains=termo)
+            )
+        if dados["funcao"]:
+            qs = qs.filter(funcao=dados["funcao"])
         return qs

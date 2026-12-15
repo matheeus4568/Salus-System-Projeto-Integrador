@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block extra_css %}
+<!-- TomSelect (sexo, função, secretaria) -->
+{{ form.media }}
+<link rel="stylesheet" href="{% static 'css/components/navbar.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/header.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/field.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/button.css' %}">
+<link rel="stylesheet" href="{% static 'RequisicoesPacientes/css/forms.css' %}">
+{% endblock %}
+
+{% block aside %}
+{% include "components/navbar.html" %}
+{% endblock %}
+
+{% block header %}
+{% include "components/header.html" with page_title=titulo title_icon="person-img.svg" %}
+{% endblock %}
+
+{% block main %}
+<div class="form-wrapper">
+    <div class="container direction-column">
+        <h2>{{ titulo }}</h2>
+        {% if secretaria %}
+            <p class="txt-sm mid-gray">{{ secretaria.nome_secretaria }}</p>
+        {% endif %}
+        <hr>
+
+        <form method="post" class="flex direction-column gap-md" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="field-error txt-sm">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <div class="sub-title flex direction-row gap-sm">
+                <h3>Dados pessoais</h3>
+            </div>
+            <div class="field-group">
+                {% include 'components/field.html' with field=form.nome_completo %}
+                {% include 'components/field.html' with field=form.sexo %}
+                {% include 'components/field.html' with field=form.data_nascimento %}
+                {% include 'components/field.html' with field=form.cpf %}
+            </div>
+
+            <div class="sub-title flex direction-row gap-sm">
+                <h3>Contato</h3>
+            </div>
+            <div class="field-group">
+                {% include 'components/field.html' with field=form.email %}
+                {% include 'components/field.html' with field=form.celular %}
+            </div>
+
+            <div class="sub-title flex direction-row gap-sm">
+                <h3>Acesso ao sistema</h3>
+            </div>
+            <div class="field-group">
+                {% include 'components/field.html' with field=form.username %}
+                {% include 'components/field.html' with field=form.funcao %}
+                {% if form.secretaria %}
+                    {% include 'components/field.html' with field=form.secretaria %}
+                {% endif %}
+                {% if form.password1 %}
+                    {% include 'components/field.html' with field=form.password1 %}
+                    {% include 'components/field.html' with field=form.password2 %}
+                {% endif %}
+            </div>
+            {% if form.funcao.help_text %}
+                <p class="txt-sm mid-gray">{{ form.funcao.help_text }}</p>
+            {% endif %}
+
+            <div class="flex direction-row gap-sm items-center" style="justify-content: center;">
+                <a href="{{ voltar_url }}">
+                    {% include "components/button.html" with button_size="big" button_hierarchy="secondary" button_intent="neutral" button_text="Cancelar" properties='type="button"' %}
+                </a>
+                {% include "components/button.html" with button_size="big" button_hierarchy="primary" button_intent="neutral" button_text="Salvar" properties='type="submit"' %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -32,6 +32,7 @@ urlpatterns = [
     path("paciente/<int:pacienteId>/restaurar/", views.PacienteRestaurarView.as_view(), name="pacienteRestaurar"),
     
     # Secretarias
+    path("secretaria/", views.MinhaSecretariaView.as_view(), name="minhaSecretaria"),
     path("secretarias/", views.SecretariaListaView.as_view(), name="secretarias"),
     path("secretarias/criar/", views.SecretariaCriarView.as_view(), name="secretariaCriar"),
     path("secretarias/<int:secretariaId>/", views.SecretariaDetalhesView.as_view(), name="secretaria"),
