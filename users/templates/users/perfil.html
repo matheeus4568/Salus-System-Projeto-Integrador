@@ -25,7 +25,9 @@
 <div class="container direction-column">
     <div class="flex direction-row perfil-header">
         <h2>Perfil</h2>
-        {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" properties='type="button"' %}
+        <a href="{% url 'RequisicoesPacientes:editar_meus_dados' %}">
+            {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-pencil" button_text="Editar" properties='type="button"' %}
+        </a>
     </div>
     <hr>
 
