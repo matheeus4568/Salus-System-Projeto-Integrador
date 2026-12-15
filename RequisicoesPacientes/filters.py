@@ -5,7 +5,7 @@ from django import forms
 from django.db.models import Q
 from django.utils import timezone
 
-from .constants import CHOICES_PRIORIDADE, CHOICES_PROCEDIMENTO, CHOICES_STATUS
+from .constants import CHOICES_PRIORIDADE, CHOICES_PROCEDIMENTO, CHOICES_STATUS, CHOICES_ESTADOS
 
 
 CHOICES_ESPECIFICIDADES_FILTRO = {
@@ -194,3 +194,67 @@ class FiltroPacienteForm(FiltroBaseForm):
             else:
                 qs = qs.filter(requisicoes__status=tipo, requisicoes__is_active=True).distinct()
         return qs
+
+
+class FiltroSecretariaForm(forms.Form):
+    q = forms.CharField(
+        required=False,
+        label="",
+        widget=forms.TextInput(attrs={"placeholder": "Buscar secretaria..."}),
+    )
+    ordem = forms.ChoiceField(
+        required=False,
+        label="Ordem",
+        choices=[
+            ("", "Padrão"),
+            ("recentes", "Recentes"),
+            ("antigos", "Antigos"),
+            ("ordem_alfabetica", "Ordem alfabética"),
+        ],
+        widget=forms.Select(),
+    )
+    estado = forms.ChoiceField(
+        required=False,
+        label="Estado",
+        choices=[("", "Todos os estados")] + list(CHOICES_ESTADOS.items()),
+        widget=forms.Select(),
+    )
+
+    @property
+    def tem_filtro_ativo(self):
+        return any(
+            bool(self.data.get(nome))
+            for nome in ("q", "ordem", "estado")
+        )
+
+    def filtrar(self, queryset):
+        if not self.is_bound:
+            # form unbound: aplica só a ordenação padrão
+            return queryset.order_by("nome_secretaria")
+        if not self.is_valid():
+            return queryset
+        q = self.cleaned_data.get("q")
+        ordem = self.cleaned_data.get("ordem")
+        estado = self.cleaned_data.get("estado")
+
+        if q:
+            queryset = queryset.filter(
+                Q(nome_secretaria__icontains=q)
+                | Q(end_municipio__icontains=q)
+                | Q(end_estado__icontains=q)
+                | Q(telefone__icontains=q)
+            )
+            
+        if ordem == "recentes":
+            queryset = queryset.order_by("-id")
+        elif ordem == "antigos":
+            queryset = queryset.order_by("id")
+        elif ordem == "ordem_alfabetica":
+            queryset = queryset.order_by("nome_secretaria")
+        else:
+            queryset = queryset.order_by("nome_secretaria")
+            
+        if estado:
+            queryset = queryset.filter(end_estado__iexact=estado)
+
+        return queryset

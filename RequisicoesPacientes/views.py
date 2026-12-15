@@ -13,7 +13,7 @@ from django.views.generic import (
     View,
 )
 
-from .filters import FiltroPacienteForm, FiltroRequisicaoForm
+from .filters import FiltroPacienteForm, FiltroRequisicaoForm, FiltroSecretariaForm
 from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm, SecretariaForm
 from django.db.models import Q
 from django.core.paginator import Paginator
@@ -105,40 +105,21 @@ class FiltroListaMixin:
 # SECRETARIAS
 # =====================================================================
 
-class SecretariaListaView(LoginRequiredMixin, ListView):
+class SecretariaListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     model = Secretaria
     template_name = "RequisicoesPacientes/secretarias.html"
     context_object_name = "secretarias"
-    paginate_by = 10
+    filtro_form_class = FiltroSecretariaForm
 
     def get_queryset(self):
-        qs = Secretaria.objects.filter(is_active=True).order_by("nome_secretaria")
-        q = self.request.GET.get("q")
-        if q:
-            qs = qs.filter(
-                Q(nome_secretaria__icontains=q)
-                | Q(end_municipio__icontains=q)
-                | Q(end_estado__icontains=q)
-                | Q(telefone__icontains=q)
-            )
-        estado = self.request.GET.get("estado")
-        if estado:
-            qs = qs.filter(end_estado__iexact=estado)
-        ordem = self.request.GET.get("ordem")
-        if ordem == "recentes":
-            qs = qs.order_by("-id")
-        elif ordem == "antigos":
-            qs = qs.order_by("id")
-        elif ordem == "ordem_alfabetica":
-            qs = qs.order_by("nome_secretaria")
-        return qs
+        return super().get_queryset().filter(is_active=True)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        secretarias = Secretaria.objects.all()
+        secretarias = Secretaria.objects.filter(is_active=True)
         context.update(
             {
-                "secretarias_ativas_qnt": secretarias.filter(is_active=True).count(),
+                "secretarias_ativas_qnt": secretarias.count(),
                 "lista_colunas": [
                     "Nome",
                     "Estado",
