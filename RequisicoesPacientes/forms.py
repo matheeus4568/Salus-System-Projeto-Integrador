@@ -6,6 +6,7 @@ from RequisicoesPacientes.validators import validate_file_extension, validate_fi
 from .models import Paciente, Requisicao, Secretaria
 import json
 from django.utils import timezone
+from django.contrib.auth import get_user_model
 
 from mvp_forms.widgets import TomSelect
 from django_tomselect import TomSelectConfig, PluginDropdownHeader
@@ -717,3 +718,35 @@ class SecretariaForm(IndicadorMixin, forms.ModelForm):
         if commit:
             instance.save()
         return instance
+user = get_user_model()
+
+class EditarMeusDadosForm(forms.ModelForm):
+    class Meta:
+        model = user
+        fields = [
+            'nome_completo',
+            'sexo',
+            'data_nascimento',
+            'foto_perfil',
+            'email',
+            'celular',
+            'cpf',
+        ]
+        labels = {
+            'nome_completo':'Nome',
+            'sexo':'Sexo',
+            'data_nascimento':'Data de Nascimento',
+            'foto_perfil':'Foto do perfil',
+            'email':'Email',
+            'celular':'Celular',
+            'cpf':'CPF',
+        }
+        widgets = {
+            'sexo': forms.Select(attrs={'class': 'custom-select'}),
+            'data_nascimento': forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={'type': 'date'}
+            ),
+            'celular': forms.TextInput(attrs={'placeholder': '(00) 00000-0000', 'data-mask': '(00) 00000-0000'}),
+            'cpf': forms.TextInput(attrs={'placeholder': '000.000.000-00', 'data-mask': '000.000.000-00'}),
+        }

@@ -14,7 +14,7 @@ from django.views.generic import (
 )
 
 from .filters import FiltroPacienteForm, FiltroRequisicaoForm, FiltroSecretariaForm, FiltroRequisicaoExcluidaForm, FiltroPacienteExcluidoForm, FiltroFuncionarioForm
-from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm, SecretariaForm
+from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm, SecretariaForm, EditarMeusDadosForm
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
@@ -615,3 +615,20 @@ class AlergiaAutocomplete(AutocompleteIterablesView):
 class DeficienciaAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_DEFICIENCIAS
     allow_anonymous = True
+
+user_model = get_user_model()
+
+class EditarMeusDadosView(LoginRequiredMixin, UpdateView):
+    form_class = EditarMeusDadosForm
+    template_name = "RequisicoesPacientes/editar_meus_dados.html"
+    context_object_name = "user"
+
+    def get_object(self, queryset=None):
+        return get_user_model().objects.get(pk=self.request.user.pk)
+    
+    def form_valid(self, form):
+        messages.success(self.request, "Dados atualizados com sucesso!")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return self.request.path  
