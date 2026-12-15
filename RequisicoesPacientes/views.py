@@ -13,7 +13,7 @@ from django.views.generic import (
     View,
 )
 
-from .filters import FiltroPacienteForm, FiltroRequisicaoForm, FiltroSecretariaForm
+from .filters import FiltroPacienteForm, FiltroRequisicaoForm, FiltroSecretariaForm, FiltroRequisicaoExcluidaForm, FiltroPacienteExcluidoForm
 from .forms import PacienteForm, RequisicaoCreateForm, RequisicaoUpdateForm, SecretariaForm
 from django.db.models import Q
 from django.core.paginator import Paginator
@@ -195,19 +195,19 @@ class RequisicaoListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # Os cards mostram os totais gerais, independentes dos filtros
         requisicoes = Requisicao.objects.filter(is_active=True)
 
         context.update(
             {
-                "requisicoes_totais": requisicoes.count(),
-                "requisicoes_pendentes": requisicoes.filter(status="pendente").count(),
-                "requisicoes_marcadas": requisicoes.filter(status="marcada").count(),
+                "requisicoes_totais": requisicoes.filter().count(),
+                "requisicoes_pendentes": requisicoes.filter(status="Pendente").count(),
+                "requisicoes_marcadas": requisicoes.filter(status="Marcada").count(),
                 "requisicoes_encerradas": requisicoes.filter(
-                    status="encerrada"
+                    
+                    status="Encerrada"
                 ).count(),
                 "requisicoes_canceladas": requisicoes.filter(
-                    status="cancelada"
+                    status="Cancelada"
                 ).count(),
                 "lista_colunas": [
                     "Recebimento",
@@ -283,32 +283,30 @@ def requisicao_historico(request, requisicaoId):
     )
 
 
-class RequisicoesExcluidasListaView(LoginRequiredMixin, ListView):
+class RequisicoesExcluidasListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     model = Requisicao
     template_name = "RequisicoesPacientes/requisicoes_excluidas.html"
     context_object_name = "requisicoes_excluidas"
-    paginate_by = 10
+    filtro_form_class = FiltroRequisicaoExcluidaForm
 
     def get_queryset(self):
-        return Requisicao.objects.filter(is_active=False).order_by("-deleted_at")
+        return super().get_queryset().filter(is_active=False)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        requisicoes_excluidas = self.object_list
-
-        context.update(
-            {
-                "requisicoes_excluidas_qnt": requisicoes_excluidas.count(),
-                "lista_colunas": [
-                    "Excluída em",
-                    "Paciente",
-                    "Procedimento",
-                    "Prioridade",
-                    "Status",
-                    "Ações",
-                ],
-            }
-        )
+        # contagem total (sem filtro) para o card
+        total = Requisicao.objects.filter(is_active=False).count()
+        context.update({
+            "requisicoes_excluidas_qnt": total,
+            "lista_colunas": [
+                "Excluída em",
+                "Paciente",
+                "Procedimento",
+                "Prioridade",
+                "Status",
+                "Ações",
+            ],
+        })
         return context
 
 
@@ -345,8 +343,6 @@ class PacienteListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # Os cards mostram os totais gerais, independentes dos filtros.
-        # distinct(): um paciente com 2 requisições pendentes conta uma vez só.
         pacientes = Paciente.objects.filter(is_active=True)
 
         context.update(
@@ -467,32 +463,30 @@ def paciente_historico(request, pacienteId):
     )
 
 
-class PacientesExcluidosListaView(LoginRequiredMixin, ListView):
+class PacientesExcluidosListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     model = Paciente
     template_name = "RequisicoesPacientes/pacientes_excluidos.html"
     context_object_name = "pacientes_excluidos"
-    paginate_by = 10
+    filtro_form_class = FiltroPacienteExcluidoForm
 
     def get_queryset(self):
-        return Paciente.objects.filter(is_active=False).order_by("-deleted_at")
+        return super().get_queryset().filter(is_active=False)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        pacientes_excluidos = self.object_list
-
-        context.update(
-            {
-                "pacientes_excluidos_qnt": pacientes_excluidos.count(),
-                "lista_colunas": [
-                    "Excluído em",
-                    "Nome",
-                    "CPF",
-                    "Cartão SUS",
-                    "Ações",
-                ],
-            }
-        )
+        total = Paciente.objects.filter(is_active=False).count()
+        context.update({
+            "pacientes_excluidos_qnt": total,
+            "lista_colunas": [
+                "Excluído em",
+                "Nome",
+                "CPF",
+                "Cartão SUS",
+                "Ações",
+            ],
+        })
         return context
+
 
 
 class PacienteRestaurarView(LoginRequiredMixin, View):

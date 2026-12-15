@@ -16,13 +16,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
+    justify-content: end;
     gap: var(--spacing-sm);
 }
 
 /* Pesquisa */
 .filter-search {
-    width: min(100%, 300px);
-    height: 36px;
+    width: min(100%, 320px);
+    height: 44px; /* igual aos field-container */
     gap: var(--spacing-xs);
 }
 
@@ -30,19 +31,24 @@
     cursor: pointer;
 }
 
-/* Selects (a seta vem do ::after do field.css) */
+/* Selects */
 .filter-item {
-    flex: 1 1 140px;
+    flex: 1 1 160px;
     min-width: 0;
 }
 
+.filter-item:has(button), .filter-item:has(a) {
+    flex: 0;
+    min-width: fit-content;
+}
+
 .filter-select {
-    height: 36px;
+    height: 44px; /* igual aos field-container */
 }
 
 .filter-select select,
 .filter-search input {
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm); /* ou o tamanho padrão dos inputs */
 }
 
 .filter-select select {
@@ -54,17 +60,4 @@
 /* Filtro aplicado: borda azul para destacar */
 .filter-select.is-active {
     border-color: var(--blue);
-}
-
-.filter-bar-clear {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-    color: var(--dark-blue);
-    text-decoration: none;
-    margin-right: auto;
-}
-
-.filter-bar-clear:hover {
-    text-decoration: underline;
 }

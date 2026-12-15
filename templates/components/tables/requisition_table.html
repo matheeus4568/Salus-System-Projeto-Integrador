@@ -12,10 +12,14 @@
             <td colspan="{{ list_columns|length }}">
                 <div class="flex direction-column align-items-center justfy-content-center gap-sm margin-md">
                     <img src="{% static 'images/state/RequisicaoNotFound.svg' %}" alt="Requisição não encontrado" class="state-img">
-                    <p>Nenhuma Requisição cadastrada</p>
-                    <a href="{% url 'RequisicoesPacientes:requisicaoCriar' %}">
-                        {% include "components/button.html" with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text="Adicionar requisição" %}
-                    </a>
+                    {% if requisicoes_totais %}
+                        <p>Nenhuma requisição encontrada</p>
+                    {% else %}
+                        <p>Nenhuma Requisição cadastrada</p>
+                        <a href="{% url 'RequisicoesPacientes:requisicaoCriar' %}">
+                            {% include "components/button.html" with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text="Adicionar requisição" %}
+                        </a>
+                    {% endif %}
                 </div>
             </td>
         </tr>

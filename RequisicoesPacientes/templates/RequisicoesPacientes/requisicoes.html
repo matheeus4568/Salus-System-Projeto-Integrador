@@ -60,8 +60,14 @@
             
             {% include "components/tables/requisition_table.html" with list_columns=lista_colunas list_items=requisicoes %}
         </div>
-       <div class="flex direction-row align-items-center">
+        <div class="flex direction-row align-items-center">
             {% include "components/pagination.html" %}
+        </div>
+
+        <div class="flex direction-row gap-sm justify-content-end align-items-center">
+            <a href="{% url 'RequisicoesPacientes:requisicoesExcluidas' %}">
+                {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-folder-x" button_text="Requisições excluídas" %}
+            </a>
         </div>
     </div>
 </div>

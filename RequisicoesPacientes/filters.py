@@ -106,7 +106,7 @@ class FiltroRequisicaoForm(FiltroBaseForm):
             qs = qs.filter(
                 Q(paciente__nome__icontains=termo)
                 | Q(paciente__cpf__icontains=termo)
-                | Q(paciente__cartaoSus__icontains=termo)
+                | Q(paciente__cartao_sus__icontains=termo)
                 | Q(procedimento__in=codigos)
             )
         if dados["recebimento"]:
@@ -121,6 +121,50 @@ class FiltroRequisicaoForm(FiltroBaseForm):
         if dados["status"]:
             qs = qs.filter(status=dados["status"])
         return qs
+
+class FiltroRequisicaoExcluidaForm(FiltroBaseForm):
+    ORDENACOES = {
+        "recente": ("-deleted_at", "-id"),
+        "antiga": ("deleted_at", "id"),
+        "paciente": ("paciente__nome", "-deleted_at"),
+    }
+
+    ordem = forms.ChoiceField(
+        required=False,
+        label="Ordem de exibição",
+        choices=[
+            ("recente", "Recente"),
+            ("antiga", "Antiga"),
+            ("paciente", "Paciente (A–Z)"),
+        ],
+    )
+    status = forms.ChoiceField(
+        required=False,
+        choices=_com_vazio("Status", CHOICES_STATUS),
+    )
+    prioridade = forms.ChoiceField(
+        required=False,
+        choices=_com_vazio("Prioridade", CHOICES_PRIORIDADE),
+    )
+
+    def aplicar_filtros(self, qs, dados):
+        if termo := dados["q"].strip():
+            codigos = [
+                c for c, nome in CHOICES_PROCEDIMENTO.items()
+                if termo.lower() in nome.lower()
+            ]
+            qs = qs.filter(
+                Q(paciente__nome__icontains=termo)
+                | Q(paciente__cpf__icontains=termo)
+                | Q(paciente__cartao_sus__icontains=termo)
+                | Q(procedimento__in=codigos)
+            )
+        if dados["status"]:
+            qs = qs.filter(status=dados["status"])
+        if dados["prioridade"]:
+            qs = qs.filter(prioridade=dados["prioridade"])
+        return qs
+
 
 
 class FiltroPacienteForm(FiltroBaseForm):
@@ -176,7 +220,7 @@ class FiltroPacienteForm(FiltroBaseForm):
     def aplicar_filtros(self, qs, dados):
         if termo := dados["q"].strip():
             qs = qs.filter(
-                Q(nome__icontains=termo) | Q(cpf__icontains=termo) | Q(cartaoSus__icontains=termo)
+                Q(nome__icontains=termo) | Q(cpf__icontains=termo) | Q(cartao_sus__icontains=termo)
             )
         if dados["faixa_etaria"]:
             minima, maxima = self.FAIXAS_ETARIAS[dados["faixa_etaria"]]
@@ -196,65 +240,63 @@ class FiltroPacienteForm(FiltroBaseForm):
         return qs
 
 
-class FiltroSecretariaForm(forms.Form):
-    q = forms.CharField(
-        required=False,
-        label="",
-        widget=forms.TextInput(attrs={"placeholder": "Buscar secretaria..."}),
-    )
+class FiltroPacienteExcluidoForm(FiltroBaseForm):
+    ORDENACOES = {
+        "recente": ("-deleted_at", "-id"),
+        "antigo": ("deleted_at", "id"),
+        "nome": ("nome", "id"),
+        "nome_desc": ("-nome", "id"),
+    }
+
     ordem = forms.ChoiceField(
         required=False,
-        label="Ordem",
+        label="Ordem de exibição",
         choices=[
-            ("", "Padrão"),
-            ("recentes", "Recentes"),
-            ("antigos", "Antigos"),
+            ("recente", "Recente"),
+            ("antigo", "Antigo"),
+            ("nome", "Nome (A–Z)"),
+            ("nome_desc", "Nome (Z–A)"),
+        ],
+    )
+
+    def aplicar_filtros(self, qs, dados):
+        if termo := dados["q"].strip():
+            qs = qs.filter(
+                Q(nome__icontains=termo)
+                | Q(cpf__icontains=termo)
+                | Q(cartao_sus__icontains=termo)
+            )
+        return qs
+
+class FiltroSecretariaForm(FiltroBaseForm):
+    ORDENACOES = {
+        "recentes": ("-id",),
+        "antigos": ("id",),
+        "ordem_alfabetica": ("nome_secretaria", "id"),
+    }
+
+    ordem = forms.ChoiceField(
+        required=False,
+        label="Ordem de exibição",
+        choices=[
+            ("recentes", "Recente"),
+            ("antigos", "Antigo"),
             ("ordem_alfabetica", "Ordem alfabética"),
         ],
-        widget=forms.Select(),
     )
     estado = forms.ChoiceField(
         required=False,
-        label="Estado",
         choices=[("", "Todos os estados")] + list(CHOICES_ESTADOS.items()),
-        widget=forms.Select(),
     )
 
-    @property
-    def tem_filtro_ativo(self):
-        return any(
-            bool(self.data.get(nome))
-            for nome in ("q", "ordem", "estado")
-        )
-
-    def filtrar(self, queryset):
-        if not self.is_bound:
-            # form unbound: aplica só a ordenação padrão
-            return queryset.order_by("nome_secretaria")
-        if not self.is_valid():
-            return queryset
-        q = self.cleaned_data.get("q")
-        ordem = self.cleaned_data.get("ordem")
-        estado = self.cleaned_data.get("estado")
-
-        if q:
-            queryset = queryset.filter(
-                Q(nome_secretaria__icontains=q)
-                | Q(end_municipio__icontains=q)
-                | Q(end_estado__icontains=q)
-                | Q(telefone__icontains=q)
+    def aplicar_filtros(self, qs, dados):
+        if termo := dados["q"].strip():
+            qs = qs.filter(
+                Q(nome_secretaria__icontains=termo)
+                | Q(end_municipio__icontains=termo)
+                | Q(end_estado__icontains=termo)
+                | Q(telefone__icontains=termo)
             )
-            
-        if ordem == "recentes":
-            queryset = queryset.order_by("-id")
-        elif ordem == "antigos":
-            queryset = queryset.order_by("id")
-        elif ordem == "ordem_alfabetica":
-            queryset = queryset.order_by("nome_secretaria")
-        else:
-            queryset = queryset.order_by("nome_secretaria")
-            
-        if estado:
-            queryset = queryset.filter(end_estado__iexact=estado)
-
-        return queryset
+        if dados["estado"]:
+            qs = qs.filter(end_estado__iexact=dados["estado"])
+        return qs

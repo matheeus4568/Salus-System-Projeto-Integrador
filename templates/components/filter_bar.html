@@ -1,18 +1,5 @@
-<!-- VARIÁVEIS DA BARRA DE FILTROS -->
-<!-- form: form de filtros (FiltroRequisicaoForm / FiltroPacienteForm). -->
-<!--       O campo "q" vira a pesquisa; os demais viram selects. -->
-<!-- clear_url: URL da listagem sem filtros (botão "Limpar filtros") -->
-<!-- Requer css/components/filter_bar.css e js/filters.js -->
-
 <form method="get" class="filter-bar" data-filter-form>
     <div class="filter-bar-top">
-        {% if form.tem_filtro_ativo %}
-            <a href="{{ clear_url }}" class="filter-bar-clear txt-sm">
-                {% include 'components/icon.html' with icon='icon-x' color='var(--dark-blue)' %}
-                Limpar filtros
-            </a>
-        {% endif %}
-
         <div class="field-container filter-search">
             {% include 'components/icon.html' with icon='icon-magnifying-glass' %}
             {{ form.q }}
@@ -32,6 +19,17 @@
                 </div>
             {% endif %}
         {% endfor %}
+
+        {# Botão "Limpar filtros" na mesma linha dos filtros #}
+        <div class="filter-item filter-clear-item">
+            {% if form.tem_filtro_ativo %}
+                <a href="{{ clear_url }}" class="button small secondary-neutral">
+                    <p class="txt-md">Limpar filtros</p>
+                </a>
+            {% else %}
+                {% include 'components/button.html' with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Limpar filtros" disabled=True %}
+            {% endif %}
+        </div>
     </div>
 
     <noscript>
