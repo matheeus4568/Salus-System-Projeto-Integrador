@@ -32,10 +32,11 @@ urlpatterns = [
     path("paciente/<int:pacienteId>/restaurar/", views.PacienteRestaurarView.as_view(), name="pacienteRestaurar"),
     
     # Secretarias
-    path('secretaria', views.secretaria, name="secretaria"),
-    path('secretarias', views.secretarias, name="secretarias"),
+    path("secretarias/", views.SecretariaListaView.as_view(), name="secretarias"),
     path("secretarias/criar/", views.SecretariaCriarView.as_view(), name="secretariaCriar"),
+    path("secretarias/<int:secretariaId>/", views.SecretariaDetalhesView.as_view(), name="secretaria"),
     path("secretarias/<int:secretariaId>/editar/", views.SecretariaEditarView.as_view(), name="secretariaEditar"),
+    path("secretaria/<int:secretariaId>/deletar/", views.SecretariaDeletarView.as_view(), name="secretariaDeletar"),
     
     #TomSelect URLs
     path('paciente-autocomplete/', views.PacienteAutocomplete.as_view(), name='paciente-autocomplete'),

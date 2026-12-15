@@ -17,6 +17,14 @@ class Secretaria(models.Model):
     end_bairro = models.CharField(max_length=50)
     end_rua = models.CharField(max_length=100)
     end_numero = models.CharField(max_length=10)
+    is_active = models.BooleanField(default=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    def delete(self, *args, **kwargs):
+        self.is_active = False
+        self.deleted_at = timezone.now()
+        self.save(update_fields=['is_active', 'deleted_at'])
+
     
     @property
     def end_municipio_nome(self):

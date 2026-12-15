@@ -1,33 +1,34 @@
 import random
 import unicodedata
 from datetime import date, timedelta
-from django.core.management.base import BaseCommand
-from django.utils import timezone
-from django.db import transaction
 
-from RequisicoesPacientes.models import Paciente, Requisicao, Secretaria
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand
+from django.db import transaction
+from django.utils import timezone
+
 from RequisicoesPacientes.constants import (
-    CHOICES_SEXO,
-    CHOICES_RAÇA_COR,
-    CHOICES_CID,
-    CHOICES_PROCEDIMENTO,
-    CHOICES_PRIORIDADE,
-    CHOICES_STATUS,
-    CHOICES_MUNICIPIOS,
-    CHOICES_BAIRROS,
     CHOICES_ALERGIAS,
+    CHOICES_BAIRROS,
+    CHOICES_CID,
     CHOICES_DEFICIENCIAS,
+    CHOICES_FUNCAO,
+    CHOICES_MUNICIPIOS,
+    CHOICES_PRIORIDADE,
+    CHOICES_PROCEDIMENTO,
+    CHOICES_RAÇA_COR,
+    CHOICES_SEXO,
+    CHOICES_STATUS,
     PROFISSIONAIS_AUTORIZADOS,
     UNIDADES_RN,
 )
-from django.contrib.auth import get_user_model
-from RequisicoesPacientes.constants import CHOICES_FUNCAO
+from RequisicoesPacientes.models import Paciente, Requisicao, Secretaria
 
 
 class Command(BaseCommand):
-    help = "Popula o banco com pacientes e requisições de teste."
+    help = "Popula o banco com uma secretaria ativa, usuários, pacientes e requisições de teste."
+
     USUARIOS_TESTE = [
-        # username, nome completo, função, é admin do Django?
         ("admin", "Administrador do Sistema", "admin", True),
         ("gestor", "Carlos Hemanuel", "gestor", False),
         ("funcionario1", "Ana Beatriz Lima", "funcionario", False),
@@ -35,37 +36,37 @@ class Command(BaseCommand):
     ]
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            "--qtd-pacientes",
-            type=int,
-            default=20,
-            help="Quantidade de pacientes a criar",
-        )
-        parser.add_argument(
-            "--limpar",
-            action="store_true",
-            help="Limpa os dados de teste antes de popular",
-        )
-        parser.add_argument(
-            "--senha", default="Salus@2026", help="Senha dos usuários de teste"
-        )
+        parser.add_argument("--qtd-pacientes", type=int, default=20)
+        parser.add_argument("--limpar", action="store_true")
+        parser.add_argument("--senha", default="Salus@2026")
 
     @transaction.atomic
     def handle(self, *args, **options):
         qtd = options["qtd_pacientes"]
 
-        # Garante que existe uma Secretaria
-        secretaria, _ = Secretaria.objects.get_or_create(
+        # ------------------------------------------------------------------
+        # 1) Secretaria única e ativa
+        # ------------------------------------------------------------------
+        secretaria, criada = Secretaria.objects.get_or_create(
             codigo_ibge="2408102",
             defaults={
                 "nome_secretaria": "Secretaria de Saúde de Natal",
                 "telefone": "(84) 3232-1234",
                 "end_estado": "RN",
-                "end_municipio": "Natal",
-                "end_bairro": "Centro",
+                "end_municipio": "2408102",   # código IBGE (como o form salva)
+                "end_bairro": "centro",       # slug do CHOICES_BAIRROS
                 "end_rua": "Rua da Saúde",
                 "end_numero": "100",
             },
+        )
+
+        # Garante que esteja ativa mesmo se já existia
+        secretaria.is_active = True
+        secretaria.deleted_at = None
+        secretaria.save(update_fields=["is_active", "deleted_at"])
+
+        self.stdout.write(
+            f"Secretaria {'criada' if criada else 'reutilizada'}: {secretaria.nome_secretaria}"
         )
 
         if options["limpar"]:
@@ -73,10 +74,10 @@ class Command(BaseCommand):
             Requisicao.objects.all().delete()
             Paciente.objects.all().delete()
 
-        # Gerar CPF e Cartão SUS válidos
+        # ------------------------------------------------------------------
+        # 2) Helpers
+        # ------------------------------------------------------------------
         def gerar_cpf():
-            import random
-
             base = [random.randint(0, 9) for _ in range(9)]
             for _ in range(2):
                 peso = len(base) + 1
@@ -89,11 +90,11 @@ class Command(BaseCommand):
             return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
 
         def gerar_cartao_sus():
-            import random
-
             return f"{random.randint(100, 999)} {random.randint(1000, 9999)} {random.randint(1000, 9999)} {random.randint(1000, 9999)}"
 
-        # Usuários de teste (não duplica se rodar de novo; atualiza a senha)
+        # ------------------------------------------------------------------
+        # 3) Usuários de teste
+        # ------------------------------------------------------------------
         User = get_user_model()
         if options["limpar"]:
             User.objects.filter(
@@ -122,44 +123,18 @@ class Command(BaseCommand):
             acao = "criado" if criado else "já existia (senha redefinida)"
             self.stdout.write(f"  Usuário {username} ({CHOICES_FUNCAO[funcao]}) {acao}")
 
-        # Nomes fictícios
+        # ------------------------------------------------------------------
+        # 4) Dados auxiliares
+        # ------------------------------------------------------------------
         nomes = [
-            "João",
-            "Maria",
-            "Pedro",
-            "Ana",
-            "Lucas",
-            "Julia",
-            "Carlos",
-            "Fernanda",
-            "Rafael",
-            "Beatriz",
-            "Gustavo",
-            "Larissa",
-            "Matheus",
-            "Camila",
-            "Thiago",
-            "Letícia",
-            "Bruno",
-            "Amanda",
-            "Diego",
-            "Gabriela",
-            "Felipe",
-            "Isabela",
+            "João", "Maria", "Pedro", "Ana", "Lucas", "Julia", "Carlos",
+            "Fernanda", "Rafael", "Beatriz", "Gustavo", "Larissa", "Matheus",
+            "Camila", "Thiago", "Letícia", "Bruno", "Amanda", "Diego",
+            "Gabriela", "Felipe", "Isabela",
         ]
         sobrenomes = [
-            "Silva",
-            "Souza",
-            "Oliveira",
-            "Costa",
-            "Pereira",
-            "Almeida",
-            "Lima",
-            "Rocha",
-            "Nunes",
-            "Mendes",
-            "Freitas",
-            "Cavalcanti",
+            "Silva", "Souza", "Oliveira", "Costa", "Pereira", "Almeida",
+            "Lima", "Rocha", "Nunes", "Mendes", "Freitas", "Cavalcanti",
             "Barbosa",
         ]
 
@@ -168,6 +143,7 @@ class Command(BaseCommand):
         for chave in CHOICES_BAIRROS:
             uf, ibge, slug = chave.split("_", 2)
             bairros_por_municipio.setdefault(f"{uf}_{ibge}", []).append(slug)
+
         municipios_com_bairro = [m for m in municipios_rn if m in bairros_por_municipio]
         alergias_choices = list(CHOICES_ALERGIAS.keys())
         deficiencias_choices = list(CHOICES_DEFICIENCIAS.keys())
@@ -176,17 +152,17 @@ class Command(BaseCommand):
         prioridades = list(CHOICES_PRIORIDADE.keys())
         status_list = list(CHOICES_STATUS.keys())
         profs = list(PROFISSIONAIS_AUTORIZADOS.keys())
-        unidades = list(UNIDADES_RN.keys())
 
         self.stdout.write(f"Criando {qtd} pacientes e suas requisições...")
 
+        # ------------------------------------------------------------------
+        # 5) Pacientes + Requisições
+        # ------------------------------------------------------------------
         for i in range(qtd):
             nome = f"{random.choice(nomes)} {random.choice(sobrenomes)}"
             cpf = gerar_cpf()
             sus = gerar_cartao_sus()
-            data_nasc = date.today() - timedelta(
-                days=random.randint(365 * 18, 365 * 80)
-            )
+            data_nasc = date.today() - timedelta(days=random.randint(365 * 18, 365 * 80))
 
             mun_nascimento = random.choice(municipios_rn)
             mun_endereco = random.choice(municipios_com_bairro)
@@ -198,10 +174,9 @@ class Command(BaseCommand):
                 sexo=random.choice(list(CHOICES_SEXO.keys())),
                 data_nascimento=data_nasc,
                 celular=f"(84) 9{random.randint(1000, 9999)}-{random.randint(1000, 9999)}",
-                # Sem acentos: o validador de e-mail recusa "letícia.silva@..."
                 email=f"{sem_acentos(nome).lower().replace(' ', '.')}{i}@email.com",
                 nome_mae=f"{random.choice(nomes)} {random.choice(sobrenomes)}",
-                municipio_nascimento=mun_nascimento.split("_", 1)[1],
+                municipio_nascimento=mun_nascimento.split("_", 1)[1],  # só código IBGE
                 cpf=cpf,
                 doc_cpf="documentos_paciente/cpf/exemplo.pdf",
                 rg=f"{random.randint(1000000, 9999999)}",
@@ -213,23 +188,23 @@ class Command(BaseCommand):
                 gestante=random.choice([True, False]),
                 alergias=(
                     ", ".join(random.sample(alergias_choices, k=random.randint(1, 2)))
-                    if random.random() > 0.7 else ""
+                    if random.random() > 0.7
+                    else ""
                 ),
                 oncologico=random.choice([True, False]),
-                # Lista de chaves de CHOICES_DEFICIENCIAS
                 deficiencias=(
-                    random.sample(deficiencias_choices, k=1) if random.random() > 0.8 else []
+                    random.sample(deficiencias_choices, k=1)
+                    if random.random() > 0.8
+                    else []
                 ),
                 end_estado="RN",
-                end_municipio=mun_endereco.split("_", 1)[1],
-                end_bairro=random.choice(bairros_por_municipio[mun_endereco]),
+                end_municipio=mun_endereco.split("_", 1)[1],  # só código IBGE
+                end_bairro=random.choice(bairros_por_municipio[mun_endereco]),  # slug
                 end_rua="Rua das Flores",
                 end_numero=random.randint(1, 500),
             )
 
-            # Cada paciente recebe de 1 a 5 requisições
             for _ in range(random.randint(1, 5)):
-                # Escolhe um profissional e a unidade dele
                 cns = random.choice(profs)
                 dados_prof = PROFISSIONAIS_AUTORIZADOS[cns]
                 cnes = dados_prof["unidade_cnes"]
@@ -237,7 +212,7 @@ class Command(BaseCommand):
                 status = random.choice(status_list)
                 data_exp = timezone.localdate() - timedelta(days=random.randint(1, 90))
                 data_marc = None
-                if status == "marcada":
+                if status == "Marcada":
                     data_marc = data_exp + timedelta(days=random.randint(5, 30))
 
                 Requisicao.objects.create(
@@ -258,5 +233,5 @@ class Command(BaseCommand):
             self.style.SUCCESS(f"Pronto! {qtd} pacientes e suas requisições criados.")
         )
         self.stdout.write(
-            f"Login dos usuários de teste: admin, gestor, funcionario1, funcionario2 | senha: {options['senha']}"
+            f"Login: admin, gestor, funcionario1, funcionario2 | senha: {options['senha']}"
         )

@@ -674,6 +674,26 @@ class SecretariaForm(IndicadorMixin, forms.ModelForm):
         for nome_campo in ['end_estado', 'end_municipio', 'end_bairro']:
             if nome_campo in self.fields:
                 self.initial.setdefault(nome_campo, '')
+                
+    def get_initial_tomselect_data(self):
+        data = {}
+        if not self.instance or not self.instance.pk:
+            return data
+
+        uf = self.instance.end_estado
+        if uf:
+            data['id_end_estado'] = {'value': uf, 'label': CHOICES_ESTADOS.get(uf, uf)}
+
+        chave_mun = chave_municipio(self.instance.end_municipio, uf)
+        opcao = _opcao(chave_mun, CHOICES_MUNICIPIOS)
+        if opcao:
+            data['id_end_municipio'] = opcao
+
+        opcao = _opcao(chave_bairro(chave_mun, self.instance.end_bairro), CHOICES_BAIRROS)
+        if opcao:
+            data['id_end_bairro'] = opcao
+
+        return data
 
     def clean_end_estado(self):
         return self.cleaned_data.get('end_estado')

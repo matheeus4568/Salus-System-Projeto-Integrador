@@ -102,8 +102,70 @@ class FiltroListaMixin:
         return context
 
 # =====================================================================
-# SECRETARIA
+# SECRETARIAS
 # =====================================================================
+
+class SecretariaListaView(LoginRequiredMixin, ListView):
+    model = Secretaria
+    template_name = "RequisicoesPacientes/secretarias.html"
+    context_object_name = "secretarias"
+    paginate_by = 10
+
+    def get_queryset(self):
+        qs = Secretaria.objects.filter(is_active=True).order_by("nome_secretaria")
+        q = self.request.GET.get("q")
+        if q:
+            qs = qs.filter(
+                Q(nome_secretaria__icontains=q)
+                | Q(end_municipio__icontains=q)
+                | Q(end_estado__icontains=q)
+                | Q(telefone__icontains=q)
+            )
+        estado = self.request.GET.get("estado")
+        if estado:
+            qs = qs.filter(end_estado__iexact=estado)
+        ordem = self.request.GET.get("ordem")
+        if ordem == "recentes":
+            qs = qs.order_by("-id")
+        elif ordem == "antigos":
+            qs = qs.order_by("id")
+        elif ordem == "ordem_alfabetica":
+            qs = qs.order_by("nome_secretaria")
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        secretarias = Secretaria.objects.all()
+        context.update(
+            {
+                "secretarias_ativas_qnt": secretarias.filter(is_active=True).count(),
+                "lista_colunas": [
+                    "Nome",
+                    "Estado",
+                    "Cidade",
+                    "Celular",
+                    "Detalhes",
+                ],
+            }
+        )
+        return context
+
+
+class SecretariaDetalhesView(LoginRequiredMixin, DetailView):
+    model = Secretaria
+    template_name = "RequisicoesPacientes/secretaria.html"
+    context_object_name = "secretaria"
+    pk_url_kwarg = "secretariaId"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            {
+                "secretaria": self.object,
+            }
+        )
+        return context
+
 
 class SecretariaCriarView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     model = Secretaria
@@ -124,6 +186,17 @@ class SecretariaEditarView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         return reverse(
             "RequisicoesPacientes:secretaria", kwargs={"secretariaId": self.object.pk}
         )
+
+class SecretariaDeletarView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
+    model = Secretaria
+    pk_url_kwarg = "secretariaId"
+    success_url = reverse_lazy("RequisicoesPacientes:secretarias")
+    success_message = "Secretaria excluída com êxito."
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return redirect("RequisicoesPacientes:secretaria", secretariaId=self.object.pk)
+    
 
 # =====================================================================
 # REQUISIÇÕES
@@ -503,113 +576,3 @@ class AlergiaAutocomplete(AutocompleteIterablesView):
 class DeficienciaAutocomplete(AutocompleteIterablesView):
     iterable = CHOICES_DEFICIENCIAS
     allow_anonymous = True
-
-
-def secretaria (request):
-    lista = Secretaria.objects.all().order_by('id')
-    paginator = Paginator(lista, 1)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-    secretaria_atual = page_obj.object_list.first() if page_obj.object_list else None
-
-    requisicao = Requisicao.objects.all()
-    requisicoes_totais = requisicao.count()
-
-    buscar = request.GET.get('q')
-    if buscar:
-        requisicao = requisicao.filter(
-            Q(procedimento__icontains=buscar) |
-            Q(profissional_solicitante__icontains=buscar) |
-            Q(unidade_solicitante__icontains=buscar) 
-
-        )
-
-    filter_funcao = request.GET.get('funcao')
-    if filter_funcao:
-        requisicao = requisicao.filter(funcao=filter_funcao)
-
-    ordenar = request.GET.get('ordenar')
-    if ordenar == 'recentes':
-        requisicao = requisicao.order_by('-id')
-    elif ordenar == 'antigos':
-        requisicao = requisicao.order_by('id')
-    elif ordenar == 'nome':
-        requisicao = requisicao.order_by('nome')
-    elif ordenar == 'estado':
-        requisicao = requisicao.order_by('estado')
-
-    return render(request, 'RequisicoesPacientes/secretaria.html', {
-        'secretaria': secretaria_atual,
-        'requisicao': requisicao,
-        'requisicoes_totais': requisicoes_totais,
-        'page_obj': page_obj,
-    })
-
-def secretarias (request):
-    secretarias = Secretaria.objects.all()
-    secretarias_totais = secretarias.count() 
-    lista_colunas = ['Nome', 'Email', 'Telefone','Ações']
-    
-    context = {
-        'secretarias': secretarias,
-        'secretarias_totais': secretarias_totais,
-        'lista_colunas': lista_colunas,
-    }
-    estado = request.GET.get('estado')
-    if estado:
-        secretarias = secretarias.filter(end_estado__iexact=estado)
-
-    requisicao = Requisicao.objects.all()
-    requisicoes_totais = requisicao.count()
-
-    buscar = request.GET.get('q')
-    if buscar:
-        requisicao = requisicao.filter(
-            Q(procedimento__icontains=buscar) |
-            Q(profissional_solicitante__icontains=buscar) |
-            Q(unidade_solicitante__icontains=buscar) |
-            Q(cid__icontains=buscar) |
-            Q(prioridade__icontains=buscar) |
-            Q(status__icontains=buscar) 
-        )
-        status = request.GET.get('status')
-        if status:
-            requisicao = requisicao.filter(status=status)
-
-        ordenar = request.GET.get('ordenar')
-        if ordenar == 'recentes':
-            requisicao = requisicao.order_by('-id')
-        elif ordenar == 'ordem_alfabetica':
-            requisicao = requisicao.order_by('procedimento')
-        elif ordenar == 'prioridade':
-            requisicao = requisicao.order_by('prioridade')
-        else:
-            requisicao = requisicao.order_by('id')
-
-        return render(request, 'RequisicoesPacientes/secretarias.html', {
-            'secretarias': secretarias,
-            'secretarias_totais': secretarias_totais,
-            'requisicao': requisicao,
-            'requisicoes_totais': requisicoes_totais,
-        })
-
-    filter_funcao = request.GET.get('funcao')
-    if filter_funcao:
-        requisicao = requisicao.filter(funcao=filter_funcao)
-
-    ordenar = request.GET.get('ordenar')
-    if ordenar == 'recentes':
-        requisicao = requisicao.order_by('-id')
-    elif ordenar == 'antigos':
-        requisicao = requisicao.order_by('id')
-    elif ordenar == 'nome':
-        requisicao = requisicao.order_by('nome')
-    elif ordenar == 'estado':
-        requisicao = requisicao.order_by('estado')
-
-    return render(request, 'RequisicoesPacientes/secretarias.html', {
-        'secretarias': secretarias,
-        'secretarias_totais': secretarias_totais,
-        'requisicao': requisicao,
-        'requisicoes_totais': requisicoes_totais,
-    })

@@ -416,3 +416,7 @@ hr {
 .width {
     width: 100%;
 }
+
+.visually-hidden{
+    display: none;
+}
