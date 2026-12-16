@@ -1,6 +1,6 @@
 # core/context_processors.py
 def navbar_links(request):
-    from users.permissoes import eh_admin
+    from users.permissoes import eh_admin, eh_gestor
 
     # Admin vai para a lista de secretarias; gestor e funcionário, para a própria
     if eh_admin(request.user):
@@ -10,6 +10,11 @@ def navbar_links(request):
     else:
         secretaria = {"label": "Secretaria", "url_name": "RequisicoesPacientes:minhaSecretaria"}
         is_adm = False
+        
+    if eh_gestor(request.user):
+        is_ges = True
+    else:
+        is_ges = False
 
 
     if eh_admin(request.user):
@@ -27,7 +32,7 @@ def navbar_links(request):
                 {"label": "Pacientes",   "url_name": "RequisicoesPacientes:pacientes", "icon": "icon-people", "active_icon": "icon-people-solid"},
                 {**secretaria, "icon": "icon-secretary", "active_icon": "icon-secretary-solid"},
                 {"label": "Perfil", "url_name": "users:perfil", "icon": "icon-profile", "active_icon": "icon-profile-solid"},
-            ], "is_adm": is_adm
+            ], "is_adm": is_adm, "is_ges": is_ges
         }
 
 def breadcrumbs(request):

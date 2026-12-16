@@ -83,7 +83,7 @@
             {% include "components/pagination.html" %}
         </div>
 
-        {% if pode_gerenciar %}
+        {% if is_ges %}
         <div class="flex direction-row gap-sm justify-content-end align-items-center">
             <a href="{% url 'RequisicoesPacientes:requisicoesExcluidas' %}">
                 {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-folder-x" button_text="Requisições excluídas" %}
