@@ -214,7 +214,7 @@ class Requisicao(models.Model):
     )
     cid = models.CharField(max_length=100)
     prioridade = models.CharField(max_length=10, choices=CHOICES_PRIORIDADE, default='eletiva')
-    status = models.CharField(max_length=10, choices=CHOICES_STATUS, default='pendente')
+    status = models.CharField(max_length=10, choices=CHOICES_STATUS, default='Pendente')
     procedimento = models.CharField(max_length=100, choices=CHOICES_PROCEDIMENTO)
     data_expedicao = models.DateField(validators=[validate_data_não_futura])
     data_recebimento = models.DateField(auto_now_add=True)

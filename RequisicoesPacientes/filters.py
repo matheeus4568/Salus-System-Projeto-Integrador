@@ -226,10 +226,10 @@ class FiltroPacienteForm(FiltroBaseForm):
             minima, maxima = self.FAIXAS_ETARIAS[dados["faixa_etaria"]]
             hoje = timezone.localdate()
             # idade >= minima  <=>  nasceu até (hoje - minima anos)
-            qs = qs.filter(dataNascimento__lte=_anos_atras(minima, hoje))
+            qs = qs.filter(data_nascimento__lte=_anos_atras(minima, hoje))
             if maxima is not None:
                 # idade <= maxima  <=>  nasceu depois de (hoje - (maxima+1) anos)
-                qs = qs.filter(dataNascimento__gt=_anos_atras(maxima + 1, hoje))
+                qs = qs.filter(data_nascimento__gt=_anos_atras(maxima + 1, hoje))
         if dados["especificidade"]:
             qs = qs.filter(_filtro_especificidade("especificidades", dados["especificidade"]))
         if tipo := dados["tipo_requisicao"]:
