@@ -13,10 +13,15 @@
             <td colspan="{{ list_columns|length }}">
                 <div class="flex direction-column align-items-center justfy-content-center gap-sm margin-md">
                     <img src="{% static 'images/state/PacienteNotFound.svg' %}" alt="Nenhum funcionário" class="state-img">
-                    <p>Nenhum funcionário encontrado</p>
-                    <a href="{% url 'users:funcionarioCriar' secretaria.pk %}">
-                        {% include "components/button.html" with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text="Adicionar funcionário" %}
-                    </a>
+                    
+                    {% if secretaria.users %}
+                        <p>Nenhum funcionário encontrado</p>
+                    {% else %}
+                        <p>Nenhum funcionário cadastrado</p>
+                        <a href="{% url 'users:funcionarioCriar' secretaria.pk %}">
+                            {% include "components/button.html" with button_size="small" button_hierarchy="primary" button_intent="neutral" button_text="Adicionar funcionário" %}
+                        </a>
+                    {% endif %}
                 </div>
             </td>
         </tr>

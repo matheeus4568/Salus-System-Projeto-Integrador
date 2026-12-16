@@ -9,7 +9,7 @@ class CustomUser(AbstractUser):
     email = models.EmailField(unique=True, verbose_name="Email")
     nome_completo = models.CharField(max_length=150, verbose_name="Nome")
     funcao = models.CharField(max_length=50, choices=CHOICES_FUNCAO, default='funcionario', verbose_name="Função")
-    secretaria = models.ForeignKey(Secretaria, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Secretaria")
+    secretaria = models.ForeignKey(Secretaria, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Secretaria", related_name="users")
     sexo = models.CharField(max_length=10, choices=CHOICES_SEXO, verbose_name="Sexo")
     data_nascimento = models.DateField(null=True, blank=True, verbose_name="Data de nascimento")
     celular = models.CharField(max_length=20, blank=True, verbose_name="Celular")
