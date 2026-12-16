@@ -29,11 +29,15 @@ class Command(BaseCommand):
     help = "Popula o banco com uma secretaria ativa, usuários, pacientes e requisições de teste."
 
     USUARIOS_TESTE = [
-        ("admin", "Administrador do Sistema", "admin", True),
         ("gestor", "Carlos Hemanuel", "gestor", False),
         ("funcionario1", "Ana Beatriz Lima", "funcionario", False),
         ("funcionario2", "Pedro Henrique Souza", "funcionario", False),
     ]
+    
+    USUARIOS_TESTE_ADM = [
+            ("admin", "Administrador do Sistema", "admin", True),
+        ]
+    
 
     def add_arguments(self, parser):
         parser.add_argument("--qtd-pacientes", type=int, default=20)
@@ -122,6 +126,27 @@ class Command(BaseCommand):
             usuario.save()
             acao = "criado" if criado else "já existia (senha redefinida)"
             self.stdout.write(f"  Usuário {username} ({CHOICES_FUNCAO[funcao]}) {acao}")
+            
+        for username, nome_completo, funcao, superusuario in self.USUARIOS_TESTE_ADM:
+                    usuario, criado = User.objects.get_or_create(
+                        username=username,
+                        defaults={
+                            "nome_completo": nome_completo,
+                            "email": f"{username}@salus.teste",
+                            "cpf": gerar_cpf(),
+                            "sexo": random.choice(list(CHOICES_SEXO.keys())),
+                            "data_nascimento": date.today()
+                            - timedelta(days=random.randint(365 * 22, 365 * 60)),
+                            "celular": f"(84) 9{random.randint(1000, 9999)}-{random.randint(1000, 9999)}",
+                            "funcao": funcao,
+                            "is_staff": superusuario,
+                            "is_superuser": superusuario,
+                        },
+                    )
+                    usuario.set_password(options["senha"])
+                    usuario.save()
+                    acao = "criado" if criado else "já existia (senha redefinida)"
+                    self.stdout.write(f"  Usuário {username} ({CHOICES_FUNCAO[funcao]}) {acao}")
 
         # ------------------------------------------------------------------
         # 4) Dados auxiliares
