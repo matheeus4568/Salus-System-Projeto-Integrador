@@ -529,7 +529,6 @@ class PacienteListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
                     "Nome",
                     "Especificidades",
                     "Cartão SUS",
-                    "Mais",
                     "Ações",
                 ],
             }
