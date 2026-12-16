@@ -5,18 +5,30 @@ def navbar_links(request):
     # Admin vai para a lista de secretarias; gestor e funcionário, para a própria
     if eh_admin(request.user):
         secretaria = {"label": "Secretarias", "url_name": "RequisicoesPacientes:secretarias"}
+        from users.permissoes import eh_admin
+        is_adm = True
     else:
         secretaria = {"label": "Secretaria", "url_name": "RequisicoesPacientes:minhaSecretaria"}
+        is_adm = False
 
-    return {
-        "navbar_links": [
-            {"label": "Painel", "url_name": "RequisicoesPacientes:home", "icon": "icon-monitor", "active_icon": "icon-monitor-solid"},
-            {"label": "Requisições",  "url_name": "RequisicoesPacientes:requisicoes", "icon": "icon-folders", "active_icon": "icon-folders-solid"},
-            {"label": "Pacientes",   "url_name": "RequisicoesPacientes:pacientes", "icon": "icon-people", "active_icon": "icon-people-solid"},
-            {**secretaria, "icon": "icon-secretary", "active_icon": "icon-secretary-solid"},
-            {"label": "Perfil", "url_name": "users:perfil", "icon": "icon-profile", "active_icon": "icon-profile-solid"},
-        ]
-    }
+
+    if eh_admin(request.user):
+        return {
+            "navbar_links": [
+                {**secretaria, "icon": "icon-secretary", "active_icon": "icon-secretary-solid"},
+                {"label": "Perfil", "url_name": "users:perfil", "icon": "icon-profile", "active_icon": "icon-profile-solid"},
+            ], "is_adm": is_adm
+        }
+    else:
+        return {
+            "navbar_links": [
+                {"label": "Painel", "url_name": "RequisicoesPacientes:home", "icon": "icon-monitor", "active_icon": "icon-monitor-solid"},
+                {"label": "Requisições",  "url_name": "RequisicoesPacientes:requisicoes", "icon": "icon-folders", "active_icon": "icon-folders-solid"},
+                {"label": "Pacientes",   "url_name": "RequisicoesPacientes:pacientes", "icon": "icon-people", "active_icon": "icon-people-solid"},
+                {**secretaria, "icon": "icon-secretary", "active_icon": "icon-secretary-solid"},
+                {"label": "Perfil", "url_name": "users:perfil", "icon": "icon-profile", "active_icon": "icon-profile-solid"},
+            ], "is_adm": is_adm
+        }
 
 def breadcrumbs(request):
     if request.path == '/' or request.path.startswith('/admin/'):
