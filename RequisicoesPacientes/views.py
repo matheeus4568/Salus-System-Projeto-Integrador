@@ -724,6 +724,7 @@ class EditarMeusDadosView(LoginRequiredMixin, UpdateView):
     form_class = EditarMeusDadosForm
     template_name = "RequisicoesPacientes/editar_meus_dados.html"
     context_object_name = "user"
+    success_url = reverse_lazy("users:perfil")
 
     def get_object(self, queryset=None):
         return get_user_model().objects.get(pk=self.request.user.pk)
@@ -731,6 +732,3 @@ class EditarMeusDadosView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         messages.success(self.request, "Dados atualizados com sucesso!")
         return super().form_valid(form)
-
-    def get_success_url(self):
-        return self.request.path  
