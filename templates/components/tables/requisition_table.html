@@ -2,14 +2,47 @@
 <!-- VARIAVEIS DO REQUISITION_TABLE -->
 <!-- list_columns: Lista de colunas a serem exibidas, incluindo os títulos no header_table -->
 <!-- list_items: Lista de itens a serem exibidos -->
+<!-- selecionavel: (opcional) mostra a coluna de seleção para a edição em lote -->
+<!-- fixadas: (opcional) requisições selecionadas em outras páginas, mostradas no topo -->
+<!-- selecionadas: (opcional) ids selecionados (para marcar as caixinhas) -->
 
-<table class="table">
-    {% include 'components/tables/table_header.html' with list_columns=list_columns %}
+<table class="table" {% if selecionavel %}data-tabela-lote{% endif %}>
+    {% if selecionavel %}
+        <thead class="table-header">
+            <tr>
+                <th class="lote-coluna">
+                    <input type="checkbox" class="lote-checkbox" data-lote-todas aria-label="Selecionar todas as requisições visíveis">
+                </th>
+                {% for column in list_columns %}
+                    <th>{{ column }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+    {% else %}
+        {% include 'components/tables/table_header.html' with list_columns=list_columns %}
+    {% endif %}
+
+    {% if selecionavel and fixadas %}
+        <tbody class="lote-fixadas">
+            <tr class="no-hover-tr lote-separador">
+                <td colspan="{{ list_columns|length|add:1 }}" class="txt-sm">
+                    Selecionadas em outras páginas ({{ fixadas|length }})
+                </td>
+            </tr>
+        </tbody>
+        {% include 'components/tables/rows/requisition_row.html' with list_items=fixadas fixada=True %}
+        <tbody>
+            <tr class="no-hover-tr lote-separador">
+                <td colspan="{{ list_columns|length|add:1 }}" class="txt-sm">Nesta página</td>
+            </tr>
+        </tbody>
+    {% endif %}
+
     {% if list_items %}
-        {% include 'components/tables/rows/requisition_row.html' with list_items=list_items %}
+        {% include 'components/tables/rows/requisition_row.html' with list_items=list_items fixada=False %}
     {% else %}
         <tr  class="no-hover-tr">
-            <td colspan="{{ list_columns|length }}">
+            <td colspan="{% if selecionavel %}{{ list_columns|length|add:1 }}{% else %}{{ list_columns|length }}{% endif %}">
                 <div class="flex direction-column align-items-center justfy-content-center gap-sm margin-md">
                     <img src="{% static 'images/state/RequisicaoNotFound.svg' %}" alt="Requisição não encontrado" class="state-img">
                     {% if requisicoes_totais %}

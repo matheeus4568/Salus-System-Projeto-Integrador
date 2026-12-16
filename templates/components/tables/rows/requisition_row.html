@@ -1,13 +1,26 @@
 {% load static %}
 <!-- VARIAVEIS DO REQUISITION_ROW -->
 <!-- list_items: Lista de itens a serem exibidos -->
+<!-- selecionavel / selecionadas / fixada: ver requisition_table.html -->
 <tbody>
     {% for item in list_items %}
         <tr
             data-paciente="{{ item.paciente.nome|lower }}"
             data-status="{{ item.status|lower }}"
             data-prioridade="{{ item.prioridade|lower }}"
+            {% if fixada %}class="lote-linha-fixada"{% endif %}
         >
+            {% if selecionavel %}
+                <td class="lote-coluna">
+                    <input
+                        type="checkbox"
+                        class="lote-checkbox"
+                        value="{{ item.pk }}"
+                        aria-label="Selecionar requisição de {{ item.paciente.nome }}"
+                        {% if item.pk in selecionadas %}checked{% endif %}
+                    >
+                </td>
+            {% endif %}
             <td style="width: 5%;" >{{ item.data_recebimento|date:"d/m/Y" }}</td>
             <td style="width: 30%;">{{ item.paciente }}</td>
             <td style="width: 25%;">{{ item.procedimento_nome }}</td>

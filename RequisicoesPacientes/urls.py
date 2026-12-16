@@ -14,6 +14,7 @@ urlpatterns = [
     path("relatorios/pdf/", views.RelatorioPdfView.as_view(), name="relatorioPdf"),
     path("requisicoes/", views.RequisicaoListaView.as_view(), name="requisicoes"),
     path("requisicoes/criar/", views.RequisicaoCriarView.as_view(), name="requisicaoCriar"),
+    path("requisicoes/status-em-lote/", views.RequisicaoStatusLoteView.as_view(), name="requisicoesStatusLote"),
     path("requisicoes/<int:requisicaoId>/", views.RequisicaoDetalhesView.as_view(), name="requisicao"),
     path("requisicoes/<int:requisicaoId>/editar/", views.RequisicaoEditarView.as_view(), name="requisicaoEditar"),
     path("requisicao/<int:requisicaoId>/deletar/", views.RequisicaoDeletarView.as_view(), name="requisicaoDeletar"),

@@ -19,8 +19,13 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.core.paginator import Paginator
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils.dateparse import parse_date
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from .models import Paciente, Requisicao, Secretaria
+from .validators import validate_data_não_passada
 from .constants import *
 from .relatorio_pdf import gerar_relatorio_pdf
 from .relatorios import (
@@ -248,6 +253,28 @@ class SecretariaDeletarView(AdminRequiredMixin, SuccessMessageMixin, DeleteView)
 # =====================================================================
 
 
+# Edição de status em lote: ação -> (status, texto da mensagem)
+ACOES_LOTE = {
+    "marcar": ("Marcada", "Marcar requisições", "marcada(s)"),
+    "encerrar": ("Encerrada", "Encerrar requisições", "encerrada(s)"),
+    "cancelar": ("Cancelada", "Cancelar requisições", "cancelada(s)"),
+    "pendente": ("Pendente", "Tornar as requisições pendentes", "tornada(s) pendente(s)"),
+}
+LIMITE_SELECAO = 500
+
+
+def ler_ids(valores):
+    """'12,15,40' ou ['12', '15'] -> [12, 15, 40] (ignora lixo e repetidos)."""
+    if isinstance(valores, str):
+        valores = valores.split(",")
+    ids = []
+    for valor in valores:
+        valor = str(valor).strip()
+        if valor.isdigit() and int(valor) not in ids:
+            ids.append(int(valor))
+    return ids[:LIMITE_SELECAO]
+
+
 class RequisicaoListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
     model = Requisicao
     template_name = "RequisicoesPacientes/requisicoes.html"
@@ -284,7 +311,83 @@ class RequisicaoListaView(LoginRequiredMixin, FiltroListaMixin, ListView):
                 ],
             }
         )
+
+        # Seleção para edição em lote: vem da URL (?sel=12,15,40) para sobreviver à troca de página. 
+        selecionadas = ler_ids(self.request.GET.get("sel", ""))
+        ids_da_pagina = [r.pk for r in context["requisicoes"]]
+        fixadas = (
+            Requisicao.objects.filter(is_active=True, pk__in=selecionadas)
+            .exclude(pk__in=ids_da_pagina)
+            .select_related("paciente")
+            .order_by("-data_recebimento", "-id")
+        )
+        context.update(
+            {
+                "selecionadas": selecionadas,
+                "requisicoes_fixadas": fixadas,
+                "acoes_lote": [(chave, rotulo) for chave, (_, rotulo, _) in ACOES_LOTE.items()],
+            }
+        )
         return context
+
+
+class RequisicaoStatusLoteView(LoginRequiredMixin, View):
+    """POST da barra "Ação + Aplicar" da tabela de requisições."""
+
+    def post(self, request):
+        destino = request.POST.get("next", "")
+        if not url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
+            destino = reverse("RequisicoesPacientes:requisicoes")
+
+        acao = request.POST.get("acao")
+        ids = ler_ids(request.POST.getlist("ids"))
+        if acao not in ACOES_LOTE:
+            messages.error(request, "Escolha uma ação para aplicar.")
+            return redirect(destino)
+        if not ids:
+            messages.error(request, "Selecione ao menos uma requisição.")
+            return redirect(destino)
+
+        novo_status, rotulo, participio = ACOES_LOTE[acao]
+
+        data_marcada = None
+        if acao == "marcar":
+            data_marcada = parse_date(request.POST.get("data_marcada") or "")
+            if data_marcada is None:
+                messages.error(request, "Informe a data da marcação.")
+                return redirect(destino)
+            try:
+                validate_data_não_passada(data_marcada)
+            except ValidationError as erro:
+                messages.error(request, erro.messages[0])
+                return redirect(destino)
+
+        alteradas = 0
+        with transaction.atomic():
+            for requisicao in Requisicao.objects.filter(is_active=True, pk__in=ids):
+                campos = []
+                if requisicao.status != novo_status:
+                    requisicao.status = novo_status
+                    campos.append("status")
+                if acao == "marcar" and requisicao.data_marcada != data_marcada:
+                    requisicao.data_marcada = data_marcada
+                    campos.append("data_marcada")
+                if acao == "pendente" and requisicao.data_marcada is not None:
+                    # Voltou para a fila: deixa de ter data marcada
+                    requisicao.data_marcada = None
+                    campos.append("data_marcada")
+                if campos:
+                    # save() (e não update()) para o simple_history registrar a mudança
+                    requisicao._change_reason = f"Alteração em lote: {rotulo.lower()}"
+                    requisicao.save(update_fields=campos)
+                    alteradas += 1
+
+        sem_mudanca = len(ids) - alteradas
+        if alteradas:
+            messages.success(request, f"{alteradas} requisição(ões) {participio} com êxito.")
+        if sem_mudanca:
+            messages.info(request, f"{sem_mudanca} requisição(ões) já estavam assim ou não foram encontradas.")
+        return redirect(destino)
 
 
 class RequisicaoDetalhesView(LoginRequiredMixin, DetailView):

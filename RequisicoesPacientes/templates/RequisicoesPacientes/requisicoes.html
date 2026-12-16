@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{% static 'css/components/field.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/filter_bar.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/pagination.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/edicao_lote.css' %}">
 
 {% endblock %}
 
@@ -52,13 +53,31 @@
 
     <div>
 
-        <div class="container-filter-top">
+        <div class="container-filter-top com-lote">
+            <!-- Edição de status em lote (fora do form de filtros: não dispara a filtragem) -->
+            <div class="lote-barra" data-lote-barra data-url="{% url 'RequisicoesPacientes:requisicoesStatusLote' %}">
+                <div class="field-container lote-acao">
+                    <select data-lote-acao aria-label="Ação para as requisições selecionadas">
+                        <option value="">Ação</option>
+                        {% for valor, rotulo in acoes_lote %}
+                            <option value="{{ valor }}">{{ rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-container" data-lote-data hidden>
+                    <input type="date" min="{% now 'Y-m-d' %}" aria-label="Data da marcação">
+                </div>
+                {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_text="Aplicar" properties='type="button" data-lote-aplicar' %}
+                <span class="lote-contador txt-sm" data-lote-contador>0 itens selecionados</span>
+                <button type="button" class="lote-limpar txt-sm" data-lote-limpar hidden>Limpar seleção</button>
+                <span class="lote-erro txt-sm" data-lote-erro role="alert"></span>
+            </div>
+
             {% url 'RequisicoesPacientes:requisicoes' as limpar_url %}
             {% include "components/filter_bar.html" with form=filtro_form clear_url=limpar_url %}
         </div>
         <div class="container-filter-bottom" >
-            
-            {% include "components/tables/requisition_table.html" with list_columns=lista_colunas list_items=requisicoes %}
+            {% include "components/tables/requisition_table.html" with list_columns=lista_colunas list_items=requisicoes selecionavel=True fixadas=requisicoes_fixadas selecionadas=selecionadas %}
         </div>
         <div class="flex direction-row align-items-center">
             {% include "components/pagination.html" %}
@@ -74,5 +93,6 @@
 {% endblock %}
 {% block extra_js %}
     <script src="{% static 'js/filters.js' %}"></script>
-    <script src="{% static 'js/pagination.js' %}"></script>
+    <script src="{% static 'js/components/pagination.js' %}"></script>
+    <script src="{% static 'js/requisicoes_lote.js' %}"></script>
 {% endblock %}

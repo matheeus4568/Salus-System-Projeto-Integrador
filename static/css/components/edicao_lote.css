@@ -1,0 +1,95 @@
+.container-filter-top.com-lote {
+    position: relative;
+}
+
+.lote-barra {
+    position: absolute;
+    top: var(--spacing-lg);
+    left: var(--spacing-lg);
+    right: calc(320px + 2 * var(--spacing-lg)); /* não invade a pesquisa */
+    min-height: 44px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.lote-barra .field-container {
+    height: 44px;
+    width: auto;
+}
+
+.lote-barra .lote-acao {
+    min-width: 240px;
+}
+
+.lote-barra select,
+.lote-barra input[type="date"] {
+    font-size: var(--fs-xs, 0.85rem);
+    cursor: pointer;
+}
+
+.lote-contador {
+    color: var(--mid-gray);
+    white-space: nowrap;
+}
+
+.lote-limpar {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--dark-blue);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+}
+
+.lote-erro {
+    color: var(--red);
+}
+
+/* Telas estreitas: a barra vira uma linha normal acima dos filtros */
+@media (max-width: 1100px) {
+    .lote-barra {
+        position: static;
+        margin-bottom: var(--spacing-md);
+    }
+}
+
+/* Coluna das caixinhas */
+.lote-coluna {
+    width: 40px;
+    text-align: center;
+}
+
+.lote-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--dark-blue);
+}
+
+tr.is-selecionada td {
+    background-color: var(--light-blue);
+}
+
+/* Selecionadas em outras páginas, mostradas no topo */
+.lote-separador td {
+    background-color: var(--light-blue-gray);
+    color: var(--mid-gray);
+    font-weight: 600;
+    padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.lote-linha-fixada td {
+    border-left: none;
+}
+
+.lote-linha-fixada td:first-child {
+    box-shadow: inset 3px 0 0 var(--blue);
+}
+
+/* .field-container tem display:flex, que anularia o atributo hidden */
+.lote-barra [hidden] {
+    display: none !important;
+}
