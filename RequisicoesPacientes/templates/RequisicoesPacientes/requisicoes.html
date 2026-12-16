@@ -83,11 +83,13 @@
             {% include "components/pagination.html" %}
         </div>
 
+        {% if pode_gerenciar %}
         <div class="flex direction-row gap-sm justify-content-end align-items-center">
             <a href="{% url 'RequisicoesPacientes:requisicoesExcluidas' %}">
                 {% include "components/button.html" with button_size="small" button_hierarchy="secondary" button_intent="neutral" button_icon="icon-folder-x" button_text="Requisições excluídas" %}
             </a>
         </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}
