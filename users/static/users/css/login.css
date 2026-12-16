@@ -31,3 +31,6 @@
     margin-bottom: 0.5rem;
 }
 
+button {
+    margin-top: var(--spacing-md);
+}

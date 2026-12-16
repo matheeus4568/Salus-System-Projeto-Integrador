@@ -39,9 +39,6 @@
             {% include 'components/field.html' with field=form.username style="width: 100%;" %}
             {% include 'components/field.html' with field=form.password style="width: 100%;" %}
 
-            <div class="flex direction-column align-items-end width">
-                <a href="#" class="txt-md txt-link">Esqueci minha senha</a>
-            </div>
 
             <input type="hidden" name="next" value="{{ next }}">
                 {% include 'components/button.html' with button_size="big" button_hierarchy="primary" button_intent="neutral" properties='type="submit"' button_text='Entrar' %}
