@@ -217,7 +217,7 @@ class Requisicao(models.Model):
     status = models.CharField(max_length=10, choices=CHOICES_STATUS, default='Pendente')
     procedimento = models.CharField(max_length=100, choices=CHOICES_PROCEDIMENTO)
     data_expedicao = models.DateField(validators=[validate_data_não_futura])
-    data_recebimento = models.DateField(auto_now_add=True)
+    data_recebimento = models.DateField(default=timezone.localdate)
     data_marcada = models.DateField(blank=True, null=True, validators=[validate_data_não_passada])
     profissional_solicitante = models.CharField(max_length=100)
     unidade_solicitante = models.CharField(max_length=100)

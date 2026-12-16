@@ -246,6 +246,7 @@ class Command(BaseCommand):
                     prioridade=random.choice(prioridades),
                     status=status,
                     procedimento=random.choice(procedimentos),
+                    data_recebimento = data_exp + timedelta(days=random.randint(0, 5)),
                     data_expedicao=data_exp,
                     data_marcada=data_marc,
                     profissional_solicitante=cns,
